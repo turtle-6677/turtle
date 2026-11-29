@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>굴러가는 도형 탐구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친절한 수학 선생님, 차분하고 또렷하게
+   IDEA: 모눈종이 위의 학습지 그림이 살아 움직임
+   PICTURE: 원이 부채꼴을 따라 굴러가며 지나간 자리를 칠함, 조각별 색 분해
+   COLOUR and TYPE: 흰 모눈종이, 그림 속 하늘색 원, 노랑·민트·산호 조각 / Jua + Noto Sans KR
+   LAYOUT: 큰 그림 왼쪽, 단계 목록 오른쪽, 아래에 핵심과 풀이 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1d26);--ink:light-dark(#1d2a33,#e6f0f4);--soft:light-dark(#5b6b75,#9fb3bd);
+--grid:light-dark(#dcedf3,#1b3341);--line:light-dark(#e6eef2,#21394a);
+--circ:light-dark(#bfe3ee,#3d8197);--trace:light-dark(#7cc4dc,#3f9cba);
+--rect:light-dark(#ffd166,#c99a2e);--band:light-dark(#8fd6c4,#3fa38c);--corner:light-dark(#ff9b85,#d0644e);
+--acc:#e4572e;--card:light-dark(#f3f9fb,#152a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(30px,4.6vw,46px)/1.1 Jua,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:400 26px/1.2 Jua,sans-serif;margin:0 0 12px}
+.lead{margin:0;color:var(--soft);max-width:62ch}
+.lead b{color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
+.fig{border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto;max-height:76vh}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+button{font:600 16px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:0}
+.tabs button{min-height:52px;font:400 19px Jua,sans-serif;display:flex;gap:8px;align-items:center;padding:0 18px}
+.tabs button span{font:600 13px "Noto Sans KR",sans-serif;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs button[aria-selected=true] span{color:inherit;opacity:.75}
+.fig.wide{margin-top:22px;overflow-x:auto}
+.fig.wide svg{width:100%;height:auto;max-height:none}
+.panel2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:20px;align-items:start}
+.grab{cursor:grab;touch-action:none}.grab.drag{cursor:grabbing;stroke:var(--acc)}
+#play,.playbtn{background:var(--acc);border-color:var(--acc);color:#fff;min-width:108px}
+.speed button[aria-pressed=true]{border-color:var(--ink)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.tog{display:flex;flex-direction:column;gap:2px;margin:6px 0 16px}
+.tog label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.now{font:400 21px/1.3 Jua,sans-serif;margin:0 0 4px}
+.pct{color:var(--soft);font-size:14px;margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol button{width:100%;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;font-weight:400;background:transparent}
+ol button .sw{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--ink)}
+ol button b{font-weight:600;display:block;line-height:1.35}
+ol button small{color:var(--soft);font-size:13px;line-height:1.35;display:block}
+ol button .ar{font:400 18px Jua,sans-serif;white-space:nowrap}
+ol button.on{border-color:var(--acc);background:var(--card)}
+ol button.done{opacity:.75}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:8px}
+.key{background:var(--card);border-radius:16px;padding:18px 20px}
+.key h3{font:400 21px/1.25 Jua,sans-serif;margin:0 0 6px}
+.key p{margin:0}
+details{margin-top:20px;border:2px solid var(--line);border-radius:16px;padding:0 20px}
+summary{font:400 22px Jua,sans-serif;min-height:56px;display:flex;align-items:center;cursor:pointer}
+.sol{padding-bottom:18px}
+.sol table{border-collapse:collapse;width:100%;margin:6px 0 14px}
+.sol td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.sol td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.ans{font:400 clamp(26px,4vw,36px)/1.2 Jua,sans-serif;color:var(--acc);margin:6px 0}
+.note{color:var(--soft);font-size:14px}
+.angbox{margin:0 0 16px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;font-size:15px;line-height:1.5}
+.angbox:empty{display:none}
+.angbox b{color:var(--acc)}
+#roller{cursor:grab;touch-action:none}
+#roller.drag{cursor:grabbing}
+#roller.drag #cc{stroke:var(--acc);stroke-width:.14}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="band tabs" role="tablist" aria-label="문제 선택">
+  <button type="button" role="tab" data-v="sector" aria-selected="true"><span>문제 1</span>부채꼴 둘레를 도는 원</button>
+  <button type="button" role="tab" data-v="semicircle" aria-selected="false"><span>문제 2</span>반원 1바퀴 굴리기</button>
+</nav>
+<div class="view" id="v-sector">
+<header class="band" style="padding-bottom:0">
+  <h1>원이 부채꼴 둘레를 한 바퀴 돌면?</h1>
+  <p class="lead">반지름 <b>2cm</b>인 원이 반지름 <b>6cm</b>, 중심각 <b>60°</b>인 부채꼴의 바깥쪽에 붙어서 한 바퀴 굴러갑니다. 원이 <b>지나간 자리</b>는 어떤 모양일까요? 재생 버튼을 누르거나, <b>하늘색 원을 직접 끌어서</b> 굴려 보세요.</p>
+</header>
+
+<main class="band">
+  <div class="stage">
+    <div class="fig"><svg id="fig" viewBox="-4.6 -9.8 15.6 14.4" role="img" aria-label="부채꼴 둘레를 따라 굴러가는 원과 원이 지나간 자리"></svg></div>
+    <div>
+      <div class="ctrl">
+        <button id="play" type="button">▶ 재생</button>
+        <button id="reset" type="button">처음으로</button>
+        <span class="speed" style="display:flex;gap:6px">
+          <button type="button" data-s="0.5" aria-pressed="false">느리게</button>
+          <button type="button" data-s="1" aria-pressed="true">보통</button>
+          <button type="button" data-s="2" aria-pressed="false">빠르게</button>
+        </span>
+      </div>
+      <input id="t" type="range" min="0" max="1000" value="0" aria-label="굴러간 정도">
+      <p class="now" id="now"></p>
+      <p class="pct" id="pct"></p>
+      <div class="tog">
+        <label><input type="checkbox" id="cTrace" checked> 원이 지나간 자리 칠하기</label>
+        <label><input type="checkbox" id="cParts"> 넓이를 조각으로 나누어 보기</label>
+        <label><input type="checkbox" id="cAng" checked> 모서리 각도 보기 (직각 표시)</label>
+        <label><input type="checkbox" id="cPath"> 원의 중심이 지나간 길 보기</label>
+      </div>
+      <p class="angbox" id="ang"></p>
+      <ol id="phases"></ol>
+    </div>
+  </div>
+</main>
+
+<section class="band" style="padding-top:0">
+  <h2>이것만 기억하세요</h2>
+  <div class="keys">
+    <div class="key"><h3>① 지나간 폭은 항상 지름</h3><p>원은 부채꼴에 딱 붙어서 움직이니까, 지나간 자리의 폭은 언제나 원의 지름 <b>4cm</b>예요. 그래서 곧은 변을 지날 땐 가로 6cm, 세로 4cm 직사각형이 생겨요.</p></div>
+    <div class="key"><h3>② 호를 지나면 '부채꼴 띠'</h3><p>호를 따라 돌면 안쪽 반지름 6cm, 바깥쪽 반지름 6+4=<b>10cm</b>인 부채꼴 두 개의 차이만큼 칠해져요.</p></div>
+    <div class="key"><h3>③ 모서리를 빼먹지 마세요</h3><p>모서리에서는 원이 꼭짓점에 붙은 채로 빙 돌아요. 그래서 <b>반지름 4cm</b>인 작은 부채꼴이 생겨요. 세 모서리의 중심각을 더하면 90°+90°+120° = <b>300°</b>예요.</p></div>
+  </div>
+
+  <details>
+    <summary>풀이 보기</summary>
+    <div class="sol">
+      <table>
+        <tr><td>직사각형 2개</td><td>6 × 4 × 2 = 48</td></tr>
+        <tr><td>호를 따라 생긴 띠<br><span class="note">π×10²×60/360 − π×6²×60/360</span></td><td>50/3 π − 6π = 32/3 π</td></tr>
+        <tr><td>모서리 부채꼴 3개 (반지름 4cm)<br><span class="note">중심각 90° + 90° + 120° = 300°</span></td><td>π×4²×300/360 = 40/3 π</td></tr>
+      </table>
+      <p style="margin:0">합: 48 + 32/3 π + 40/3 π</p>
+      <p class="ans">= 48 + 24π (cm²)</p>
+      <p class="note">모서리의 중심각은 한 바퀴 360°에서 직사각형(90°), 띠나 다른 직사각형(90°), 부채꼴의 안쪽 각을 빼서 구해요. 예) 꼭짓점 O: 360° − 90° − 90° − 60° = 120°, 호와 반지름이 만나는 모서리: 360° − 90° − 90° − 90° = 90°</p>
+    </div>
+  </details>
+</section>
+</div>
+
+<div class="view" id="v-semicircle" hidden>
+<header class="band" style="padding-bottom:0">
+  <h1>반원을 1바퀴 굴리면 중심 O는 어떤 선을 그릴까?</h1>
+  <p class="lead">일직선 위에 놓인 반지름 <b>6cm</b>인 반원을 <b>1바퀴</b> 굴립니다. 중심 <b>O</b>가 움직이면서 그리는 선의 길이를 구해 보세요. 재생 버튼을 누르거나, <b>반원을 직접 끌어서</b> 굴려 보세요.</p>
+</header>
+
+<main class="band">
+  <div class="fig wide"><svg id="fig2" viewBox="-7 -13 45 15.6" role="img" aria-label="일직선 위를 굴러가는 반원과 중심 O가 그리는 선"></svg></div>
+  <div class="panel2">
+    <div>
+      <div class="ctrl">
+        <button id="play2" class="playbtn" type="button">▶ 재생</button>
+        <button id="reset2" type="button">처음으로</button>
+        <span class="speed" style="display:flex;gap:6px">
+          <button type="button" data-s="0.5" aria-pressed="false">느리게</button>
+          <button type="button" data-s="1" aria-pressed="true">보통</button>
+          <button type="button" data-s="2" aria-pressed="false">빠르게</button>
+        </span>
+      </div>
+      <input id="t2" type="range" min="0" max="1000" value="0" aria-label="굴러간 정도">
+      <p class="now" id="now2"></p>
+      <p class="pct" id="pct2"></p>
+      <div class="tog">
+        <label><input type="checkbox" id="c2Trace" checked> 중심 O가 그린 선 보기</label>
+        <label><input type="checkbox" id="c2Parts"> 단계별로 나누어 보기 (길이 표시)</label>
+        <label><input type="checkbox" id="c2Ang" checked> 회전 각도 보기 (직각 표시)</label>
+        <label><input type="checkbox" id="c2Ghost" checked> 단계마다 반원 모양 남기기</label>
+      </div>
+    </div>
+    <div>
+      <p class="angbox" id="ang2"></p>
+      <ol id="phases2"></ol>
+    </div>
+  </div>
+</main>
+
+<section class="band" style="padding-top:0">
+  <h2>이것만 기억하세요</h2>
+  <div class="keys">
+    <div class="key"><h3>① 끝점을 축으로 돌 때</h3><p>끝점이 바닥에 붙어 있으니 O는 끝점에서 항상 <b>6cm</b> 떨어져 있어요. 그래서 O는 반지름 6cm, 중심각 90°인 호를 그려요.</p></div>
+    <div class="key"><h3>② 호로 굴러갈 때는 직선!</h3><p>O에서 바닥까지 거리가 늘 반지름 6cm라서 O는 <b>수평 직선</b>으로 움직여요. 그 길이는 바닥에 닿은 호의 길이, 즉 반원의 호 <b>6π</b>예요.</p></div>
+    <div class="key"><h3>③ 1바퀴 = 360°</h3><p>반원은 90°(끝점) + 180°(호) + 90°(끝점) = <b>360°</b>를 돌아요. 그래서 끝점을 축으로 도는 단계가 처음과 끝, 두 번 있어요.</p></div>
+  </div>
+
+  <details>
+    <summary>풀이 보기</summary>
+    <div class="sol">
+      <table>
+        <tr><td>① 끝점을 축으로 90° 회전<br><span class="note">2π × 6 × 90/360</span></td><td>3π</td></tr>
+        <tr><td>② 호가 바닥을 따라 굴러감<br><span class="note">반원의 호 길이 = 2π × 6 ÷ 2</span></td><td>6π</td></tr>
+        <tr><td>③ 끝점을 축으로 90° 회전<br><span class="note">2π × 6 × 90/360</span></td><td>3π</td></tr>
+      </table>
+      <p style="margin:0">합: 3π + 6π + 3π</p>
+      <p class="ans">= 12π (cm) → ⑤</p>
+      <p class="note">자주 하는 실수: ②에서 O가 곡선을 그린다고 생각하거나, ③을 빼먹고 9π라고 답하는 경우가 많아요.</p>
+    </div>
+  </details>
+</section>
+</div>
+
+<script>
+{
+const deg=Math.PI/180, r=2;
+const dir=a=>[Math.cos(a*deg),Math.sin(a*deg)];
+const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k];
+const f=n=>+n.toFixed(4);
+const S=p=>f(p[0])+' '+f(-p[1]);
+const O=[0,0],A=[6,0],B=dir(60).map(v=>v*6),n150=dir(150);
+
+const segs=[
+ {k:'line',p0:[0,-2],p1:[6,-2],n:[0,-1]},
+ {k:'arc',c:A,rad:2,a0:-90,a1:0},
+ {k:'arc',c:O,rad:8,a0:0,a1:60},
+ {k:'arc',c:B,rad:2,a0:60,a1:150},
+ {k:'line',p0:add(B,n150,2),p1:add(O,n150,2),n:n150},
+ {k:'arc',c:O,rad:2,a0:150,a1:270}
+];
+segs.forEach(s=>s.len=s.k==='line'?Math.hypot(s.p1[0]-s.p0[0],s.p1[1]-s.p0[1]):s.rad*(s.a1-s.a0)*deg);
+const acc=[0];segs.forEach(s=>acc.push(acc[acc.length-1]+s.len));
+const L=acc[acc.length-1];
+
+const info=[
+ {t:'아래쪽 반지름을 따라',d:'가로 6cm × 세로 4cm 직사각형',a:'24',c:'--rect'},
+ {t:'모서리에서 방향 바꾸기',d:'반지름 4cm, 중심각 90° 부채꼴',a:'4π',c:'--corner'},
+ {t:'호를 따라',d:'반지름 10cm − 6cm 부채꼴 띠 (60°)',a:'32/3 π',c:'--band'},
+ {t:'모서리에서 방향 바꾸기',d:'반지름 4cm, 중심각 90° 부채꼴',a:'4π',c:'--corner'},
+ {t:'위쪽 반지름을 따라',d:'가로 6cm × 세로 4cm 직사각형',a:'24',c:'--rect'},
+ {t:'꼭짓점에서 방향 바꾸기',d:'반지름 4cm, 중심각 120° 부채꼴',a:'16/3 π',c:'--corner'}
+];
+const nums=['①','②','③','④','⑤','⑥'];
+
+const sector=(c,R,a0,a1)=>`M${S(c)}L${S(add(c,dir(a0),R))}A${R} ${R} 0 ${a1-a0>180?1:0} 0 ${S(add(c,dir(a1),R))}Z`;
+const ring=(c,r1,r2,a0,a1)=>`M${S(add(c,dir(a0),r2))}A${r2} ${r2} 0 0 0 ${S(add(c,dir(a1),r2))}L${S(add(c,dir(a1),r1))}A${r1} ${r1} 0 0 1 ${S(add(c,dir(a0),r1))}Z`;
+const poly=ps=>'M'+ps.map(S).join('L')+'Z';
+
+const pieces=[
+ {d:poly([O,A,[6,-4],[0,-4]]),lab:[3,-2]},
+ {d:sector(A,4,-90,0),lab:add(A,dir(-45),2.5)},
+ {d:ring(O,6,10,0,60),lab:dir(30).map(v=>v*8)},
+ {d:sector(B,4,60,150),lab:add(B,dir(105),2.5)},
+ {d:poly([B,O,add(O,n150,4),add(B,n150,4)]),lab:add([1.5,1.5*Math.sqrt(3)],n150,2)},
+ {d:sector(O,4,150,270),lab:dir(210).map(v=>v*2.5)}
+];
+
+const corners=[
+ {P:A,ph:1,sq:[[90],[180],[0]],c:[270,360],lab:'90°',eq:'360° − 90° − 90° − 90° = 90°',why:'부채꼴 안쪽 각(반지름⊥호) 90°, 직사각형 90°, 띠 90°'},
+ {P:B,ph:3,sq:[[240],[330],[150]],c:[60,150],lab:'90°',eq:'360° − 90° − 90° − 90° = 90°',why:'부채꼴 안쪽 각(반지름⊥호) 90°, 직사각형 90°, 띠 90°'},
+ {P:O,ph:5,sq:[[270],[60]],c:[150,270],lab:'120°',eq:'360° − 60° − 90° − 90° = 120°',why:'부채꼴 중심각 60°, 직사각형 2개 각각 90°'}
+];
+const sq=(P,a,s=.5)=>`M${S(add(P,dir(a),s))}L${S(add(add(P,dir(a),s),dir(a+90),s))}L${S(add(P,dir(a+90),s))}`;
+const arcM=(P,a0,a1,R)=>`M${S(add(P,dir(a0),R))}A${R} ${R} 0 0 0 ${S(add(P,dir(a1),R))}`;
+const angSvg=corners.map(k=>{
+ const m=(k.c[0]+k.c[1])/2;
+ const lp=add(k.P,dir(m),1.55);
+ return `<g class="ang" opacity="0">
+  <path d="M${S(add(k.P,dir(k.c[0]),4))}L${S(k.P)}L${S(add(k.P,dir(k.c[1]),4))}" fill="none" stroke="var(--acc)" stroke-width=".05" stroke-dasharray=".2 .12"/>
+  ${k.sq.map(a=>`<path d="${sq(k.P,a[0])}" fill="none" stroke="var(--ink)" stroke-width=".05"/>`).join('')}
+  <path d="${arcM(k.P,k.c[0],k.c[1],.85)}" fill="none" stroke="var(--acc)" stroke-width=".08"/>
+  <text x="${f(lp[0])}" y="${f(-lp[1])}" font-size=".55" fill="var(--acc)">${k.lab}</text>
+ </g>`;
+}).join('');
+
+let pd='';
+segs.forEach((s,i)=>{
+ if(s.k==='line'){pd+=(i?'L':'M')+S(s.p0)+'L'+S(s.p1)}
+ else for(let a=s.a0;a<=s.a1+1e-9;a+=1)pd+=(i||a>s.a0?'L':'M')+S(add(s.c,dir(a),s.rad));
+});
+
+const svg=document.getElementById('fig');
+let grid='';
+for(let x=-4;x<=11;x++)grid+=`<line x1="${x}" y1="-9.8" x2="${x}" y2="4.6"/>`;
+for(let y=-9;y<=4;y++)grid+=`<line x1="-4.6" y1="${y}" x2="11" y2="${y}"/>`;
+svg.innerHTML=`
+<g stroke="var(--grid)" stroke-width=".03">${grid}</g>
+<path id="trace" d="${pd}" pathLength="1000" fill="none" stroke="var(--trace)" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="pcs">${pieces.map((p,i)=>`<path d="${p.d}" fill="var(${info[i].c})" fill-opacity=".85" stroke="var(--ink)" stroke-width=".04" stroke-dasharray=".18 .12" opacity="0"/>`).join('')}</g>
+<path id="cpath" d="${pd}" fill="none" stroke="var(--acc)" stroke-width=".06" stroke-dasharray=".25 .18" opacity="0"/>
+<path d="${sector(O,6,0,60)}" fill="var(--bg)" stroke="var(--ink)" stroke-width=".09" stroke-linejoin="round"/>
+<path d="M${S(dir(0))}A1 1 0 0 0 ${S(dir(60))}" fill="none" stroke="var(--ink)" stroke-width=".05"/>
+<g font-family="Jua,sans-serif" fill="var(--ink)" stroke="var(--bg)" stroke-width=".14" paint-order="stroke" stroke-linejoin="round">
+ <text x="1.3" y="-.55" font-size=".6">60°</text>
+ <text x="3" y="-.35" font-size=".6" text-anchor="middle">6cm</text>
+</g>
+<g id="labs" font-family="Jua,sans-serif" font-size=".62" text-anchor="middle" dominant-baseline="middle" fill="var(--ink)" stroke="var(--bg)" stroke-width=".14" paint-order="stroke" stroke-linejoin="round">
+ ${pieces.map((p,i)=>`<text x="${f(p.lab[0])}" y="${f(-p.lab[1])}" opacity="0">${info[i].a}</text>`).join('')}
+</g>
+<g id="roller">
+ <circle id="cc" r="2" fill="var(--circ)" stroke="var(--ink)" stroke-width=".08"/>
+ <line id="rad" stroke="var(--ink)" stroke-width=".08" stroke-linecap="round"/>
+ <circle id="cdot" r=".13" fill="var(--ink)"/>
+ <circle id="touch" r=".16" fill="var(--acc)"/>
+</g>
+<g id="angs" pointer-events="none" font-family="Jua,sans-serif" text-anchor="middle" dominant-baseline="middle" stroke-linejoin="round">
+ <g stroke="var(--bg)" stroke-width="0">${angSvg}</g>
+</g>`;
+
+const $=id=>document.getElementById(id);
+const trace=$('trace'),cpath=$('cpath'),pcs=[...$('pcs').children],labs=[...$('labs').children];
+const cc=$('cc'),rad=$('rad'),cdot=$('cdot'),touch=$('touch');
+const slider=$('t'),playB=$('play'),nowE=$('now'),pctE=$('pct');
+const cTrace=$('cTrace'),cParts=$('cParts'),cPath=$('cPath'),cAng=$('cAng');
+const angs=[...document.querySelectorAll('#angs .ang')],angE=$('ang');
+angs.forEach(g=>g.querySelector('text').setAttribute('style','paint-order:stroke;stroke:var(--bg);stroke-width:.14px'));
+
+const list=$('phases');
+list.innerHTML=info.map((p,i)=>`<li><button type="button" data-i="${i}"><span class="sw" style="background:var(${p.c})"></span><span><b>${nums[i]} ${p.t}</b><small>${p.d}</small></span><span class="ar">${p.a}</span></button></li>`).join('');
+const pbtn=[...list.querySelectorAll('button')];
+
+let t=0,playing=false,speed=1,last=0;
+const DUR=16000;
+
+function at(s){
+ let i=0;while(i<segs.length-1&&s>acc[i+1])i++;
+ const g=segs[i],u=Math.min(1,Math.max(0,(s-acc[i])/g.len));
+ let c,touchP;
+ if(g.k==='line'){c=add(g.p0,[g.p1[0]-g.p0[0],g.p1[1]-g.p0[1]],u);touchP=add(c,g.n,-2)}
+ else{const a=g.a0+(g.a1-g.a0)*u;c=add(g.c,dir(a),g.rad);touchP=add(g.c,dir(a),g.rad-2)}
+ return{i,c,touchP,u};
+}
+
+function draw(){
+ const s=t*L,{i,c,touchP,u}=at(s);
+ const spin=-s/r;
+ const tip=[c[0]+2*Math.cos(spin),c[1]+2*Math.sin(spin)];
+ cc.setAttribute('cx',f(c[0]));cc.setAttribute('cy',f(-c[1]));
+ cdot.setAttribute('cx',f(c[0]));cdot.setAttribute('cy',f(-c[1]));
+ rad.setAttribute('x1',f(c[0]));rad.setAttribute('y1',f(-c[1]));
+ rad.setAttribute('x2',f(tip[0]));rad.setAttribute('y2',f(-tip[1]));
+ touch.setAttribute('cx',f(touchP[0]));touch.setAttribute('cy',f(-touchP[1]));
+ trace.setAttribute('stroke-dasharray',`${Math.max(t*1000,.01)} 3000`);
+ trace.style.display=cTrace.checked?'':'none';
+ cpath.setAttribute('opacity',cPath.checked?1:0);
+ const done=t>=.9999;
+ pcs.forEach((p,k)=>{
+  const o=!cParts.checked?0:(done||k<i||(k===i&&u>.999))?1:k===i?.4:0;
+  p.setAttribute('opacity',o);labs[k].setAttribute('opacity',o?1:0);
+ });
+ pbtn.forEach((b,k)=>{b.classList.toggle('on',!done&&k===i);b.classList.toggle('done',done||k<i)});
+ const ci=corners.findIndex(k=>k.ph===i);
+ angs.forEach((g,k)=>g.setAttribute('opacity',!cAng.checked?0:(done||ci<0||ci===k)?1:.3));
+ if(!cAng.checked)angE.innerHTML='';
+ else if(ci>=0&&!done){const k=corners[ci];angE.innerHTML=`<b>원이 도는 각 = ${k.eq}</b><br>한 점을 둘러싼 각은 360°예요. 여기서 ${k.why}를 빼요.`}
+ else angE.innerHTML='모서리에 가면 원이 꼭짓점을 축으로 빙 돌아요. 그 각도(빨간색)는 <b>360° − 모서리에 모인 다른 각들</b>로 구해요. ㄴ 표시는 직각(90°)이에요.';
+ nowE.textContent=done?'한 바퀴 완성! 지나간 자리 = 48 + 24π cm²':`${nums[i]} ${info[i].t}`;
+ pctE.textContent=`굴러간 정도 ${Math.round(t*100)}% · 원을 끌어서 움직여 보세요 · 빨간 점은 원과 부채꼴이 맞닿은 곳`;
+ slider.value=Math.round(t*1000);
+}
+
+const N=1500,samp=[];
+for(let j=0;j<=N;j++)samp.push(at(j/N*L).c);
+const roller=$('roller');let drag=false;
+function toCm(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,-p.y]}
+roller.addEventListener('pointerdown',e=>{
+ e.preventDefault();setPlay(false);drag=true;roller.classList.add('drag');
+ try{roller.setPointerCapture(e.pointerId)}catch(_){}
+});
+roller.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ const q=toCm(e),j0=Math.round(t*N);
+ let best=j0,bd=Infinity;
+ for(let j=Math.max(0,j0-180);j<=Math.min(N,j0+180);j++){
+  const d=(samp[j][0]-q[0])**2+(samp[j][1]-q[1])**2;
+  if(d<bd){bd=d;best=j}
+ }
+ t=best/N;draw();
+});
+const endDrag=()=>{drag=false;roller.classList.remove('drag')};
+roller.addEventListener('pointerup',endDrag);
+roller.addEventListener('pointercancel',endDrag);
+
+function loop(now){
+ if(!playing)return;
+ t+=(now-last)/DUR*speed;last=now;
+ if(t>=1){t=1;setPlay(false)}
+ draw();
+ if(playing)requestAnimationFrame(loop);
+}
+function setPlay(on){
+ playing=on;playB.textContent=on?'❚❚ 멈춤':'▶ 재생';
+ if(on){if(t>=1)t=0;last=performance.now();requestAnimationFrame(loop)}
+}
+playB.addEventListener('click',()=>setPlay(!playing));
+$('reset').addEventListener('click',()=>{setPlay(false);t=0;draw()});
+slider.addEventListener('input',()=>{setPlay(false);t=slider.value/1000;draw()});
+[cTrace,cParts,cPath,cAng].forEach(c=>c.addEventListener('change',draw));
+document.querySelectorAll('#v-sector .speed button').forEach(b=>b.addEventListener('click',()=>{
+ speed=+b.dataset.s;document.querySelectorAll('#v-sector .speed button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+}));
+pbtn.forEach((b,k)=>b.addEventListener('click',()=>{setPlay(false);t=acc[k+1]/L;if(!cParts.checked){cParts.checked=true}draw()}));
+
+draw();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.views=window.views||{};
+views.sector={enter(){draw();if(t===0&&!RM)setPlay(true)},leave(){setPlay(false)}};
+}
+</script>
+
+<script>
+{
+const deg=Math.PI/180,PI=Math.PI;
+const f=n=>+n.toFixed(4);
+const S=p=>f(p[0])+' '+f(-p[1]);
+const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k];
+const dir=a=>[Math.cos(a*deg),Math.sin(a*deg)];
+const rot=(p,a)=>{const c=Math.cos(a*deg),s=Math.sin(a*deg);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
+const X2=6+6*PI,P1=[6,0],P3=[X2,0];
+const lens=[3*PI,6*PI,3*PI],acc=[0,3*PI,9*PI,12*PI],L=12*PI;
+
+function pose(s){
+ let i=s<acc[1]?0:s<acc[2]?1:2;
+ const u=Math.min(1,Math.max(0,(s-acc[i])/lens[i]));
+ let th,C;
+ if(i===0){th=-90*u;const v=rot([6,0],th);C=[P1[0]-v[0],P1[1]-v[1]]}
+ else if(i===1){th=-90-180*u;C=[6+6*PI*u,6]}
+ else{th=-270-90*u;const v=rot([6,0],th);C=[P3[0]+v[0],P3[1]+v[1]]}
+ return{i,u,th,C};
+}
+const local=[];for(let a=0;a<=180;a+=3)local.push(dir(a).map(v=>v*6));
+const shapeD=(th,C)=>'M'+local.map(p=>S(add(C,rot(p,th)))).join('L')+'Z';
+const arcPts=(c,a0,a1,R)=>{let d='';const n=Math.abs(a1-a0);for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;d+=(k?'L':'M')+S(add(c,dir(a),R))}return d};
+
+const info=[
+ {t:'오른쪽 끝점을 축으로 90° 회전',d:'O는 반지름 6cm 원의 1/4 호를 그려요',a:'3π',c:'--corner'},
+ {t:'호가 바닥을 따라 굴러감',d:'O는 높이 6cm에서 수평으로 움직여요',a:'6π',c:'--band'},
+ {t:'아래 끝점을 축으로 90° 회전',d:'다시 반지름 6cm 원의 1/4 호',a:'3π',c:'--corner'}
+];
+const nums=['①','②','③'];
+const segD=[arcPts(P1,180,90,6),`M${S([6,6])}L${S([X2,6])}`,arcPts(P3,90,0,6)];
+const ghostS=[0,acc[1],acc[2],L];
+const sq=(P,a,s=.7)=>`M${S(add(P,dir(a),s))}L${S(add(add(P,dir(a),s),dir(a+90),s))}L${S(add(P,dir(a+90),s))}`;
+
+const svg=document.getElementById('fig2');
+let grid='';
+for(let x=-7;x<=38;x++)grid+=`<line x1="${x}" y1="-13" x2="${x}" y2="2.6"/>`;
+for(let y=-12;y<=2;y++)grid+=`<line x1="-7" y1="${y}" x2="38" y2="${y}"/>`;
+const T=(p,txt,cls='',size=.95)=>`<text x="${f(p[0])}" y="${f(-p[1])}" font-size="${size}" ${cls}>${txt}</text>`;
+svg.innerHTML=`
+<g stroke="var(--grid)" stroke-width=".04">${grid}</g>
+<g id="g2ghost">${ghostS.map(s=>{const p=pose(Math.min(s,L-1e-9));const q=s>=L?{th:-360,C:[X2+6,0]}:p;return `<path d="${shapeD(q.th,q.C)}" fill="var(--circ)" fill-opacity=".25" stroke="var(--soft)" stroke-width=".06" stroke-dasharray=".3 .2" opacity="0"/>`}).join('')}</g>
+<line x1="-7" y1="0" x2="38" y2="0" stroke="var(--ink)" stroke-width=".1"/>
+<path id="s2shape" class="grab" d="" fill="var(--circ)" fill-opacity=".9" stroke="var(--ink)" stroke-width=".1" stroke-linejoin="round"/>
+<g id="g2parts" pointer-events="none" font-family="Jua,sans-serif" text-anchor="middle" dominant-baseline="middle" fill="var(--ink)" stroke="var(--bg)" stroke-width=".18" paint-order="stroke" stroke-linejoin="round">
+ <g opacity="0">
+  <path d="M${S([0,0])}L${S(P1)}L${S([6,6])}" fill="none" stroke="var(--corner)" stroke-width=".07" stroke-dasharray=".3 .2"/>
+  ${T([3,-.9],'6cm','',.8)}${T(add(P1,dir(135),7.4),'3π','fill="var(--acc)"',1.1)}
+ </g>
+ <g opacity="0">
+  <path d="M${S(P1)}L${S(P3)}" stroke="var(--band)" stroke-width=".35" stroke-linecap="round"/>
+  ${T([6+3*PI,-1.1],'바닥에 닿은 호의 길이 = 2π×6÷2 = 6π','',.8)}
+  <path d="M${S([6+3*PI,0])}L${S([6+3*PI,6])}" fill="none" stroke="var(--band)" stroke-width=".07" stroke-dasharray=".3 .2"/>
+  ${T([6+3*PI+1.1,3],'6cm','',.8)}${T([6+3*PI,7.2],'6π','fill="var(--acc)"',1.1)}
+ </g>
+ <g opacity="0">
+  <path d="M${S([X2,6])}L${S(P3)}L${S([X2+6,0])}" fill="none" stroke="var(--corner)" stroke-width=".07" stroke-dasharray=".3 .2"/>
+  ${T([X2+3,-.9],'6cm','',.8)}${T(add(P3,dir(45),7.4),'3π','fill="var(--acc)"',1.1)}
+ </g>
+</g>
+<g id="g2seg" pointer-events="none" fill="none" stroke-width=".28" stroke-linecap="round" stroke-linejoin="round">${segD.map(d=>`<path d="${d}" pathLength="1"/>`).join('')}</g>
+<circle id="s2pin" r=".22" fill="var(--acc)" pointer-events="none"/>
+<circle id="s2o" r=".22" fill="var(--ink)" pointer-events="none"/>
+<g id="g2ang" pointer-events="none" font-family="Jua,sans-serif" text-anchor="middle" dominant-baseline="middle" stroke-linejoin="round">
+ <g opacity="0"><path d="${sq(P1,90)}" fill="none" stroke="var(--ink)" stroke-width=".07"/><path d="${arcPts(P1,180,90,1.5)}" fill="none" stroke="var(--acc)" stroke-width=".1"/>${T(add(P1,dir(135),2.3),'90°','fill="var(--acc)" style="paint-order:stroke;stroke:var(--bg);stroke-width:.18px"',.85)}</g>
+ <g opacity="0"><path d="${sq(P3,0)}" fill="none" stroke="var(--ink)" stroke-width=".07"/><path d="${arcPts(P3,90,0,1.5)}" fill="none" stroke="var(--acc)" stroke-width=".1"/>${T(add(P3,dir(45),2.3),'90°','fill="var(--acc)" style="paint-order:stroke;stroke:var(--bg);stroke-width:.18px"',.85)}</g>
+</g>
+<text id="s2lab" font-family="Jua,sans-serif" font-size="1" fill="var(--ink)" stroke="var(--bg)" stroke-width=".18" paint-order="stroke" pointer-events="none">O</text>
+${T([0,-1.1],'O','font-family="Jua,sans-serif" text-anchor="middle" fill="var(--soft)"',.85)}`;
+
+const $=id=>document.getElementById(id);
+const shape=$('s2shape'),pin=$('s2pin'),od=$('s2o'),olab=$('s2lab');
+const segs=[...$('g2seg').children],ghosts=[...$('g2ghost').children],parts=[...$('g2parts').children],angs=[...$('g2ang').children];
+const slider=$('t2'),playB=$('play2'),nowE=$('now2'),pctE=$('pct2'),angE=$('ang2');
+const cTrace=$('c2Trace'),cParts=$('c2Parts'),cAng=$('c2Ang'),cGhost=$('c2Ghost');
+const list=$('phases2');
+list.innerHTML=info.map((p,i)=>`<li><button type="button"><span class="sw" style="background:var(${p.c})"></span><span><b>${nums[i]} ${p.t}</b><small>${p.d}</small></span><span class="ar">${p.a}</span></button></li>`).join('');
+const pbtn=[...list.querySelectorAll('button')];
+
+let t=0,playing=false,speed=1,last=0;const DUR=14000;
+
+function draw(){
+ const s=t*L,done=t>=.9999;
+ let {i,u,th,C}=pose(s);
+ if(done){i=2;u=1;th=-360;C=[X2+6,0]}
+ shape.setAttribute('d',shapeD(th,C));
+ const pinP=i===0?P1:i===2?P3:[C[0],0];
+ pin.setAttribute('cx',f(pinP[0]));pin.setAttribute('cy',f(-pinP[1]));
+ od.setAttribute('cx',f(C[0]));od.setAttribute('cy',f(-C[1]));
+ olab.setAttribute('x',f(C[0]+.45));olab.setAttribute('y',f(-C[1]-.4));
+ segs.forEach((p,k)=>{
+  const v=k<i||done?1:k===i?u:0;
+  p.setAttribute('stroke-dasharray',`${v} 2`);
+  p.setAttribute('stroke',cParts.checked?`var(${info[k].c})`:'var(--acc)');
+  p.style.display=cTrace.checked&&v>0?'':'none';
+ });
+ parts.forEach((g,k)=>g.setAttribute('opacity',!cParts.checked?0:(done||k<i||(k===i&&u>.999))?1:k===i?.45:0));
+ angs.forEach((g,k)=>{const ph=k?2:0;g.setAttribute('opacity',!cAng.checked?0:(done||i>ph||(i===ph&&u>.02))?1:0)});
+ ghosts.forEach((g,k)=>g.setAttribute('opacity',cGhost.checked&&s>=ghostS[k]-1e-6&&!(k===0&&s<1e-6)?1:0));
+ pbtn.forEach((b,k)=>{b.classList.toggle('on',!done&&k===i);b.classList.toggle('done',done||k<i)});
+ const turned=Math.round(-th);
+ nowE.textContent=done?'1바퀴 완성! O가 그린 선 = 12π cm':`${nums[i]} ${info[i].t}`;
+ pctE.textContent=`반원이 회전한 각 ${turned}° / 360° · 반원을 끌어서 움직여 보세요 · 빨간 점은 반원이 바닥에 닿은 곳`;
+ angE.innerHTML=done?'<b>1바퀴 = 360° = 90° + 180° + 90°</b><br>O가 그린 선 = 3π + 6π + 3π = <b>12π cm</b>'
+  :i===1?'<b>O는 곡선이 아니라 직선으로 움직여요!</b><br>호가 바닥에 닿아 있으면 O에서 바닥까지는 언제나 반지름 6cm예요. 그래서 O는 높이 6cm에서 수평으로, 바닥에 닿은 호의 길이(2π×6÷2 = 6π)만큼 가요.'
+  :'<b>끝점이 바닥에 고정 → O는 반지름 6cm인 원 위를 움직여요</b><br>반원이 끝점을 축으로 90° 도니까 O가 그린 선 = 2π×6×90/360 = 3π';
+ slider.value=Math.round(t*1000);
+}
+function loop(now){
+ if(!playing)return;
+ t+=(now-last)/DUR*speed;last=now;
+ if(t>=1){t=1;setPlay(false)}
+ draw();
+ if(playing)requestAnimationFrame(loop);
+}
+function setPlay(on){
+ playing=on;playB.textContent=on?'❚❚ 멈춤':'▶ 재생';
+ if(on){if(t>=1)t=0;last=performance.now();requestAnimationFrame(loop)}
+}
+playB.addEventListener('click',()=>setPlay(!playing));
+$('reset2').addEventListener('click',()=>{setPlay(false);t=0;draw()});
+slider.addEventListener('input',()=>{setPlay(false);t=slider.value/1000;draw()});
+[cTrace,cParts,cAng,cGhost].forEach(c=>c.addEventListener('change',draw));
+const sp=[...document.querySelectorAll('#v-semicircle .speed button')];
+sp.forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.s;sp.forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+pbtn.forEach((b,k)=>b.addEventListener('click',()=>{setPlay(false);t=acc[k+1]/L;draw()}));
+
+const N=1500,samp=[];
+for(let j=0;j<=N;j++)samp.push(j===N?[X2+6,0]:pose(j/N*L).C);
+let drag=false,off=[0,0];
+function toCm(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,-p.y]}
+shape.addEventListener('pointerdown',e=>{
+ e.preventDefault();setPlay(false);drag=true;shape.classList.add('drag');
+ const q=toCm(e),c=samp[Math.round(t*N)];off=[q[0]-c[0],q[1]-c[1]];
+ try{shape.setPointerCapture(e.pointerId)}catch(_){}
+});
+shape.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ const q=toCm(e),tg=[q[0]-off[0],q[1]-off[1]],j0=Math.round(t*N);
+ let best=j0,bd=Infinity;
+ for(let j=Math.max(0,j0-200);j<=Math.min(N,j0+200);j++){
+  const d=(samp[j][0]-tg[0])**2+(samp[j][1]-tg[1])**2;
+  if(d<bd){bd=d;best=j}
+ }
+ const tr=best/N;
+ if(snapped!==null){
+  if(Math.abs(tr-snaps[snapped].t)>REL){snapped=null;tween=0;t=tr;draw()}
+ }else{
+  const k=snaps.findIndex(v=>Math.abs(tr-v.t)<ENTER);
+  if(k>=0)snapTo(k);else{t=tr;draw()}
+ }
+});
+const endDrag=()=>{drag=false;shape.classList.remove('drag')};
+shape.addEventListener('pointerup',endDrag);
+shape.addEventListener('pointercancel',endDrag);
+
+/* 자석 효과: 90°, 270°, 360° 지점에 가까워지면 촥 붙음 */
+const snaps=[
+ {t:acc[1]/L,piv:P1,o:[6,6],lab:'딱! 90°',lp:[2.6,9.6],ang:0},
+ {t:acc[2]/L,piv:P3,o:[X2,6],lab:'딱! 270°',lp:[X2+3.6,9.6],ang:-1},
+ {t:1,piv:P3,o:[X2+6,0],lab:'딱! 360° 한 바퀴',lp:[X2+6,7.6],ang:1}
+];
+const ENTER=.028,REL=.055;
+let snapped=null,tween=0;
+const fx=document.createElementNS('http://www.w3.org/2000/svg','g');
+fx.setAttribute('pointer-events','none');svg.appendChild(fx);
+const NS='http://www.w3.org/2000/svg';
+function ripple(p,max,w){
+ const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${f(p[0])} ${f(-p[1])})`);
+ const c=document.createElementNS(NS,'circle');
+ c.setAttribute('r','1');c.setAttribute('fill','none');c.setAttribute('stroke','#e4572e');
+ c.setAttribute('stroke-width',w);c.setAttribute('vector-effect','non-scaling-stroke');
+ g.appendChild(c);fx.appendChild(g);
+ const a=c.animate([{transform:'scale(.2)',opacity:1},{transform:`scale(${max})`,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});
+ a.onfinish=()=>g.remove();
+}
+function badge(k){
+ const s=snaps[k],g=document.createElementNS(NS,'g');
+ g.setAttribute('transform',`translate(${f(s.lp[0])} ${f(-s.lp[1])})`);
+ const tx=document.createElementNS(NS,'text');
+ tx.textContent=s.lab;
+ Object.entries({'text-anchor':'middle','font-family':'Jua,sans-serif','font-size':'1.25',fill:'#e4572e',stroke:'var(--bg)','stroke-width':'.22','paint-order':'stroke'}).forEach(([a,v])=>tx.setAttribute(a,v));
+ g.appendChild(tx);fx.appendChild(g);
+ const a=tx.animate([{transform:'translate(0px,.6px) scale(.6)',opacity:0},{transform:'translate(0px,0px) scale(1.12)',opacity:1,offset:.25},{transform:'translate(0px,0px) scale(1)',opacity:1,offset:.7},{transform:'translate(0px,-.6px) scale(1)',opacity:0}],{duration:1100,easing:'ease-out'});
+ a.onfinish=()=>g.remove();
+}
+function snapTo(k){
+ snapped=k;
+ const from=t,to=snaps[k].t,t0=performance.now(),id=++tween;
+ const step=now=>{
+  if(id!==tween)return;
+  const x=Math.min(1,(now-t0)/150),e=1+2.2*(x-1)**3+1.2*(x-1)**2; /* 살짝 지나쳤다가 돌아오는 느낌 */
+  t=Math.min(1,Math.max(0,from+(to-from)*e));draw();
+  if(x<1)requestAnimationFrame(step);else{t=to;draw()}
+ };
+ requestAnimationFrame(step);
+ const s=snaps[k];
+ ripple(s.piv,3.2,'3px');ripple(s.o,2.2,'2px');
+ setTimeout(()=>ripple(s.piv,4.6,'1.5px'),90);
+ badge(k);
+ shape.animate([{strokeWidth:'.5'},{strokeWidth:'.1'}],{duration:420,easing:'ease-out'});
+ if(s.ang>=0)angs[s.ang].children[1].animate([{strokeWidth:'.1'},{strokeWidth:'.35'},{strokeWidth:'.1'}],{duration:500});
+ try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
+}
+shape.addEventListener('pointerdown',()=>{
+ const k=snaps.findIndex(v=>Math.abs(t-v.t)<1e-4);snapped=k>=0?k:null;
+});
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.views=window.views||{};
+views.semicircle={enter(){draw();if(t===0&&!RM)setPlay(true)},leave(){setPlay(false)}};
+}
+</script>
+
+<script>
+{
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(id){
+ if(!views[id])id='sector';
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+id);
+ tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===id));
+ Object.keys(views).forEach(k=>k===id?views[k].enter():views[k].leave());
+}
+tabs.forEach(b=>b.addEventListener('click',()=>{if(location.hash==='#'+b.dataset.v)show(b.dataset.v);else location.hash=b.dataset.v}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
