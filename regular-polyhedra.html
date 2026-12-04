@@ -32,7 +32,7 @@ header p{margin:0;color:var(--mut);max-width:62ch}
 </style>
 <header class="wrap">
   <h1>정다면체 단원 · 면, 모서리, 꼭짓점 직접 세기</h1>
-  <p>도형을 손가락으로 돌려 보고, 하나씩 톡톡 눌러 세어 보세요. 누른 곳은 색이 바뀌고 번호가 붙어요. 끝까지 다 세면 아래 기록표에 저절로 적혀요.</p>
+  <p>도형을 손가락으로 돌려 보고, 밑면·옆면·윗면처럼 무리를 나누어 차례대로 세어 보세요. 처음 누른 것이 기준이 되고, 무리마다 색이 달라져요. 끝까지 다 세면 아래 기록표에 저절로 적혀요.</p>
 </header>
 
 <style>
@@ -48,6 +48,12 @@ header p{margin:0;color:var(--mut);max-width:62ch}
 .hl{font-size:15px;opacity:.9}
 .big{font-size:clamp(52px,9vw,76px);line-height:1}.big small{font-size:.4em;margin-left:4px}
 #hdone{font-family:"Do Hyeon",sans-serif;font-size:20px;color:var(--sun)}
+#expr{position:absolute;left:8px;right:8px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;color:#fff;font-family:"Do Hyeon",sans-serif;font-size:19px;pointer-events:none}
+#expr:empty{display:none}#expr:not(:empty)~.hint{display:none}
+#expr .ch{min-width:28px;padding:1px 7px;border-radius:9px;color:#14183a;text-align:center;box-shadow:0 0 0 2px rgba(20,24,58,.3)}
+#expr b{font-weight:400;color:var(--sun);white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:max-content;max-width:88%;background:#14183a;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.4;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;opacity:.75;font-size:13px;pointer-events:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px}
 </style>
@@ -58,6 +64,8 @@ header p{margin:0;color:var(--mut);max-width:62ch}
       <canvas id="cv" aria-label="돌려 볼 수 있는 3D 정다면체"></canvas>
       <div id="loading">입체도형을 준비하고 있어요…</div>
       <div class="hud"><div class="hl" id="hl">관찰하기</div><div class="big" id="bigw"><span id="cnt"></span><small id="unit"></small></div><div id="hdone"></div></div>
+      <div id="expr" aria-label="둘레별로 센 개수"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
       <div class="hint">끌어서 돌리기 · 두 손가락으로 벌려 크게 보기</div>
     </div>
 
@@ -68,7 +76,9 @@ header p{margin:0;color:var(--mut);max-width:62ch}
 .modes button[aria-pressed=true]{background:var(--blue);color:#fff}
 .modes button[data-m=face][aria-pressed=true]{background:var(--sun);color:#14183a}
 .modes button[data-m=edge][aria-pressed=true],.modes button[data-m=vertex][aria-pressed=true]{background:var(--coral);color:#fff}
-.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{flex:1 1 auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{flex:1 1 40%}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:6px;box-shadow:0 0 0 2px rgba(20,24,58,.3)}
+.rings{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rings span{padding:2px 10px;border-radius:9px;color:#14183a;font-size:14px;font-weight:700;box-shadow:inset 0 0 0 2px rgba(20,24,58,.35)}
 .tools button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
 .tools button:disabled{opacity:.4;cursor:default}
 .tip{background:var(--card);border-radius:18px;padding:16px 18px}
@@ -90,7 +100,8 @@ header p{margin:0;color:var(--mut);max-width:62ch}
         <button data-m="vertex" aria-pressed="false">꼭짓점</button>
       </div>
       <div class="tools">
-        <button id="bReset">다시 세기</button>
+        <button id="bUndo">한 칸 취소</button>
+        <button id="bReset">처음부터</button>
         <button id="bFlash">남은 것 깜빡</button>
         <button id="bSee" aria-pressed="false">속이 보이게</button>
       </div>
@@ -191,10 +202,51 @@ function build(id){
   const ang=q=>{const p=V[q].clone().sub(c);return Math.atan2(p.dot(w),p.dot(u))};
   idx.sort((a,b)=>ang(a)-ang(b));F.push({v:idx,c,n:nn})}
  const E=[],ek=new Set();
- F.forEach(f=>f.v.forEach((a,i)=>{const b=f.v[(i+1)%f.v.length],key=Math.min(a,b)+'-'+Math.max(a,b);if(!ek.has(key)){ek.add(key);E.push([a,b])}}));
- return {V,F,E}}
+ const ef={};
+ F.forEach((f,fi)=>f.v.forEach((a,i)=>{const b=f.v[(i+1)%f.v.length],key=Math.min(a,b)+'-'+Math.max(a,b);(ef[key]=ef[key]||[]).push(fi);if(!ek.has(key)){ek.add(key);E.push([a,b])}}));
+ /* 맞닿음: 면=모서리를 함께 씀, 꼭짓점=모서리로 이어짐, 모서리=꼭짓점에서 만남 */
+ const fa=F.map(()=>[]);Object.values(ef).forEach(([x,y])=>{fa[x].push(y);fa[y].push(x)});
+ const va=V.map(()=>[]);E.forEach(([a,b])=>{va[a].push(b);va[b].push(a)});
+ const ea=E.map((e,i)=>E.map((g,j)=>j).filter(j=>j!==i&&E[j].some(q=>e.includes(q))));
+ return {V,F,E,A:{face:fa,vertex:va,edge:ea}}}
+function bfs(D,m,s){const adj=D.A[m],d=adj.map(()=>-1),q=[s];d[s]=0;
+ while(q.length){const x=q.shift();adj[x].forEach(y=>{if(d[y]<0){d[y]=d[x]+1;q.push(y)}})}return d}
 const DATA={};S.forEach(s=>DATA[s.id]=build(s.id));
 const tot=(sid,m)=>{const D=DATA[sid];return m==='face'?D.F.length:m==='edge'?D.E.length:D.V.length};
+/* ---------- 도형마다 정한 '무리'로 나누어 세기 ---------- */
+const SPEC={
+ tetra:{
+  face:{src:'face',g:[['밑면','아무 면이나 하나를 밑면으로 정해요.'],['옆면','밑면을 바닥에 두었을 때 비스듬히 세워진 면이에요.']]},
+  edge:{src:'face',g:[['밑면의 둘레','한 면의 둘레를 이루는 모서리를 세요. 이 면이 밑면이 돼요.'],['꼭대기로 모이는 모서리','밑면의 꼭짓점에서 맨 위 꼭짓점으로 올라가는 모서리예요.']]},
+  vertex:{src:'face',g:[['밑면의 꼭짓점','한 면을 밑면으로 정하고 그 면의 꼭짓점을 세요.'],['꼭대기 꼭짓점','밑면 위에 혼자 솟은 꼭짓점이에요.']]}},
+ cube:{
+  face:{src:'face',free:[1,2],g:[['밑면','아무 면이나 하나를 밑면으로 정해요.'],['옆면','밑면을 둘러싸고 세워진 면이에요.'],['윗면','밑면과 마주 보는 면이에요.']]},
+  edge:{src:'face',free:[1,2],g:[['밑면의 둘레','한 면의 둘레 모서리를 세요. 이 면이 밑면이 돼요.'],['옆면의 기둥','밑면에서 위로 곧게 선 기둥 모서리예요. 기둥을 다 셀 때까지 윗면의 모서리는 누를 수 없어요.'],['윗면의 둘레','밑면과 마주 보는 윗면의 둘레예요. 윗면을 다 셀 때까지 기둥은 누를 수 없어요.']]},
+  vertex:{src:'face',g:[['밑면의 꼭짓점','한 면을 밑면으로 정하고 그 면의 꼭짓점을 세요.'],['윗면의 꼭짓점','밑면과 마주 보는 윗면의 꼭짓점이에요.']]}},
+ octa:{
+  face:{src:'vertex',g:[['한 꼭짓점에 모인 면','한 꼭짓점에 빙 둘러 모인 면을 세요. 그 꼭짓점이 꼭대기가 돼요.'],['반대쪽 꼭짓점에 모인 면','꼭대기와 마주 보는 바닥 꼭짓점에 모인 면이에요.']]},
+  edge:{src:'vertex',g:[['위 꼭짓점에 모인 모서리','한 꼭짓점에 모인 모서리를 세요. 그 꼭짓점이 꼭대기가 돼요.'],['가운데 사각형의 둘레','도형 가운데를 한 바퀴 두르는 사각형의 모서리예요.'],['아래 꼭짓점에 모인 모서리','바닥 꼭짓점으로 모이는 모서리예요.']]},
+  vertex:{src:'vertex',g:[['위 꼭짓점','아무 꼭짓점이나 하나를 꼭대기로 정해요.'],['가운데 사각형의 꼭짓점','가운데 사각형을 이루는 꼭짓점이에요.'],['아래 꼭짓점','꼭대기와 마주 보는 바닥 꼭짓점이에요.']]}},
+ dodeca:{
+  face:{src:'face',g:[['윗면','아무 면이나 하나를 윗면으로 정해요.'],['윗면을 둘러싼 면','윗면과 모서리를 함께 쓰며 빙 둘러싼 면이에요.'],['밑면을 둘러싼 면','그 아래에서 밑면을 빙 둘러싼 면이에요.'],['밑면','윗면과 마주 보는 면이에요.']]},
+  edge:{src:'face',g:[['윗면의 둘레','한 면의 둘레 모서리를 세요. 이 면이 윗면이 돼요.'],['아래로 뻗은 모서리','윗면의 꼭짓점마다 아래로 하나씩 뻗어 나간 모서리예요.'],['지그재그로 잇는 모서리','뻗어 나간 모서리들을 가운데에서 지그재그로 이어 주는 모서리예요.'],['밑면으로 뻗은 모서리','지그재그에서 밑면 쪽으로 하나씩 뻗은 모서리예요.'],['밑면의 둘레','윗면과 마주 보는 밑면의 둘레예요.']]},
+  vertex:{src:'face',merge:[[0],[1,2],[3]],g:[['윗면의 꼭짓점','한 면을 윗면으로 정하고 그 면의 꼭짓점을 세요.'],['가운데 꼭짓점','윗면과 밑면 사이, 가운데 띠에 있는 꼭짓점이에요.'],['밑면의 꼭짓점','윗면과 마주 보는 밑면의 꼭짓점이에요.']]}},
+ icosa:{
+  face:{src:'vertex',g:[['꼭대기에 모인 면','한 꼭짓점에 모여 오각형 지붕을 이루는 면을 세요.'],['지붕에 붙은 면','지붕의 면과 모서리를 함께 쓰는 면이에요.'],['그 사이의 면','방금 센 면들 사이사이에 끼어 있는 면이에요.'],['바닥에 모인 면','바닥 꼭짓점에 모인 나머지 면이에요.']]},
+  edge:{src:'vertex',g:[['꼭대기에 모인 모서리','한 꼭짓점에 모인 모서리를 세요. 그 꼭짓점이 꼭대기가 돼요.'],['위 오각형의 둘레','꼭대기 모서리들의 끝을 이어 오각형을 이루는 모서리예요.'],['두 오각형을 잇는 모서리','위 오각형에서 아래로 뻗어 나온 모서리예요.'],['아래 오각형의 둘레','반대편에서 오각형을 이루는 모서리예요.'],['바닥에 모인 모서리','바닥 한 점으로 모이는 모서리예요.']]},
+  vertex:{src:'vertex',g:[['꼭대기','아무 꼭짓점이나 하나를 꼭대기로 정해요.'],['위 오각형의 꼭짓점','꼭대기를 둘러싼 오각형의 꼭짓점이에요.'],['아래 오각형의 꼭짓점','바닥을 둘러싼 오각형의 꼭짓점이에요.'],['바닥','꼭대기와 마주 보는 꼭짓점이에요.']]}}};
+const PLC={};
+function vlay(D,seed){const d=D.V.map(()=>-1),q=[...seed];seed.forEach(s=>d[s]=0);
+ while(q.length){const x=q.shift();D.A.vertex[x].forEach(y=>{if(d[y]<0){d[y]=d[x]+1;q.push(y)}})}return d}
+function plansFor(s,m){const k=s+':'+m;if(PLC[k])return PLC[k];
+ const D=DATA[s],sp=SPEC[s][m],out=[],n=m==='face'?D.F.length:m==='edge'?D.E.length:D.V.length;
+ (sp.src==='face'?D.F.map(f=>f.v):D.V.map((_,i)=>[i])).forEach(seed=>{const L=vlay(D,seed),map=new Map();
+  const key=m==='vertex'?(i=>sp.merge?sp.merge.findIndex(a=>a.includes(L[i])):L[i]):m==='edge'?(i=>L[D.E[i][0]]+L[D.E[i][1]]):(i=>D.F[i].v.reduce((x,q)=>x+L[q],0));
+  for(let i=0;i<n;i++){const kk=key(i);if(!map.has(kk))map.set(kk,[]);map.get(kk).push(i)}
+  const G=[...map.keys()].sort((a,b)=>a-b).map((kk,c)=>({s:new Set(map.get(kk)),c,n:sp.g[c][0],d:sp.g[c][1]}));
+  out.push(G);if(sp.free){const H=G.slice(),[a,b]=sp.free;[H[a],H[b]]=[H[b],H[a]];out.push(H)}});
+ return PLC[k]=out}
+
 
 /* ---------- 3D 장면 ---------- */
 const stage=$('#stage'),cv=$('#cv');
@@ -204,12 +256,26 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,60);
 scene.add(new THREE.AmbientLight(0xffffff,.62));
 const dl=new THREE.DirectionalLight(0xffffff,.62);dl.position.set(2,3,4);scene.add(dl);
 const dl2=new THREE.DirectionalLight(0xffffff,.22);dl2.position.set(-3,-2,1);scene.add(dl2);
-const C={face:0xe9edff,faceOn:0xffc531,edge:0x14183a,on:0xff5a4e,flash:0x6ff3ff};
+const C={face:0xe9edff,edge:0x14183a};
+/* 둘레(겹)마다 다른 색: 기준, 1번째 둘레, 2번째 둘레 … */
+const PAL=['#ff4b3e','#ffc531','#2fc46b','#a866ff','#ff7ac0','#1fb4e0','#ff9233'];
+const PALN=['빨강','노랑','초록','보라','분홍','하늘','주황'];
+const PH=PAL.map(c=>parseInt(c.slice(1),16));
 const cyl=new THREE.CylinderGeometry(1,1,1,12),sph=new THREE.SphereGeometry(1,20,14);
 const hitMat=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 let G=null,LG=null,faces=[],edges=[],eHit=[],verts=[],vHit=[];
 let sid='tetra',mode='look',see=false,flashUntil=0,flashOn=false;
-const MK={};const marks=()=>{const k=sid+':'+mode;return MK[k]||(MK[k]=[])};
+const MK={};const st=()=>{const k=sid+':'+mode;return MK[k]||(MK[k]={o:[]})};
+const marks=()=>st().o;
+/* 누른 순서가 어떤 무리 나누기(계획)와 맞는지 */
+function fit(G,o){let gi=0,u=0;const at=[];
+ for(const x of o){if(gi<G.length&&u===G[gi].s.size){gi++;u=0}if(gi>=G.length||!G[gi].s.has(x))return null;at.push(gi);u++}
+ if(gi<G.length&&u===G[gi].s.size){gi++;u=0}return {G,at,cg:gi,cu:u}}
+const alive=o=>plansFor(sid,mode).map(G=>fit(G,o)).filter(Boolean);
+const canAdd=(o,i)=>plansFor(sid,mode).some(G=>fit(G,o.concat(i)));
+/* 다음에 셀 수 있는 무리들(이름이 같은 것은 하나로) */
+function nextOpts(A){const seen=new Map();A.forEach(f=>{if(f.cg<f.G.length){const g=f.G[f.cg];if(!seen.has(g.n))seen.set(g.n,g)}});return [...seen.values()]}
+let flashMap=null;
 
 function load(id){
  const keepQ=G?G.quaternion.clone():new THREE.Quaternion().setFromEuler(new THREE.Euler(.45,-.6,0));
@@ -233,13 +299,14 @@ function load(id){
  scene.add(G);paint();relabel();ui()}
 
 function paint(){
- const on=new Set(marks()),fl=flashOn;
- faces.forEach((m,i)=>{let c=C.face;if(mode==='face'){if(on.has(i))c=C.faceOn;else if(fl)c=C.flash}
+ const t=st(),on=new Set(t.o),F0=mode==='look'?null:alive(t.o)[0],pos=new Map(t.o.map((x,p)=>[x,p]));
+ const colr=i=>PH[F0.G[F0.at[pos.get(i)]].c%PH.length],fm=flashOn&&flashMap,want=i=>fm&&fm.has(i),fc=i=>PH[fm.get(i)%PH.length];
+ faces.forEach((m,i)=>{let c=C.face;if(mode==='face'){if(on.has(i))c=colr(i);else if(want(i))c=fc(i)}
   const mt=m.material;mt.color.setHex(c);
   if(mt.transparent!==see){mt.transparent=see;mt.opacity=see?.4:1;mt.depthWrite=!see;mt.side=see?THREE.DoubleSide:THREE.FrontSide;mt.needsUpdate=true}});
- edges.forEach((m,i)=>{let c=C.edge,r=.016;if(mode==='edge'){r=.024;if(on.has(i)){c=C.on;r=.042}else if(fl){c=C.flash;r=.042}}
+ edges.forEach((m,i)=>{let c=C.edge,r=.016;if(mode==='edge'){r=.024;if(on.has(i)){c=colr(i);r=.045}else if(want(i)){c=fc(i);r=.045}}
   m.material.color.setHex(c);m.scale.set(r,m.userData.L,r)});
- verts.forEach((m,i)=>{let c=C.edge,r=.03;if(mode==='vertex'){r=.05;if(on.has(i)){c=C.on;r=.075}else if(fl){c=C.flash;r=.075}}
+ verts.forEach((m,i)=>{let c=C.edge,r=.03;if(mode==='vertex'){r=.05;if(on.has(i)){c=colr(i);r=.08}else if(want(i)){c=fc(i);r=.08}}
   m.material.color.setHex(c);m.scale.setScalar(r)})}
 
 const texC={};
@@ -250,12 +317,12 @@ function tex(n,bg,fg){const key=n+bg;if(texC[key])return texC[key];
  return texC[key]=new THREE.CanvasTexture(c)}
 function relabel(){
  while(LG.children.length){const s=LG.children.pop();s.material.dispose()}
- if(mode==='look')return;const D=DATA[sid];
- marks().forEach((idx,k)=>{let p,sc;
+ if(mode==='look')return;const D=DATA[sid],t=st(),F0=alive(t.o)[0];
+ t.o.forEach((idx,k)=>{let p,sc;
   if(mode==='face'){const f=D.F[idx];p=f.c.clone().addScaledVector(f.n,.07);sc=.24}
   else if(mode==='edge'){const [a,b]=D.E[idx];const mid=D.V[a].clone().add(D.V[b]).multiplyScalar(.5);p=mid.clone().setLength(mid.length()+.11);sc=.19}
   else{p=D.V[idx].clone().multiplyScalar(1.15);sc=.19}
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mode==='face'?tex(k+1,'#ffffff','#14183a'):tex(k+1,'#ffc531','#14183a'),depthTest:!see}));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mode==='face'?tex(k+1,'#ffffff','#14183a'):tex(k+1,PAL[F0.G[F0.at[k]].c%PAL.length],'#14183a'),depthTest:!see}));
   sp.position.copy(p);sp.scale.setScalar(sc);sp.renderOrder=5;LG.add(sp)})}
 
 /* ---------- 누르기 ---------- */
@@ -266,10 +333,25 @@ function tap(x,y){if(mode==='look')return;
  const h=ray.intersectObjects(tg,false)[0];if(!h)return;
  if(mode!=='face'&&!see){const fh=ray.intersectObjects(faces,false)[0];if(fh&&h.distance>fh.distance+.03)return}
  toggle(h.object.userData.i)}
-function toggle(i){const M=marks(),at=M.indexOf(i);if(at>=0)M.splice(at,1);else M.push(i);
- try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
- if(M.length===tot(sid,mode)&&!isDone(sid,mode)){(prog[sid]=prog[sid]||{})[mode]=true;save();justDone=true}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let tT=0;function warn(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),2200);buzz([30,40,30])}
+const tw=()=>MODES[mode].t;
+const q=n=>'「'+n+'」';
+const qj=(n,x,y)=>q(n)+josa(n,x,y).slice(n.length);
+function toggle(i){const t=st(),A=alive(t.o),F0=A[0],p=t.o.indexOf(i);
+ if(p>=0){if(F0.cu>0&&F0.at[p]===F0.cg){t.o.splice(p,1);buzz(12)}
+  else{warn('이미 센 거예요. 되돌리려면 「한 칸 취소」를 누르세요.');return}}
+ else if(canAdd(t.o,i)){t.o.push(i);buzz(12)}
+ else{const op=nextOpts(A);
+  const cn=F0.cu>0?F0.G[F0.cg].n:'',later=A.some(f=>f.G.slice(f.cg+(f.cu>0?1:0)).some(g=>g.s.has(i)));
+  warn(F0.cu>0?(later?`먼저 ${qj(cn,'을','를')} 다 세야 해요. 이건 그다음 차례예요.`:`앞에서 누른 것과 함께 ${qj(cn,'을','를')} 이룰 수 없는 ${josa(tw(),'이에요','예요')}.`)
+   :`지금은 ${op.map(g=>q(g.n)).join(' 또는 ')} 차례예요.`);return}
+ flashMap=null;
+ if(t.o.length===tot(sid,mode)&&!isDone(sid,mode)){(prog[sid]=prog[sid]||{})[mode]=true;save();justDone=true}
  paint();relabel();ui()}
+function expr(t){if(!t.o.length)return '';const F=alive(t.o)[0],out=[];
+ for(let k=0;k<F.G.length;k++){if(k<F.cg)out.push(`<span class="ch" style="background:${PAL[F.G[k].c]}">${F.G[k].s.size}</span>`);else if(k===F.cg&&F.cu>0)out.push(`<span class="ch" style="background:${PAL[F.G[k].c]}">${F.cu}…</span>`)}
+ return out.join('<span>+</span>')+(F.cg>=F.G.length?`<span>=</span><b>${t.o.length}</b>`:'')}
 let justDone=false;
 
 /* ---------- 돌리기 · 확대 ---------- */
@@ -307,20 +389,26 @@ function ui(){
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
  $('#tabs').innerHTML=S.map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===sid}">${x.name}<span class="dots">${ORDER.map(m=>`<i class="${isDone(x.id,m)?'on':''}"></i>`).join('')}</span></button>`).join('');
  const look=mode==='look';
- $('#bReset').disabled=look;$('#bFlash').disabled=look;$('#bSee').setAttribute('aria-pressed',see);
+ const t=st();$('#bReset').disabled=look||!t.o.length;$('#bUndo').disabled=look||!t.o.length;$('#bFlash').disabled=look||t.o.length===tot(sid,mode);$('#bSee').setAttribute('aria-pressed',see);
  const n=marks().length,T=look?0:tot(sid,mode),full=!look&&n===T;
  $('#hl').textContent=look?s.name+' 관찰하기':s.name+' · '+MODES[mode].t+' 세는 중';
  $('#cnt').textContent=look?'':n;$('#unit').textContent=look?'':'개';
  $('#hdone').textContent=full?'다 셌어요!':(!look&&isDone(sid,mode)?'기록 완료 · '+T+'개':'');
+ $('#expr').innerHTML=look?'':expr(t);
  const tip=$('#tip');tip.className='tip'+(full?' done':'');
  if(look)tip.innerHTML=`<h3>${josa(s.name,'을','를')} 돌려 보세요</h3><p>모든 면이 똑같은 <b>${s.shape}</b>이고, 어느 꼭짓점을 보아도 면이 똑같이 <b>${s.m}개</b>씩 모여 있어요. 정말 그런지 돌려 가며 확인해 보세요.</p><p>다 보았으면 위에서 <b>면</b>을 눌러 세기를 시작해요.</p>`;
  else if(full){const F=D.F.length,k=s.k,m=s.m;
   const calc=mode==='face'?`${s.shape} ${F}개로 둘러싸인 입체`:mode==='edge'?`면 ${F}개 × 변 ${k}개 = ${F*k}<br>모서리 하나를 두 면이 나눠 가지니까 ÷ 2 = ${F*k/2}`:`면 ${F}개 × 꼭짓점 ${k}개 = ${F*k}<br>한 꼭짓점에 면이 ${m}개씩 모이니까 ÷ ${m} = ${F*k/m}`;
   const ni=ORDER.indexOf(mode),nx=ni<2?{s:sid,m:ORDER[ni+1]}:(S.findIndex(x=>x.id===sid)<4?{s:S[S.findIndex(x=>x.id===sid)+1].id,m:'face'}:null);
   const nl=nx?(nx.s===sid?MODES[nx.m].t+' 세러 가기':S.find(x=>x.id===nx.s).name+' 면 세러 가기'):'';
-  tip.innerHTML=`<h3>${s.name}의 ${josa(MODES[mode].t,'은','는')} ${T}개!</h3>${mode==='face'?'':'<p>세지 않고도 계산으로 알 수 있어요.</p>'}<div class="calc">${calc}</div>${nx?`<button class="go" data-ns="${nx.s}" data-nm="${nx.m}">다음: ${nl} →</button>`:'<p>모든 정다면체를 다 셌어요. 아래 기록표에서 규칙을 찾아보세요!</p>'}`}
- else{const w={face:'면을 톡 누르면 노랗게 바뀌고 번호가 붙어요.',edge:'모서리(선)를 톡 누르면 빨갛게 바뀌고 번호가 붙어요.',vertex:'꼭짓점(점)을 톡 누르면 빨갛게 바뀌고 번호가 붙어요.'}[mode];
-  tip.innerHTML=`<h3>${josa(MODES[mode].t,'을','를')} 하나씩 세어요</h3><p>${w} 잘못 눌렀으면 한 번 더 누르면 취소돼요.</p><p>뒤쪽은 도형을 돌려서 세요. 몇 개 남았는지 모르겠으면 <b>남은 것 깜빡</b>을 눌러 보세요.</p>`}
+  const FG=alive(t.o)[0].G,ring=FG.map(g=>g.s.size).join(' + ')+' = '+T;
+  tip.innerHTML=`<h3>${s.name}의 ${josa(MODES[mode].t,'은','는')} ${T}개!</h3><p>무리로 나누어 차례대로 세었어요.</p><div class="rings">${FG.map(g=>`<span style="background:${PAL[g.c]}">${g.n} ${g.s.size}</span>`).join('')}</div><div class="calc">${ring}</div><p>공책에 셀 때도 <b>${FG.map(g=>g.n).join(' → ')}</b> 순서로 나누어 세면 빠뜨리거나 두 번 세지 않아요.</p>${mode==='face'?'':'<p>세지 않고 계산으로도 알 수 있어요.</p>'}<div class="calc">${calc}</div>${nx?`<button class="go" data-ns="${nx.s}" data-nm="${nx.m}">다음: ${nl} →</button>`:'<p>모든 정다면체를 다 셌어요. 아래 기록표에서 규칙을 찾아보세요!</p>'}`}
+ else{const A=alive(t.o),F0=A[0],sw=c=>`<span class="sw" style="background:${PAL[c]}"></span>`,foot=`<p>뒤쪽은 도형을 돌려서 찾아요. 막히면 <b>남은 것 깜빡</b>, 잘못 눌렀으면 그것을 한 번 더 누르거나 <b>한 칸 취소</b>.</p>`;
+  if(F0.cu>0){const g=F0.G[F0.cg];
+   tip.innerHTML=`<h3>${sw(g.c)}${q(g.n)} 세는 중</h3><p>${g.d}</p><p>지금까지 이 무리에서 <b>${F0.cu}개</b> 셌어요. 이 무리를 다 세면 다음 무리로 넘어가며 색이 바뀌어요.</p>${foot}`}
+  else{const op=nextOpts(A),first=!t.o.length;
+   tip.innerHTML=op.length===1?`<h3>${sw(op[0].c)}${first?'먼저 ':'다음: '}${q(op[0].n)}</h3><p>${op[0].d}</p>${first?`<p>처음 누르는 ${josa(tw(),'으로','로')} 기준이 정해지고, 그다음부터는 이 무리에 들어갈 수 있는 것만 눌러져요.</p>`:''}${foot}`
+    :`<h3>다음은 둘 중 하나를 골라 세요</h3>${op.map(g=>`<p>${sw(g.c)}<b>${g.n}</b> · ${g.d}</p>`).join('')}<p>처음 누르는 ${josa(tw(),'으로','로')} 어느 쪽을 셀지 정해지고, 그 무리를 다 셀 때까지 다른 쪽은 눌러지지 않아요.</p>${foot}`}}
  $('#facts').innerHTML=`<div><b>${s.shape}</b><span>면의 모양</span></div><div><b>${s.m}개</b><span>한 꼭짓점에 모인 면</span></div>`;
  table()}
 
@@ -339,13 +427,16 @@ const AG=[['정삼각형',60,3,'정사면체'],['정삼각형',60,4,'정팔면�
 $('#angs').innerHTML=AG.map(([n,a,c,r])=>{const s=a*c;return `<div class="ang${r?'':' no'}"><b>${n} ${c}개</b><div class="bar"><i style="width:${Math.min(100,s/360*100)}%"></i></div><span>${a}° × ${c} = ${s}° → ${r?r:'360°라서 평평해요 (입체 ✕)'}</span></div>`}).join('');
 
 /* ---------- 버튼 ---------- */
-function go(s,m){if(s!==sid){load(s)}mode=m;justDone=false;paint();relabel();ui()}
+function go(s,m){if(s!==sid){load(s)}mode=m;justDone=false;flashMap=null;$('#toast').classList.remove('show');paint();relabel();ui()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s,mode)});
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(sid,b.dataset.m)});
 $('#tip').addEventListener('click',e=>{const b=e.target.closest('.go');if(b)go(b.dataset.ns,b.dataset.nm)});
 $('#tb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(b.dataset.s,b.dataset.m);stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}});
-$('#bReset').addEventListener('click',()=>{marks().length=0;paint();relabel();ui()});
-$('#bFlash').addEventListener('click',()=>{flashUntil=performance.now()+1600});
+$('#bReset').addEventListener('click',()=>{st().o.length=0;flashMap=null;paint();relabel();ui()});
+$('#bUndo').addEventListener('click',()=>{st().o.pop();flashMap=null;paint();relabel();ui()});
+$('#bFlash').addEventListener('click',()=>{const t=st(),A=alive(t.o),n=tot(sid,mode);flashMap=new Map();
+ for(let i=0;i<n;i++)if(!t.o.includes(i)){const f=A.find(f=>f.cg<f.G.length&&f.G[f.cg].s.has(i));if(f)flashMap.set(i,f.G[f.cg].c)}
+ flashUntil=performance.now()+1600});
 $('#bSee').addEventListener('click',()=>{see=!see;paint();relabel();ui()});
 let armed=false;$('#bClear').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='정말 지울까요? 한 번 더 누르기';setTimeout(()=>{armed=false;e.target.textContent='기록 모두 지우기'},3000);return}
  prog={};save();for(const k in MK)delete MK[k];armed=false;e.target.textContent='기록 모두 지우기';paint();relabel();ui()});
