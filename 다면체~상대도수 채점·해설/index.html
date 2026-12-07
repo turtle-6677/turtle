@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>다면체~상대도수 채점·해설</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study app for a beginner middle-schooler: warm, encouraging, clear
+   IDEA a pocket workbook app: each problem is a card you answer and stamp right away
+   PICTURE the live score ring on the home band; on a problem, the original figure with a big answer pad under it
+   COLOUR deep ink #23263a band, white ground, sunny #ffd43b accent, four part colours (coral, teal, blue, violet)
+   TYPE Jua for titles and numbers + Noto Sans KR for text
+   LAYOUT one 520px app column with a bottom tab bar; on wide screens it sits centred on an ink ground */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161f);--side:light-dark(#eceef4,#0c0d13);--ink:light-dark(#23263a,#eceef6);--mute:light-dark(#6b7086,#a2a7bd);--line:light-dark(#e6e8ef,#2a2d3b);--card:light-dark(#ffffff,#1c1f2b);--soft:light-dark(#f4f5f9,#222534);--band:#23263a;--sun:#ffd43b;--ok:#2f9e44;--bad:#e8590c;--c1:#f2643f;--c2:#12988a;--c3:#4263eb;--c4:#8a4fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--side)}
+body{color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;min-height:100svh;background:var(--bg);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));position:relative}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.p1{--c:var(--c1)}.p2{--c:var(--c2)}.p3{--c:var(--c3)}.p4{--c:var(--c4)}
+sup{font-size:.66em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 2px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--sun) 70%,transparent) 58%);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+.view{display:none}.view.on{display:block}
+.band{background:var(--band);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 26px max(20px,env(safe-area-inset-left,0px));border-radius:0 0 28px 28px}
+.band .chip{display:inline-block;background:var(--sun);color:#23263a;font-weight:900;font-size:13px;padding:3px 11px;border-radius:99px}
+.band h1{font-size:clamp(30px,8vw,38px);line-height:1.12;margin:10px 0 4px;text-wrap:balance}
+.band p{margin:0;color:#c9cde0;font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:14px;align-items:center}
+.ring{position:relative;width:128px;height:128px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.ring .num b{font-family:Jua,sans-serif;font-weight:400;font-size:40px;color:var(--sun)}
+.ring .num small{font-size:13px;color:#c9cde0;margin-top:4px}
+.go{margin-top:18px;width:100%;border:0;border-radius:16px;background:var(--sun);color:#23263a;font-weight:900;font-size:17px;padding:14px 16px;min-height:52px;display:flex;justify-content:space-between;align-items:center}
+.go span{font-weight:500;font-size:14px}
+.sec{padding:22px 18px 4px}
+.sec h2{font-size:22px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sec h2 i{font-style:normal;width:10px;height:22px;border-radius:4px;background:var(--c)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:1;border-radius:14px;border:2px solid var(--c);background:var(--card);display:grid;place-content:center;font-family:Jua,sans-serif;font-size:19px;color:var(--c);position:relative;padding:0}
+.tile.o{background:var(--c);color:#fff}
+.tile.x{border-style:dashed;color:var(--bad);border-color:var(--bad)}
+.tile .st{position:absolute;right:4px;top:1px;font-size:12px;font-family:"Noto Sans KR",sans-serif;font-weight:900}
+.part-sub{font-size:14px;color:var(--mute);margin:-4px 0 10px}
+.basics-link{margin:20px 18px 0;display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:14px 16px;border:0;width:calc(100% - 36px);text-align:left;min-height:64px}
+.basics-link .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--sun);display:grid;place-content:center;font-family:Jua,sans-serif;font-size:22px;color:#23263a}
+.basics-link b{display:block;font-size:16px}.basics-link span{font-size:14px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:14px 18px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend em{width:14px;height:14px;border-radius:4px;border:2px solid var(--mute);display:inline-block}
+</style>
+<section class="view" id="v-home">
+  <div class="band">
+    <span class="chip">중1 · 2학기 · 20문제</span>
+    <div class="hero">
+      <div><h1>다면체 ~ 상대도수와 그 그래프</h1><p>풀고 바로 채점하고, 해설까지 한 번에</p></div>
+      <div class="ring" aria-label="맞은 문제 수"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="13"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#ffd43b" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 400" style="transition:stroke-dasharray .6s"/></svg><div class="num"><b id="ringNum">0</b><small>/ 20 정답</small></div></div>
+    </div>
+    <button class="go" id="goBtn">1번부터 시작하기 <span id="goSub">0문제 풀었어</span></button>
+  </div>
+  <button class="basics-link" data-go="basics"><span class="ic">π</span><span><b>시작 전에 꼭! 기초 약속 5가지</b><span>제곱 · π · 단위 · 원의 넓이 · 이상과 미만</span></span></button>
+  <div class="legend"><span><em style="background:var(--mute)"></em>맞음</span><span><em style="border-style:dashed;border-color:var(--bad)"></em>틀림</span><span><em></em>아직 안 풂</span></div>
+  <div id="homeParts"></div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--line)}
+.top .back{border:0;background:var(--soft);border-radius:12px;min-width:44px;height:44px;font-size:22px;line-height:1}
+.top .t{flex:1;font-family:Jua,sans-serif;font-size:20px}
+.top .t small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mute);margin-left:4px}
+.dots{display:flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.o{background:var(--ok)}.dots i.x{background:var(--bad)}.dots i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.qwrap{padding:16px 16px 0}
+.qhead{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.qn{flex:none;background:var(--c);color:#fff;font-family:Jua,sans-serif;font-size:26px;border-radius:14px;padding:4px 12px;line-height:1.2}
+.qhead .what{font-weight:700;font-size:17px;line-height:1.35}
+.qhead .pt{display:block;font-size:13px;color:var(--c);font-weight:700}
+.fig{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;overflow:hidden}
+.fig img{width:100%;display:block;border-radius:8px}
+.pad{margin-top:14px;background:var(--soft);border-radius:20px;padding:16px}
+.pad .lab{font-weight:700;font-size:15px;margin-bottom:10px;display:block}
+.choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ch{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-family:Jua,sans-serif;font-size:22px;transition:transform .12s}
+.ch.small{font-family:"Noto Sans KR",sans-serif;font-size:15px;font-weight:700}
+.ch.sel{border-color:var(--c);background:var(--c);color:#fff}
+.ch:active{transform:scale(.95)}
+.fld{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.fld>span.k{flex:none;font-size:14px;font-weight:700;color:var(--mute);min-width:4.6em}
+.fld input{flex:1;font-size:18px;font-family:inherit;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:50px;width:100%}
+.fld input:focus{border-color:var(--c);outline:none}
+.fld .u{flex:none;font-weight:700;color:var(--mute)}
+.pikey{flex:none;min-width:48px;min-height:50px;border-radius:14px;border:2px solid var(--c);background:var(--card);color:var(--c);font-size:20px;font-weight:900}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.check{margin-top:14px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--c);color:#fff;font-weight:900;font-size:18px}
+.check:disabled{opacity:.35}
+.verdict{display:none;margin-top:14px;border-radius:20px;padding:16px;position:relative;overflow:hidden}
+.verdict.on{display:block;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.verdict.o{background:color-mix(in srgb,var(--ok) 14%,var(--bg));border:2px solid var(--ok)}
+.verdict.x{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border:2px solid var(--bad)}
+.verdict .big{font-family:Jua,sans-serif;font-size:30px;line-height:1.1}
+.verdict.o .big{color:var(--ok)}.verdict.x .big{color:var(--bad)}
+.verdict .ans{margin-top:6px;font-size:16px}.verdict .ans b{font-size:18px}
+.verdict .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.verdict .row button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;white-space:nowrap}
+.verdict .row button.ghost{flex:none;border:0;background:none;color:var(--mute);font-weight:500;font-size:13px;text-decoration:underline;padding:0 4px}
+.stamp{position:absolute;right:14px;top:10px;width:64px;height:64px;border-radius:50%;border:4px solid var(--ok);color:var(--ok);display:grid;place-content:center;font-family:Jua,sans-serif;font-size:20px;transform:rotate(-14deg);opacity:.85}
+.verdict.x .stamp{border-color:var(--bad);color:var(--bad)}
+.exp{margin-top:18px}
+.exp h3{font-size:22px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.exp h3 i{font-style:normal;font-family:"Noto Sans KR",sans-serif;font-size:13px;background:var(--c);color:#fff;border-radius:99px;padding:2px 10px;font-weight:700}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:0 0 12px 40px;font-size:16px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-family:Jua,sans-serif;font-size:16px;display:grid;place-content:center}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.steps ul{margin:4px 0 0;padding-left:18px}.steps ul li{margin:2px 0}
+.steps .b{font-family:Jua,sans-serif;font-size:21px;color:var(--c)}
+.mini{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0;background:var(--card);border-radius:12px;overflow:hidden}
+.mini th{background:var(--c);color:#fff;padding:6px;font-weight:700}
+.mini td{border-top:1px solid var(--line);padding:6px;text-align:center}
+.mini td.hi{background:color-mix(in srgb,var(--sun) 45%,var(--card));font-weight:900}
+.scroll{overflow-x:auto}
+.box{border-radius:14px;padding:10px 14px;margin-top:8px;font-size:15px;line-height:1.55}
+.box b.l{margin-right:6px}
+.tip{background:color-mix(in srgb,#fab005 16%,var(--bg))}.tip b.l{color:#e67700}
+.trap{background:color-mix(in srgb,#fa5252 13%,var(--bg))}.trap b.l{color:#e03131}
+.chk{background:color-mix(in srgb,#40c057 15%,var(--bg))}.chk b.l{color:#2b8a3e}
+.sum{border:2px dashed var(--c);border-radius:14px;padding:10px 14px;margin-top:8px;font-weight:700;font-size:15px}
+.sum b.l{color:var(--c);margin-right:6px}
+.locked{background:var(--soft);border-radius:16px;padding:16px;text-align:center;color:var(--mute);font-size:15px}
+.locked button{margin-top:10px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+.nav{display:flex;gap:10px;padding:22px 16px 10px}
+.nav button{flex:1;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px}
+.nav button.next{border:0;background:var(--band);color:#fff}
+:root[data-theme=dark] .nav button.next{background:var(--sun);color:#23263a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nav button.next{background:var(--sun);color:#23263a}}
+</style>
+<section class="view" id="v-q">
+  <div class="top"><button class="back" data-go="home" aria-label="목록으로">‹</button><div class="t" id="qTitle">문제</div><div class="dots" id="qDots"></div></div>
+  <div class="qwrap" id="qBody"></div>
+  <div class="nav"><button id="prevBtn">‹ 이전</button><button class="next" id="nextBtn">다음 문제 ›</button></div>
+</section>
+
+<style>
+.bwrap{padding:16px}
+.bcard{border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;background:var(--card)}
+.bcard h3{font-size:21px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.bcard h3 span{width:32px;height:32px;border-radius:50%;background:var(--band);color:var(--sun);display:grid;place-content:center;font-size:17px;flex:none}
+.bcard p{margin:6px 0}
+.eq{background:var(--soft);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:500}
+.warn{color:#e03131;font-weight:700}
+.nl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0 6px}
+.nl span{text-align:center;border-radius:8px;padding:6px 0;font-weight:900;font-size:14px;background:var(--soft);color:var(--mute)}
+.nl .in{background:#d3f9d8;color:#2b8a3e}.nl .out{background:#ffe3e3;color:#e03131;text-decoration:line-through}
+</style>
+<section class="view" id="v-basics">
+  <div class="top"><button class="back" data-go="home" aria-label="홈으로">‹</button><div class="t">기초 약속 5가지</div></div>
+  <div class="bwrap">
+    <div class="bcard"><h3><span>1</span>제곱과 세제곱</h3><p>작은 숫자는 <span class="hl">몇 번 곱하는지</span> 알려 줘.</p><div class="eq">5<sup>2</sup> = 5 × 5 = 25</div><div class="eq">4<sup>3</sup> = 4 × 4 × 4 = 64</div><p class="warn">5<sup>2</sup>은 5 × 2 = 10이 아니야!</p></div>
+    <div class="bcard"><h3><span>2</span>π(파이)는 x처럼</h3><p>π는 원에서 나오는 특별한 수야. 계산하지 않고 <span class="hl">글자처럼 붙여 둬.</span></p><div class="eq">3x + 5x = 8x 인 것처럼</div><div class="eq">9π + 36π + 45π = 90π</div><p>동류항 계산이랑 똑같아. 숫자끼리만 더하면 끝!</p></div>
+    <div class="bcard"><h3><span>3</span>단위 읽는 법</h3><table class="mini" style="--c:var(--band)"><tr><th>무엇</th><th>단위</th><th>뜻</th></tr><tr><td>길이</td><td>cm</td><td>한 줄</td></tr><tr><td>넓이</td><td>cm<sup>2</sup></td><td>2개를 곱함</td></tr><tr><td>부피</td><td>cm<sup>3</sup></td><td>3개를 곱함</td></tr></table></div>
+    <div class="bcard"><h3><span>4</span>원의 넓이</h3><div class="eq" style="text-align:center;font-weight:700">원의 넓이 = π × 반지름 × 반지름</div><p><b>반지름</b> = 가운데에서 테두리까지</p><p><b>지름</b> = 끝에서 끝까지 = 반지름의 2배</p></div>
+    <div class="bcard"><h3><span>5</span>이상과 미만</h3><p>"40 이상 45 미만"에 들어가는 수는?</p><div class="nl"><span class="out">39</span><span class="in">40</span><span class="in">41</span><span class="in">42</span><span class="in">43</span><span class="in">44</span><span class="out">45</span><span class="out">46</span></div><p><b>이상</b>은 그 수를 <span class="hl">포함</span>, <b>미만</b>은 그 수를 <span class="hl">빼고</span>. 그래서 40은 들어가고 45는 안 들어가.</p></div>
+    <div class="nav" style="padding:6px 0 0"><button class="next" data-go="q01">이제 1번 풀러 가기 ›</button></div>
+  </div>
+</section>
+
+<style>
+.rwrap{padding:0 0 10px}
+.score{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.score b{font-family:Jua,sans-serif;font-weight:400;font-size:72px;line-height:.95;color:var(--sun)}
+.score span{font-size:20px;color:#c9cde0;padding-bottom:6px}
+.msg{margin-top:12px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 14px;font-size:15px;color:#fff}
+.bars{padding:20px 18px 0}
+.bar{margin-bottom:14px}
+.bar .h{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:5px}
+.bar .h span:last-child{white-space:nowrap;color:var(--c)}
+.bar .tr{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .6s}
+.rx{padding:6px 18px 0}
+.rx h2{font-size:22px;margin:14px 0 4px}
+.rx p.s{margin:0 0 10px;color:var(--mute);font-size:14px}
+.rxi{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;background:var(--card);min-height:56px}
+.rxi .qn{font-size:18px;padding:2px 9px;border-radius:10px}
+.rxi .t{flex:1;font-size:15px;line-height:1.4}
+.rxi .t small{display:block;color:var(--mute);font-size:13px}
+.rxi .ar{flex:none;color:var(--mute);font-size:20px}
+.empty{background:var(--soft);border-radius:16px;padding:16px;color:var(--mute);font-size:15px;text-align:center}
+.reset{display:block;margin:22px auto 0;border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
+.confirm{display:none;margin:8px 18px 0;background:var(--soft);border-radius:16px;padding:14px;text-align:center;font-size:15px}
+.confirm.on{display:block}
+.confirm button{margin:8px 4px 0;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.confirm button.d{background:var(--bad);border-color:var(--bad);color:#fff}
+</style>
+<section class="view" id="v-result">
+  <div class="band"><span class="chip">내 결과</span><div class="score"><b id="rScore">0</b><span>/ 20 맞았어</span></div><div class="msg" id="rMsg"></div></div>
+  <div class="bars" id="rBars"></div>
+  <div class="rx" id="rList"></div>
+  <button class="reset" id="resetBtn">처음부터 다시 풀기</button>
+  <div class="confirm" id="confirmBox">지금까지 푼 기록이 모두 지워져. 괜찮아?<br><button id="noBtn">아니</button><button class="d" id="yesBtn">응, 지울래</button></div>
+</section>
+
+<style>
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{border:0;background:none;min-height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--mute)}
+.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--ink)}
+.tabs button.on svg{stroke:var(--ink)}
+.tabs button.on::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--sun);margin-top:2px}
+</style>
+<nav class="tabs" aria-label="메뉴">
+  <button data-go="home" id="tHome"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>홈</button>
+  <button data-go="q" id="tQ"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>문제 풀기</button>
+  <button data-go="result" id="tR"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>내 결과</button>
+</nav>
+
+</div>
+
+<script>
+{
+const f=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const PARTS=[
+ {n:'다면체와 회전체',s:'두 단어만 구분하면 거의 다 풀려'},
+ {n:'겉넓이와 부피',s:'공식 3줄이면 끝'},
+ {n:'평균·중앙값, 줄기와 잎, 도수분포표',s:'계산은 더하기·나누기뿐'},
+ {n:'히스토그램, 도수분포다각형, 상대도수',s:'새로운 말은 딱 3개'}];
+const CH5=['①','②','③','④','⑤'];
+const Q=[
+{p:1,w:'다면체를 고르는 문제',t:'choice',a:1,at:'②',hint:'둥근 면이 하나도 없으면 다면체',
+ st:['각 그림에 <b>둥근 면</b>이 있는지 보자.','①원뿔, ③원기둥, ④원뿔대, ⑤구는 모두 둥근 면이 있어. 그래서 <b>회전체</b>야.','②정육면체는 네모 면 6개로만 둘러싸여 있어. 그래서 <span class="b">다면체!</span>'],
+ bx:[['sum','한 줄 정리','둥근 데가 하나도 없으면 다면체.']]},
+{p:1,w:'삼각뿔대의 면은 몇 개?',t:'num',a:[5],u:['개'],at:'5',hint:'○각뿔대의 면 = ○ + 2',
+ st:['"뿔대"는 뿔의 윗부분을 잘라 낸 모양이야. <b>위에 뚜껑, 아래에 바닥</b>이 있어.','뚜껑(삼각형) 1개 + 바닥(삼각형) 1개 = <b>2개</b>','옆면은 바닥이 삼각형이니까 <b>3개</b>','모두 더하면 2 + 3 = <span class="b">5개</span>'],
+ bx:[['tip','꿀팁','○각뿔대의 면의 개수 = ○ + 2']]},
+{p:1,w:'조건을 모두 만족하는 다면체',t:'text',acc:['정육면체','정6면체'],ph:'예: 사각기둥',at:'정육면체',hint:'정사각형 6장 = 주사위 = 정육면체',
+ st:['(가) 평행한 면이 세 쌍 → 마주 보는 면이 3쌍이니까 <b>면이 6개</b>','(나) 모든 면이 <b>정사각형</b>','(다) 한 꼭짓점에 면 <b>3개</b>가 모임','정사각형 6개로 된 입체 = 주사위 모양 = <span class="b">정육면체</span>'],
+ bx:[['sum','한 줄 정리','정사각형 6장 = 주사위 = 정육면체.']]},
+{p:1,w:'정팔면체 설명 중 옳지 <u>않은</u> 것',t:'choice',a:3,at:'④',hint:'정팔면체는 한 꼭짓점에 면이 4개',
+ st:['주사위의 면은 6개니까 가운데 점도 <b>6개</b>야.','이 6개 점을 이으면 <b>정팔면체</b>가 돼. 피라미드 2개를 위아래로 붙인 모양이야.','정팔면체 숫자: 면 8, 꼭짓점 6, 모서리 12, 한 꼭짓점에 모인 면 <b>4</b>','보기 확인<ul><li>① 면 8개 → 맞아</li><li>② 칠각뿔 면 = 옆면 7 + 바닥 1 = 8 → 맞아</li><li>③ 모서리 둘 다 12개 → 맞아</li><li>④ 모인 면은 3이 아니라 <b>4</b> → <b style="color:#e03131">틀려!</b></li><li>⑤ 모든 면이 똑같은 정삼각형 → 맞아</li></ul>'],
+ bx:[['trap','함정','"옳지 <b>않은</b> 것"을 고르는 문제야. 끝까지 읽기!']]},
+{p:1,w:'(다면체 개수) − (회전체 개수)',t:'num',a:[0],u:[''],at:'0',hint:'"원"이나 "구"가 들어가면 회전체',
+ st:['보기 8개를 두 편으로 나눠 보자.<div class="scroll"><table class="mini"><tr><th>다면체 (평평한 면만)</th><th>회전체 (둥근 면)</th></tr><tr><td>ㄴ. 사각기둥</td><td>ㄱ. 원기둥</td></tr><tr><td>ㄷ. 삼각뿔</td><td>ㄹ. 원뿔대</td></tr><tr><td>ㅁ. 정육면체</td><td>ㅂ. 구</td></tr><tr><td>ㅅ. 오각뿔대</td><td>ㅇ. 원뿔</td></tr></table></div>','a = 4, b = 4 이니까 a − b = 4 − 4 = <span class="b">0</span>'],
+ bx:[['tip','꿀팁','이름에 "원"이나 "구"가 있으면 회전체!']]},
+{p:1,w:'원뿔의 회전축은 무수히 많다?',t:'ox',a:'X',at:'✕',hint:'원뿔의 회전축은 1개. 무수히 많은 건 구뿐',
+ st:['회전축 = 돌릴 때 <b>가운데 꽂는 막대</b>라고 생각해.','원뿔은 꼭짓점에서 바닥 원의 한가운데로 내려오는 <b>딱 1개</b>의 막대로만 돌릴 수 있어.','"무수히 많다(셀 수 없이 많다)"는 틀렸으니까 <span class="b">✕</span>'],
+ bx:[['tip','꿀팁','회전축이 무수히 많은 건 <b>구(공)</b> 하나뿐! 공은 어느 방향으로 꽂아도 돌릴 수 있거든.']]},
+{p:2,w:'겉넓이가 162cm² 인 정사각기둥의 높이',t:'choice',a:2,at:'③ 12cm',hint:'18 + 12 × h = 162 → h = 12',
+ st:['높이를 모르니까 <b>h</b>라고 이름 붙이자.','<b>바닥 + 뚜껑</b>: 한 개 넓이 3 × 3 = 9, 2개면 <b>18</b>','<b>옆면 4개</b>를 쭉 펼치면 큰 직사각형 하나야. 가로 3 + 3 + 3 + 3 = 12, 세로 h → <b>12 × h</b>','모두 더한 게 162니까 <b>18 + 12 × h = 162</b>','양쪽에서 18을 빼면 12 × h = 144. 12에 뭘 곱해야 144? → h = <span class="b">12</span>'],
+ bx:[['chk','검산','18 + 12 × 12 = 18 + 144 = 162 ✓']]},
+{p:2,w:'원기둥의 밑넓이',t:'pi',fl:[{k:'밑넓이',acc:['25π']}],at:'25π',hint:'원의 넓이 = π × 5 × 5. 높이 12는 안 써',
+ st:['원기둥의 바닥(밑면)은 <b>원</b>이야. 그림의 5는 그 원의 <b>반지름</b>.','원의 넓이 = π × 반지름 × 반지름 = π × 5 × 5 = <span class="b">25π</span>'],
+ bx:[['trap','함정','12(높이)는 쓰지 않아! 문제는 <b>밑넓이만</b> 물어봤어.']]},
+{p:2,w:'원기둥의 부피',t:'pi',fl:[{k:'부피',acc:['96π'],u:'cm³'}],at:'96π cm<sup>3</sup>',hint:'밑넓이 16π × 높이 6',
+ st:['기둥의 부피 = <b>밑넓이 × 높이</b>','밑넓이: 반지름 4인 원 → π × 4 × 4 = <b>16π</b>','높이: <b>6</b>','16π × 6 = <span class="b">96π</span> cm<sup>3</sup>'],
+ bx:[['tip','꿀팁','숫자끼리만 곱하고(16 × 6 = 96) π는 그대로 뒤에 붙여.']]},
+{p:2,w:'원뿔대의 겉넓이',t:'choice',a:3,at:'④ 90π cm<sup>2</sup>',hint:'9π + 36π + 옆면(60π − 15π)',
+ st:['원뿔대는 <b>큰 원뿔에서 작은 원뿔을 잘라 낸 모양</b>이야. 겉넓이 = 윗면 + 아랫면 + 옆면','윗면 (반지름 3): π × 3 × 3 = <b>9π</b>','아랫면 (반지름 6): π × 6 × 6 = <b>36π</b>','옆면은 새 공식! <span class="hl">원뿔의 옆넓이 = π × 반지름 × 모선</span> (모선 = 꼭짓점에서 바닥 테두리까지 비스듬한 선)<ul><li>큰 원뿔: π × 6 × 10 = 60π</li><li>작은 원뿔: π × 3 × 5 = 15π</li><li>원뿔대 옆면 = 60π − 15π = <b>45π</b></li></ul>','동류항 더하듯이: 9π + 36π + 45π = <span class="b">90π</span>'],
+ bx:[['trap','함정','4cm는 작은 원뿔의 높이라서 이 문제에서는 안 써.']]},
+{p:2,w:'사각뿔 B−CGHD의 부피',t:'choice',a:2,at:'③ 12cm<sup>3</sup>',hint:'뿔 부피 = 9 × 4 × 1/3',
+ st:['이름 읽는 법: <b>B가 뾰족한 꼭짓점</b>, <b>CGHD가 바닥(밑면)</b>','밑면 CGHD는 상자의 오른쪽 옆면이야. 3 × 3 = <b>9</b>','높이 = B에서 그 면까지 거리 = BC = <b>4</b> (FG와 길이가 같아)','뿔의 부피 = 밑넓이 × 높이 × '+f(1,3)+'<br>9 × 4 = 36 → 36 ÷ 3 = <span class="b">12</span>'],
+ bx:[['tip','왜 1/3?','뿔 모양 컵으로 물을 <b>3번</b> 부어야 같은 크기의 기둥이 가득 차. 그래서 뿔은 기둥의 1/3이야.'],['trap','함정','5cm는 윗면의 대각선이라서 안 써.']]},
+{p:2,w:'구의 겉넓이와 부피',t:'pi',fl:[{k:'겉넓이',acc:['100π'],u:'cm²'},{k:'부피',acc:['500/3π','500π/3'],u:'cm³'}],note:'분수는 500/3π 처럼 / 로 써',at:'겉넓이 100π cm<sup>2</sup>, 부피 '+f(500,3)+'π cm<sup>3</sup>',hint:'겉넓이는 반지름 2번, 부피는 3번 곱하기',
+ st:['반지름 = <b>5</b>','<b>겉넓이</b> = 4 × π × 5 × 5 = 4 × 25π = <span class="b">100π</span> cm<sup>2</sup>','<b>부피</b> = '+f(4,3)+' × π × 5 × 5 × 5<ul><li>5 × 5 × 5 = 125</li><li>4 × 125 = 500, 그걸 3으로 나눠야 해</li><li>500은 3으로 딱 나누어떨어지지 않으니까 분수로 둬 → <span class="b">'+f(500,3)+'π</span> cm<sup>3</sup></li></ul>'],
+ bx:[['sum','한 줄 정리','겉넓이는 반지름 2번 곱하기, 부피는 반지름 3번 곱하기.']]},
+{p:3,w:'턱걸이 횟수의 평균',t:'num',a:[8],u:['회'],at:'8회',hint:'합 56 ÷ 7명',
+ st:['모두 더하기: 4 + 7 + 6 + 11 + 9 + 13 + 6 = <b>56</b>','사람 수: <b>7명</b>','평균 = 56 ÷ 7 = <span class="b">8회</span>'],
+ bx:[['tip','꿀팁','10이 되는 짝끼리 묶으면 빨라! 4+6=10, 7+13=20, 11+9=20, 남은 6 → 56']]},
+{p:3,w:'중앙값이 13일 때 x의 값',t:'choice',a:4,at:'⑤ 15',hint:'짝수 개면 가운데 두 수의 평균: (11 + x) ÷ 2 = 13',
+ st:['x를 빼고 작은 수부터 줄 세우기: 6, 7, 7, 11, 17, 19, 20','x까지 합치면 <b>8개(짝수 개)</b>. 짝수 개면 <span class="hl">가운데 두 수의 평균</span>이 중앙값이야. 8개 중 가운데는 4번째와 5번째.','중앙값 13은 11과 17 사이니까 x도 그 사이에 들어가.<br>6, 7, 7, <b>11</b>, <b>x</b>, 17, 19, 20','(11 + x) ÷ 2 = 13 → 11 + x = 26 → x = <span class="b">15</span>'],
+ bx:[['chk','검산','15는 11과 17 사이 맞고, (11 + 15) ÷ 2 = 13 ✓']]},
+{p:3,w:'줄기와 잎 그림의 빈칸',t:'blanks',bl:[{k:'줄기',a:'십'},{k:'잎',a:'일'}],opts:['백','십','일'],at:'십, 일',hint:'줄기 = 앞자리(십), 잎 = 뒷자리(일)',
+ st:['줄기와 잎 그림은 숫자를 <b>앞자리(줄기)</b>와 <b>뒷자리(잎)</b>로 쪼개서 정리하는 그림이야.','예를 들어 34시간이면 → 줄기 <b>3</b> | 잎 <b>4</b>','3은 십의 자리, 4는 일의 자리니까 줄기 = <span class="b">십</span>, 잎 = <span class="b">일</span>'],
+ bx:[['sum','한 줄 정리','나무 줄기가 먼저, 잎은 끝에. 앞자리 = 줄기, 뒷자리 = 잎.']]},
+{p:3,w:'도수분포표의 빈칸 채우기',t:'num',a:[2,4],k:['60~70 칸','90~100 칸'],u:['명','명'],at:'2, 4',hint:'89는 80점대! 합계 20으로 검산',
+ st:['<b>60~70 칸</b> = 60점대 찾기: 66, 63 → <span class="b">2명</span>','<b>90~100 칸</b> = 90점대 찾기: 95, 93, 95, 93 → <span class="b">4명</span>'],
+ bx:[['trap','함정','89는 90이 안 되니까 <b>80점대</b>야.'],['chk','검산','1 + 2 + 6 + 7 + 4 = 20 → 합계 20명과 딱 맞아 ✓'],['tip','꿀팁','센 숫자에는 연필로 / 표시! 두 번 세거나 빼먹지 않아.']]},
+{p:4,w:'11번째로 많은 학생이 속한 계급의 계급값',t:'num',a:[55],u:['분'],at:'55분',hint:'"많은" 순서는 큰 쪽부터 세기 → 50~60분',
+ st:['막대 높이를 읽어서 표로 바꾸기<div class="scroll"><table class="mini"><tr><th>분</th><th>20~30</th><th>30~40</th><th>40~50</th><th>50~60</th><th>60~70</th><th>70~80</th></tr><tr><td>명</td><td>4</td><td>6</td><td>8</td><td class="hi">7</td><td>5</td><td>3</td></tr></table></div>','<b>많이 이용한 쪽(오른쪽)부터</b> 순서 세기<ul><li>70~80분: 3명 → 1등~3등</li><li>60~70분: 5명 → 4등~8등</li><li>50~60분: 7명 → 9등~15등 ← <b>11등은 여기!</b></li></ul>','계급값 = (50 + 60) ÷ 2 = <span class="b">55분</span>'],
+ bx:[['trap','함정','"많은"이니까 <b>큰 쪽부터</b> 세야 해. 작은 쪽부터 세면 틀려!']]},
+{p:4,w:'샤워 시간이 41분인 학생의 계급',t:'pick',opts:['15~20','20~25','25~30','30~35','35~40','40~45'],a:'40~45',suf:'분',at:'40분 이상 45분 미만',hint:'5분 간격 구간에서 41이 들어가는 칸',
+ st:['가로축 눈금이 15, 20, 25, 30 … 이렇게 <b>5분씩</b> 커져. 구간도 5분 간격이야.','구간: 15~20, 20~25, 25~30, 30~35, 35~40, <b>40~45</b>','41은 40과 45 사이 → <span class="b">40분 이상 45분 미만</span>'],
+ bx:[['tip','꿀팁','그래프의 점이나 선은 신경 안 써도 돼. "41이 어느 칸에 들어가나"만 보면 끝!']]},
+{p:4,w:'상대도수분포표로 전체 학생 수 구하기',t:'num',a:[50],u:['명'],at:'50명',hint:'전체 = 3 ÷ 0.06',
+ st:['40~50 계급을 봐: 사람 수 <b>3명</b>, 상대도수 <b>0.06</b>','상대도수 = 그 구간 사람 수 ÷ 전체 → 0.06 = 3 ÷ 전체','거꾸로 하면 전체 = 3 ÷ 0.06','소수 나누기가 어려우면 둘 다 100을 곱해: 300 ÷ 6 = <span class="b">50명</span>'],
+ bx:[['tip','감으로 이해','0.06은 "100명 중 6명"이란 뜻이야. 실제로는 3명(6명의 절반)이니까 전체도 100명의 절반인 <b>50명</b>!']]},
+{p:4,w:'50점 이상 60점 미만인 학생 수',t:'num',a:[12],u:['명'],at:'12명',hint:'사람 수 = 60 × 0.2',
+ st:['점은 계급의 <b>가운데</b>에 찍혀. 50~60 계급의 점은 <b>55</b> 위치에 있어.','그 점의 높이(세로축)를 읽으면 <b>0.20</b>','사람 수 = 전체 × 상대도수 = 60 × 0.2 = <span class="b">12명</span>'],
+ bx:[['tip','감으로 이해','0.2는 "10명 중 2명"이야. 60명은 10명 묶음이 6개니까 2 × 6 = <b>12명</b>!'],['chk','검산','상대도수를 모두 더하면 0.05+0.10+0.20+0.25+0.15+0.15+0.10 = 1. 항상 1이야.']]}
+];
+const pad=i=>String(i+1).padStart(2,'0');
+const KEY='wise-1-2-polyhedron-v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cur=0;
+const $=id=>document.getElementById(id);
+
+const normPi=s=>String(s||'').replace(/\s+/g,'').replace(/파이|pi/gi,'π').replace(/cm(\^?[23]|[²³])?/gi,'').replace(/[㎠㎤]/g,'').replace(/[()*×·]/g,'').replace(/(\^?[23]|[²³])$/,'');
+const num=s=>{const t=String(s||'').replace(/[^0-9.\-]/g,'');return t===''?NaN:Number(t)};
+
+function grade(q,v){
+  if(q.t==='choice'||q.t==='ox'||q.t==='pick')return v===q.a;
+  if(q.t==='num')return q.a.every((x,i)=>num(v&&v[i])===x);
+  if(q.t==='text')return q.acc.includes(String(v||'').replace(/\s+/g,''));
+  if(q.t==='pi')return q.fl.every((fl,i)=>fl.acc.includes(normPi(v&&v[i])));
+  if(q.t==='blanks')return q.bl.every((b,i)=>v&&v[i]===b.a);
+  return false;
+}
+function filled(q,v){
+  if(['choice','ox','pick'].includes(q.t))return v!==undefined&&v!==null;
+  if(q.t==='text')return !!String(v||'').trim();
+  const n=q.t==='num'?q.a.length:q.t==='pi'?q.fl.length:q.bl.length;
+  return Array.isArray(v)&&v.length>=n&&v.slice(0,n).every(x=>x!==undefined&&x!==null&&String(x).trim()!=='');
+}
+function inputHTML(q,i){
+  const st=S[i]||{};const v=st.v;const dis=st.r?'disabled':'';
+  if(q.t==='choice')return `<span class="lab">정답 번호를 눌러</span><div class="choices">${CH5.map((c,k)=>`<button class="ch${v===k?' sel':''}" data-pick="${k}" ${dis}>${c}</button>`).join('')}</div>`;
+  if(q.t==='ox')return `<span class="lab">맞으면 O, 틀리면 X</span><div class="choices two">${['O','X'].map(c=>`<button class="ch${v===c?' sel':''}" data-pick="${c}" ${dis}>${c==='O'?'○':'✕'}</button>`).join('')}</div>`;
+  if(q.t==='pick')return `<span class="lab">41분이 들어가는 칸을 골라</span><div class="choices three">${q.opts.map(c=>`<button class="ch small${v===c?' sel':''}" data-pick="${c}" ${dis}>${c}${q.suf}</button>`).join('')}</div>`;
+  if(q.t==='blanks')return `<span class="lab">빈칸에 들어갈 자리를 골라</span>${q.bl.map((b,j)=>`<div class="fld"><span class="k">${b.k}</span><div class="choices three" style="flex:1">${q.opts.map(c=>`<button class="ch small${v&&v[j]===c?' sel':''}" data-blank="${j}" data-val="${c}" ${dis}>${c}</button>`).join('')}</div></div>`).join('')}`;
+  if(q.t==='text')return `<span class="lab">답을 써</span><div class="fld"><input id="in0" type="text" placeholder="${q.ph}" value="${v?String(v).replace(/"/g,'&quot;'):''}" ${dis} autocomplete="off"></div>`;
+  if(q.t==='num')return `<span class="lab">숫자로 답을 써</span>${q.a.map((x,j)=>`<div class="fld">${q.k?`<span class="k">${q.k[j]}</span>`:''}<input id="in${j}" type="text" inputmode="decimal" value="${v&&v[j]!==undefined?String(v[j]).replace(/"/g,'&quot;'):''}" ${dis} autocomplete="off"><span class="u">${q.u[j]}</span></div>`).join('')}`;
+  if(q.t==='pi')return `<span class="lab">π 버튼으로 파이를 넣어</span>${q.fl.map((fl,j)=>`<div class="fld"><span class="k">${fl.k}</span><input id="in${j}" type="text" value="${v&&v[j]!==undefined?String(v[j]).replace(/"/g,'&quot;'):''}" ${dis} autocomplete="off"><button class="pikey" data-pi="${j}" ${dis} aria-label="파이 넣기">π</button></div>`).join('')}${q.note?`<p class="note">${q.note}</p>`:''}`;
+  return '';
+}
+function readInputs(q){
+  if(q.t==='text')return ($('in0')||{}).value||'';
+  const n=q.t==='num'?q.a.length:q.fl.length;
+  return Array.from({length:n},(_,j)=>($('in'+j)||{}).value||'');
+}
+function expHTML(q){
+  return `<div class="exp"><h3>풀이 <i>정답 ${q.at}</i></h3><ol class="steps">${q.st.map(s=>`<li>${s}</li>`).join('')}</ol>${q.bx.map(b=>b[0]==='sum'?`<div class="sum"><b class="l">${b[1]}</b>${b[2]}</div>`:`<div class="box ${b[0]}"><b class="l">${b[1]}</b>${b[2]}</div>`).join('')}</div>`;
+}
+function renderQ(){
+  const i=cur,q=Q[i],st=S[i]||{};
+  const v=$('v-q');v.className='view on p'+q.p;
+  $('qTitle').innerHTML=`문제 ${pad(i)}<small>/ 20</small>`;
+  $('qDots').innerHTML=Q.map((_,k)=>`<i class="${(S[k]||{}).r||''}${k===i?' cur':''}"></i>`).join('');
+  let h=`<div class="qhead"><span class="qn">${pad(i)}</span><div class="what"><span class="pt">PART ${q.p} ${PARTS[q.p-1].n}</span>${q.w}</div></div>`;
+  h+=`<div class="fig"><img src="img/q${pad(i)}.webp" alt="${pad(i)}번 문제" loading="lazy"></div>`;
+  h+=`<div class="pad">${inputHTML(q,i)}${st.r?'':`<button class="check" id="checkBtn" ${filled(q,st.v)?'':'disabled'}>채점하기</button>`}</div>`;
+  if(st.r){
+    const ok=st.r==='o';
+    h+=`<div class="verdict on ${st.r}"><div class="stamp">${ok?'정답':'오답'}</div><div class="big">${ok?(st.ov?'맞음으로 바꿨어':'정답이야!'):'아쉬워!'}</div><div class="ans">${ok?'잘했어. 풀이도 한 번 확인해 봐.':`정답은 <b>${q.at}</b><br>틀렸다면 이것만 기억: ${q.hint}`}</div><div class="row"><button id="retryBtn">다시 풀기</button>${ok?'':'<button class="ghost" id="ovBtn">내 답도 맞는 것 같아요</button>'}</div></div>`;
+    h+=expHTML(q);
+  }else{
+    h+=`<div class="locked" style="margin-top:14px">채점하면 풀이가 바로 열려.<br><button id="peekBtn">모르겠어, 풀이 먼저 볼래</button></div>`;
+  }
+  $('qBody').innerHTML=h;
+  $('prevBtn').disabled=i===0;
+  $('nextBtn').textContent=i===19?'결과 보러 가기 ›':'다음 문제 ›';
+  bindQ(q,i);
+}
+function bindQ(q,i){
+  const st=()=>S[i]||(S[i]={});
+  const upd=()=>{const b=$('checkBtn');if(b)b.disabled=!filled(q,st().v)};
+  $('qBody').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{let val=b.dataset.pick;if(q.t==='choice')val=Number(val);st().v=val;save();renderQ()});
+  $('qBody').querySelectorAll('[data-blank]').forEach(b=>b.onclick=()=>{const s=st();s.v=Array.isArray(s.v)?s.v:[];s.v[Number(b.dataset.blank)]=b.dataset.val;save();renderQ()});
+  $('qBody').querySelectorAll('input').forEach(inp=>{
+    inp.oninput=()=>{st().v=readInputs(q);save();upd()};
+    inp.onkeydown=e=>{if(e.key==='Enter'){const b=$('checkBtn');if(b&&!b.disabled)b.click()}};
+  });
+  $('qBody').querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const inp=$('in'+b.dataset.pi);if(!inp)return;const p=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,p)+'π'+inp.value.slice(p);st().v=readInputs(q);save();upd();inp.focus();try{inp.setSelectionRange(p+1,p+1)}catch(e){}});
+  const cb=$('checkBtn');if(cb)cb.onclick=()=>{const s=st();if(['text','num','pi'].includes(q.t))s.v=readInputs(q);s.r=grade(q,s.v)?'o':'x';delete s.ov;save();renderQ();const vd=document.querySelector('.verdict');if(vd)vd.scrollIntoView({behavior:'smooth',block:'center'})};
+  const rb=$('retryBtn');if(rb)rb.onclick=()=>{S[i]={};save();renderQ()};
+  const ob=$('ovBtn');if(ob)ob.onclick=()=>{st().r='o';st().ov=1;save();renderQ()};
+  const pk=$('peekBtn');if(pk)pk.onclick=()=>{pk.parentElement.outerHTML=`<div class="box tip" style="margin-top:14px"><b class="l">미리 보기</b>풀이를 읽고 나서 위에 답을 써서 채점해 봐.</div>`+expHTML(q)};
+}
+function stats(){
+  let o=0,d=0;const pp=[0,0,0,0],pt=[0,0,0,0];
+  Q.forEach((q,i)=>{const r=(S[i]||{}).r;pt[q.p-1]++;if(r)d++;if(r==='o'){o++;pp[q.p-1]++}});
+  return{o,d,pp,pt};
+}
+function renderHome(){
+  const s=stats();
+  $('ringNum').textContent=s.o;
+  $('ringArc').setAttribute('stroke-dasharray',`${(s.o/20)*314.16} 400`);
+  const nx=Q.findIndex((_,i)=>!(S[i]||{}).r);
+  $('goBtn').firstChild.textContent=s.d===0?'1번부터 시작하기 ':nx<0?'결과 보러 가기 ':`이어서 ${nx+1}번 풀기 `;
+  $('goSub').textContent=`${s.d}문제 풀었어`;
+  $('goBtn').onclick=()=>{location.hash=nx<0?'result':(s.d===0?'basics':'q'+pad(nx))};
+  $('homeParts').innerHTML=PARTS.map((P,k)=>`<div class="sec p${k+1}"><h2><i></i>PART ${k+1} ${P.n}</h2><p class="part-sub">${P.s} · ${s.pp[k]} / ${s.pt[k]} 맞음</p><div class="tiles">${Q.map((q,i)=>q.p===k+1?`<button class="tile ${(S[i]||{}).r||''}" data-go="q${pad(i)}" aria-label="${pad(i)}번">${pad(i)}${(S[i]||{}).r==='o'?'<span class="st">✓</span>':(S[i]||{}).r==='x'?'<span class="st">✕</span>':''}</button>`:'').join('')}</div></div>`).join('');
+}
+function renderResult(){
+  const s=stats();
+  $('rScore').textContent=s.o;
+  $('rMsg').textContent=s.d<20?`아직 ${20-s.d}문제 남았어. 다 풀면 진짜 점수가 나와!`:s.o>=18?'완벽해! 틀린 문제만 한 번 더 보면 이 단원은 끝이야.':s.o>=13?'거의 다 왔어! 아래 틀린 문제를 내일 한 번 더 풀어 보자.':'괜찮아, 처음이니까! 기초 약속부터 다시 읽고 PART 하나씩 천천히.';
+  $('rBars').innerHTML=PARTS.map((P,k)=>`<div class="bar p${k+1}"><div class="h"><span>PART ${k+1} ${P.n}</span><span>${s.pp[k]} / ${s.pt[k]}</span></div><div class="tr"><i style="width:${s.pt[k]?s.pp[k]/s.pt[k]*100:0}%"></i></div></div>`).join('');
+  const wrong=Q.map((q,i)=>({q,i})).filter(x=>(S[x.i]||{}).r==='x');
+  const left=Q.map((q,i)=>({q,i})).filter(x=>!(S[x.i]||{}).r);
+  const item=x=>`<button class="rxi p${x.q.p}" data-go="q${pad(x.i)}"><span class="qn">${pad(x.i)}</span><span class="t">${x.q.hint}<small>${x.q.w.replace(/<[^>]+>/g,'')}</small></span><span class="ar">›</span></button>`;
+  $('rList').innerHTML=`<h2>틀린 문제 처방전</h2><p class="s">한 줄을 소리 내서 읽고, 눌러서 다시 풀어 봐.</p>${wrong.length?wrong.map(item).join(''):`<div class="empty">${s.d?'틀린 문제가 없어. 멋져!':'아직 푼 문제가 없어.'}</div>`}${left.length?`<h2>아직 안 푼 문제</h2><p class="s">${left.length}문제</p>${left.map(item).join('')}`:''}`;
+  $('confirmBox').classList.remove('on');
+}
+function setTab(id){['tHome','tQ','tR'].forEach(t=>$(t).classList.toggle('on',t===id))}
+function route(){
+  const h=(location.hash||'').slice(1);
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  const m=h.match(/^q(\d\d)$/);
+  if(m&&+m[1]>=1&&+m[1]<=20){cur=+m[1]-1;renderQ();setTab('tQ')}
+  else if(h==='result'){$('v-result').classList.add('on');renderResult();setTab('tR')}
+  else if(h==='basics'){$('v-basics').classList.add('on');setTab('tHome')}
+  else{$('v-home').classList.add('on');renderHome();setTab('tHome')}
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;let t=g.dataset.go;if(t==='q'){const nx=Q.findIndex((_,i)=>!(S[i]||{}).r);t='q'+pad(nx<0?cur:nx)}location.hash=t});
+$('prevBtn').onclick=()=>{if(cur>0)location.hash='q'+pad(cur-1)};
+$('nextBtn').onclick=()=>{location.hash=cur<19?'q'+pad(cur+1):'result'};
+$('resetBtn').onclick=()=>$('confirmBox').classList.add('on');
+$('noBtn').onclick=()=>$('confirmBox').classList.remove('on');
+$('yesBtn').onclick=()=>{S={};save();location.hash='home';route()};
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
