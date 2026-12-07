@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피타고라스 정리 활용 단원 - 직선과 평면의 수직 3D 탐구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교과서 옆 실험대 — 차분하고 정확하게, 중학생 눈높이
+   IDEA: 교과서 속 정육면체 그림이 손 안에서 돌아가는 입체 모형
+   PICTURE: 정육면체, 노란 평면 AEHD, 빨간 직선 GH, 파란 직선 HP와 직각 표시
+   COLOUR: 종이 흰색과 잉크, 하늘색 입체, 노랑 평면, 빨강 GH, 파랑 HP, 초록은 '90°' 신호
+   TYPE: Gothic A1 / LAYOUT: 작은 제목 → 큰 3D 무대 + 조작판 → 풀이 4단계 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#12151a);--ink:light-dark(#1b1f27,#e9ecf1);--mute:light-dark(#5d6573,#9aa3b2);--card:light-dark(#ffffff,#1a1f28);--line:light-dark(#e2dfd5,#2b3240);--red:light-dark(#d81b55,#ff5c8a);--blue:light-dark(#1666e0,#5aa2ff);--amber:light-dark(#b07800,#f5bf3a);--ok:light-dark(#0b8a4c,#3fd68b);--stage:light-dark(#f1f5f7,#0d1117)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.r{color:var(--red);font-weight:800}.b{color:var(--blue);font-weight:800}.y{color:var(--amber);font-weight:800}.g{color:var(--ok);font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header h1{font-size:clamp(26px,4vw,40px);font-weight:800}
+header p{margin:10px 0 0;color:var(--mute);max-width:70ch}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin-top:22px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(70vh,640px);min-height:380px;border-radius:18px;overflow:hidden;background:var(--stage);border:1px solid var(--line);touch-action:none}
+@media(max-width:600px){.stage{height:60vh;min-height:340px}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lb{font:800 16px "Gothic A1",sans-serif;color:var(--ink);text-shadow:0 0 3px var(--stage),0 0 6px var(--stage);user-select:none}
+.lb.p{color:var(--blue)}.lb.m{color:var(--red)}
+.lb.len{font-size:14px;padding:1px 7px;border-radius:8px;background:var(--card);border:1px solid var(--line);text-shadow:none}
+.read{position:absolute;left:14px;top:14px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px 14px;pointer-events:none;max-width:calc(100% - 28px)}
+.read .k{font-size:14px;color:var(--mute);font-weight:600}
+.read b{display:block;font-size:clamp(30px,5vw,44px);line-height:1.05;color:var(--ok);font-variant-numeric:tabular-nums}
+.read b.bad{color:var(--red)}
+.read small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.tip{position:absolute;left:12px;right:12px;bottom:10px;font-size:13px;color:var(--mute);text-align:center;pointer-events:none}
+.err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+</style>
+<div class="wrap">
+<header>
+<h1>직선 GH는 왜 AH와도 수직일까?</h1>
+<p>빈 곳을 끌면 정육면체가 돌아가고, <span class="b">파란 점 P</span>를 끌면 직선 HP가 <span class="y">평면 AEHD</span> 위에서 움직여요. P를 어디에 두든 <span class="r">직선 GH</span>와 이루는 각을 확인해 보세요.</p>
+</header>
+
+<div class="lab">
+<div class="stage" id="stage">
+<div class="read"><span class="k">∠PHG · HP와 GH가 이루는 각</span><b id="ang">90.0°</b><small id="st">P가 평면 AEHD 위에 있어요</small></div>
+<div class="tip">빈 곳 끌기: 돌리기 · 파란 점 끌기: 직선 움직이기 · 휠/두 손가락: 확대</div>
+</div>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 6px}
+.panel h3{font-size:15px;font-weight:800;margin:4px 0 8px}
+.grp{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px "Gothic A1",sans-serif;min-height:44px;padding:8px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rng{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.rng output{float:right;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<aside class="panel">
+<div class="grp">
+<h3>직선 HP 고르기</h3>
+<div class="chips">
+<button data-pre="E">HE</button><button data-pre="D">HD</button><button data-pre="A">HA (문제 속 직선)</button><button data-pre="R">아무 데나</button>
+</div>
+<label class="rng">평면 위에서 방향 돌리기 <output id="thv">30°</output><input type="range" id="th" min="0" max="360" step="1" value="30"></label>
+<button id="spin">자동으로 빙글빙글</button>
+</div>
+<div class="grp">
+<h3>여러 직선 남겨 보기</h3>
+<div class="chips"><button id="keep">지금 직선 남기기</button><button id="fan">12개 한꺼번에</button><button id="clr">지우기</button></div>
+<p class="note" id="cnt">남겨 둔 직선이 없어요.</p>
+</div>
+<div class="grp">
+<h3>평면 밖으로 빼 보기</h3>
+<label class="rng">P를 앞뒤로 옮기기 <output id="zv">0</output><input type="range" id="pz" min="-6" max="6" step="0.5" value="0"></label>
+<button id="z0">평면 위로 되돌리기</button>
+<p class="note">0이 아니면 P가 평면을 벗어나서 90°가 깨져요. 평면 위에 있을 때만 항상 90°!</p>
+</div>
+<div class="grp">
+<h3>보는 방향</h3>
+<div class="chips"><button data-v="home">처음처럼</button><button data-v="side">평면을 옆에서</button><button data-v="gh">GH 끝에서</button><button data-v="tri">△AHM 정면</button></div>
+<label class="chk"><input type="checkbox" id="wide" checked> 평면을 넓게 그리기</label>
+<label class="chk"><input type="checkbox" id="tri"> 삼각형 AHM 보기</label>
+</div>
+</aside>
+</div>
+</div>
+
+<style>
+.steps{border-top:1px solid var(--line)}
+.steps h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:1000px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sg{grid-template-columns:minmax(0,1fr)}}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sc .n{font-size:13px;color:var(--mute);font-weight:600}
+.sc h3{font-size:18px;font-weight:800}
+.sc p{margin:0;font-size:15.5px}
+.sc button{margin-top:auto;align-self:flex-start}
+.def{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:14px 16px;font-size:15.5px}
+.ans{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ans summary{cursor:pointer;font-weight:800;font-size:17px;min-height:32px}
+.ans .eq{font-size:18px;line-height:2;margin-top:8px}
+.ans .eq b{color:var(--ok)}
+</style>
+<div class="wrap steps">
+<h2>풀이를 4단계로 따라가기</h2>
+<div class="sg">
+<div class="sc"><span class="n">1단계</span><h3>GH는 HE, HD와 수직</h3><p>정육면체의 모서리라서 <span class="r">GH</span> ⊥ HE, <span class="r">GH</span> ⊥ HD예요. 두 직선 모두 <span class="y">평면 AEHD</span> 위에 있어요.</p><button data-step="1">3D로 보기</button></div>
+<div class="sc"><span class="n">2단계</span><h3>그래서 GH ⊥ 평면 AEHD</h3><p>평면 위의 <b>서로 다른 두 직선</b>과 점 H에서 수직이면, 그 직선은 평면과 수직이에요. 평면을 옆에서 보면 GH가 평면에 똑바로 꽂혀 있어요.</p><button data-step="2">3D로 보기</button></div>
+<div class="sc"><span class="n">3단계</span><h3>H를 지나는 모든 직선과 수직</h3><p>평면과 수직인 직선은 H를 지나는 평면 위의 <b>모든 직선</b>과 수직이에요. 12개를 그려 보고 직접 돌려 봐도 전부 90°예요.</p><button data-step="3">3D로 보기</button></div>
+<div class="sc"><span class="n">4단계</span><h3>AH도 그중 하나!</h3><p>AH도 평면 AEHD 위에서 H를 지나니까 <span class="r">GH</span> ⊥ AH. 그래서 △AHM은 ∠AHM = 90°인 직각삼각형이에요.</p><button data-step="4">3D로 보기</button></div>
+</div>
+<div class="def"><b>헷갈리는 포인트</b> — AH는 비스듬해 보여도 괜찮아요. 수직은 "그림에서 똑바로 보이는가"가 아니라 <b>두 직선이 만나는 점에서 이루는 각이 90°인가</b>로 따져요. 비스듬해 보이는 건 우리가 비스듬히 보고 있어서예요. 위의 '△AHM 정면' 버튼을 누르면 정말 직각으로 보여요.</div>
+<details class="ans"><summary>정답과 계산 보기</summary>
+<div class="eq">① △AEH는 ∠AEH = 90°인 직각삼각형 → AH² = 12² + 12² = 144 + 144 = 288<br>② M은 GH의 중점 → HM = 6 cm, HM² = 36<br>③ △AHM은 ∠AHM = 90°인 직각삼각형 → AM² = AH² + HM² = 288 + 36 = 324<br>④ 324 = 18 × 18 이고 AM &gt; 0 → AM = <b>18 cm</b> → 정답 ④<br><span style="font-size:15px;color:var(--mute)">AH의 길이를 몰라도 괜찮아요. AH²만 알면 바로 다음 식에 넣을 수 있어요.</span></div>
+</details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage');
+if(!window.THREE||!THREE.OrbitControls){stage.insertAdjacentHTML('beforeend','<div class="err">3D 그림을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>')}
+else{
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const S=12;
+const PT={A:V(0,S,0),B:V(0,S,S),C:V(S,S,S),D:V(S,S,0),E:V(0,0,0),F:V(0,0,S),G:V(S,0,S),H:V(S,0,0),M:V(S,0,S/2)};
+const H=PT.H, W=V(0,0,1); // HG 방향
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){stage.insertAdjacentHTML('beforeend','<div class="err">이 기기에서는 3D(WebGL)를 쓸 수 없어요.</div>')}
+if(renderer){
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+stage.prepend(renderer.domElement);
+const lr=new THREE.CSS2DRenderer();lr.domElement.className='labels';stage.insertBefore(lr.domElement,renderer.domElement.nextSibling);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,0.1,600);
+
+/* 테마 */
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const PAL={light:{ink:'#1b1f27',cube:'#5cc6db',amber:'#f2b300',red:'#d81b55',blue:'#1666e0',ok:'#0b8a4c',tri:'#7b3fe4',mute:'#7a8290'},
+           dark:{ink:'#dfe4ec',cube:'#3fb5cc',amber:'#f5bf3a',red:'#ff5c8a',blue:'#5aa2ff',ok:'#3fd68b',tri:'#b08cff',mute:'#8d96a6'}};
+let pal=PAL.light;
+const mat=(o)=>new THREE.MeshBasicMaterial(Object.assign({side:THREE.DoubleSide},o));
+const tmat=(op)=>mat({transparent:true,opacity:op,depthWrite:false});
+const M_={edge:mat({}),face:tmat(.14),plane:tmat(.42),wide:tmat(.10),gh:mat({}),ghx:tmat(.35),hp:mat({}),hpx:tmat(.28),keep:tmat(.6),drop:tmat(.7),tri:tmat(.22),am:mat({}),dot:mat({}),m:mat({}),pdot:mat({})};
+const gridMat=new THREE.LineBasicMaterial({transparent:true,opacity:.28});
+
+/* 막대(굵은 선) */
+const UP=V(0,1,0), cyl=new THREE.CylinderGeometry(1,1,1,14,1);
+function rod(r,m,parent){const o=new THREE.Mesh(cyl,m);o.userData.r=r;(parent||scene).add(o);return o}
+function setRod(o,a,b){const d=b.clone().sub(a),L=d.length();if(L<1e-6){o.visible=false;return}o.visible=true;o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(UP,d.divideScalar(L));o.scale.set(o.userData.r,L,o.userData.r)}
+function label(txt,cls,pos){const el=document.createElement('div');el.className='lb '+(cls||'');el.textContent=txt;const o=new THREE.CSS2DObject(el);o.position.copy(pos);scene.add(o);return o}
+
+/* 정육면체 */
+const box=new THREE.Mesh(new THREE.BoxGeometry(S,S,S),M_.face);box.position.set(S/2,S/2,S/2);scene.add(box);
+[['A','B'],['B','C'],['C','D'],['D','A'],['E','F'],['F','G'],['G','H'],['H','E'],['A','E'],['B','F'],['C','G'],['D','H']].forEach(([a,b])=>{if(a+b!=='GH')setRod(rod(.06,M_.edge),PT[a],PT[b])});
+const offs={A:V(-.6,.9,-.3),B:V(-.9,.6,.4),C:V(.5,.9,.4),D:V(.7,.9,-.3),E:V(-.9,-.3,-.4),F:V(-.9,-.7,.4),G:V(.6,-.9,.6),H:V(1,-.6,-.4)};
+Object.keys(offs).forEach(k=>{label(k,'',PT[k].clone().add(offs[k]));const s=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),M_.dot);s.position.copy(PT[k]);scene.add(s)});
+
+/* 평면 AEHD + 넓은 평면 */
+const face=new THREE.Mesh(new THREE.PlaneGeometry(S,S),M_.plane);face.position.set(S/2,S/2,0);scene.add(face);
+const wide=new THREE.Group();scene.add(wide);
+const wp=new THREE.Mesh(new THREE.PlaneGeometry(36,36),M_.wide);wp.position.set(S,0,0);wide.add(wp);
+{const g=[];for(let i=-18;i<=18;i+=3){g.push(S+i,-18,0,S+i,18,0,S-18,i,0,S+18,i,0)}const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(g,3));wide.add(new THREE.LineSegments(bg,gridMat))}
+label('평면 AEHD','',V(21,15,0)).element.style.color='var(--amber)';
+
+/* 직선 GH */
+setRod(rod(.12,M_.gh),PT.G,H);
+setRod(rod(.07,M_.ghx),V(S,0,-16),H);setRod(rod(.07,M_.ghx),PT.G,V(S,0,S+10));
+const mDot=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),M_.m);mDot.position.copy(PT.M);scene.add(mDot);
+label('M','m',PT.M.clone().add(V(1,-.6,0)));
+
+/* 직각 표시 */
+function marker(){
+ const g=new THREE.Group();scene.add(g);
+ const fill=tmat(.38),em=mat({});
+ const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));q.setIndex([0,1,2,0,2,3]);
+ const N=24,f=new THREE.BufferGeometry();f.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+2)*3),3));
+ const ix=[];for(let i=1;i<=N;i++)ix.push(0,i,i+1);f.setIndex(ix);
+ const k={g,N,fill,em,quad:new THREE.Mesh(q,fill),fan:new THREE.Mesh(f,fill)};
+ g.add(k.quad,k.fan);k.r1=rod(.05,em,g);k.r2=rod(.05,em,g);return k}
+function setMarker(k,u,s){
+ const dot=u.dot(W),ok=Math.abs(dot)<1e-6,col=ok?pal.ok:pal.red;
+ k.fill.color.set(col);k.em.color.set(col);k.quad.visible=ok;k.fan.visible=!ok;
+ if(ok){const a=H.clone().addScaledVector(u,s),b=H.clone().addScaledVector(W,s),c=a.clone().addScaledVector(W,s);
+  const p=k.quad.geometry.attributes.position;[H,a,c,b].forEach((v,i)=>p.setXYZ(i,v.x,v.y,v.z));p.needsUpdate=true;k.quad.geometry.computeBoundingSphere();
+  setRod(k.r1,a,c);setRod(k.r2,b,c);}
+ else{k.r1.visible=k.r2.visible=false;const phi=Math.acos(Math.max(-1,Math.min(1,dot))),sp=Math.sin(phi),p=k.fan.geometry.attributes.position;p.setXYZ(0,H.x,H.y,H.z);
+  for(let i=0;i<=k.N;i++){const t=i/k.N,d=u.clone().multiplyScalar(Math.sin((1-t)*phi)/sp).addScaledVector(W,Math.sin(t*phi)/sp).multiplyScalar(s*1.3).add(H);p.setXYZ(i+1,d.x,d.y,d.z)}
+  p.needsUpdate=true;k.fan.geometry.computeBoundingSphere();}
+ return ok}
+function dropMarker(k){scene.remove(k.g);k.quad.geometry.dispose();k.fan.geometry.dispose();k.fill.dispose();k.em.dispose()}
+
+/* 직선 HP */
+let th=30,r=8,pz=0,spin=false;
+const hp=rod(.12,M_.hp), hpx=rod(.06,M_.hpx), drop=rod(.05,M_.drop);
+const handle=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),M_.pdot);scene.add(handle);
+const hit=new THREE.Mesh(new THREE.SphereGeometry(1.6,12,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));scene.add(hit);
+const lP=label('P','p',V());
+const mk=marker();
+const Pv=(t=th,rr=r,z=pz)=>{const a=t*Math.PI/180;return V(H.x-rr*Math.cos(a),H.y+rr*Math.sin(a),z)};
+
+/* 삼각형 AHM */
+const triG=new THREE.Group();scene.add(triG);
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...PT.A.toArray(),...H.toArray(),...PT.M.toArray()],3));triG.add(new THREE.Mesh(g,M_.tri))}
+setRod(rod(.1,M_.am),PT.A,PT.M);
+const mid=(a,b,o)=>a.clone().add(b).multiplyScalar(.5).add(o);
+const triL=[label('AH² = 288','len',mid(PT.A,H,V(.4,.4,-2.2))),label('6','len',mid(H,PT.M,V(1.2,-.6,0))),label('AM = ?','len',mid(PT.A,PT.M,V(-.4,.4,2.4)))];
+function showTri(on){triG.visible=on;triL.forEach(l=>l.visible=on);$('#tri').checked=on}
+showTri(false);
+
+/* 남긴 직선들 */
+const kept=[];
+function keepLine(t,rr,z){const P=Pv(t,rr,z),u=P.clone().sub(H).normalize();const o=rod(.07,M_.keep);setRod(o,H,P);const k=marker();setMarker(k,u,1.1);kept.push({o,k,z});if(kept.length>24){const x=kept.shift();scene.remove(x.o);dropMarker(x.k)}showCount()}
+function clearKept(){kept.forEach(x=>{scene.remove(x.o);dropMarker(x.k)});kept.length=0;showCount()}
+function showCount(){const n=kept.length,bad=kept.filter(x=>x.z!==0).length;$('#cnt').textContent=!n?'남겨 둔 직선이 없어요.':bad?`남긴 직선 ${n}개 중 ${bad}개는 평면 밖이라 90°가 아니에요.`:`남긴 직선 ${n}개 — 모두 GH와 90°예요.`}
+
+/* 화면 갱신 */
+const angEl=$('#ang'),stEl=$('#st');
+function update(){
+ const P=Pv(),d=P.clone().sub(H),u=d.clone().normalize();
+ setRod(hp,H,P);setRod(hpx,H.clone().addScaledVector(u,-18),H.clone().addScaledVector(u,18));
+ handle.position.copy(P);hit.position.copy(P);lP.position.copy(P).add(V(.9,.9,0));
+ const Q=V(P.x,P.y,0);if(pz)setRod(drop,P,Q);else drop.visible=false;
+ const ok=setMarker(mk,u,1.6);
+ const deg=Math.acos(Math.max(-1,Math.min(1,u.z)))*180/Math.PI;
+ angEl.textContent=(ok?90:deg).toFixed(1)+'°';angEl.classList.toggle('bad',!ok);
+ stEl.textContent=ok?'P가 평면 AEHD 위에 있어요 → 항상 수직':'P가 평면 밖에 있어요 → 수직이 아니에요';
+ $('#th').value=Math.round(th);$('#thv').textContent=Math.round(th)+'°';$('#pz').value=pz;$('#zv').textContent=pz;
+}
+
+/* 끌기 — OrbitControls보다 먼저 등록 */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let drag=false,ctr;
+function toNdc(e){const b=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ndc,cam)}
+renderer.domElement.addEventListener('pointerdown',e=>{toNdc(e);if(ray.intersectObject(hit).length){drag=true;ctr.enabled=false;spin=false;syncSpin();renderer.domElement.setPointerCapture(e.pointerId);e.preventDefault()}});
+renderer.domElement.addEventListener('pointermove',e=>{toNdc(e);
+ if(!drag){renderer.domElement.style.cursor=ray.intersectObject(hit).length?'grab':'';return}
+ const pt=V();if(!ray.ray.intersectPlane(new THREE.Plane(V(0,0,1),-pz),pt))return;
+ const dx=pt.x-H.x,dy=pt.y-H.y;r=Math.max(1.5,Math.min(17,Math.hypot(dx,dy)));th=(Math.atan2(dy,-dx)*180/Math.PI+360)%360;update()});
+const end=()=>{if(drag){drag=false;ctr.enabled=true}};
+renderer.domElement.addEventListener('pointerup',end);renderer.domElement.addEventListener('pointercancel',end);
+ctr=new THREE.OrbitControls(cam,renderer.domElement);ctr.enableDamping=true;ctr.dampingFactor=.12;ctr.minDistance=15;ctr.maxDistance=120;
+
+/* 시점 */
+const VIEWS={home:{t:V(7,5,5),d:V(14,13,40),L:52},side:{t:V(9,3,5),d:V(.94,.34,0),L:52},gh:{t:V(8,4,3),d:V(.16,.13,1),L:54},tri:{t:V(7,5,3),d:V(1,1,0),L:58}};
+let tw=null;
+function view(n,instant){const v=VIEWS[n],fit=Math.max(1,1.15/cam.aspect),to=v.t.clone().addScaledVector(v.d.clone().normalize(),v.L*fit);
+ if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(to);ctr.target.copy(v.t);ctr.update();return}
+ tw={p0:cam.position.clone(),t0:ctr.target.clone(),p1:to,t1:v.t.clone(),s:performance.now()}}
+
+/* 크기 */
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);lr.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(stage);
+{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);lr.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+
+/* 테마 적용 */
+function theme(){pal=isDark()?PAL.dark:PAL.light;
+ M_.edge.color.set(pal.ink);M_.dot.color.set(pal.ink);M_.face.color.set(pal.cube);M_.plane.color.set(pal.amber);M_.wide.color.set(pal.amber);gridMat.color.set(pal.amber);
+ M_.gh.color.set(pal.red);M_.ghx.color.set(pal.red);M_.m.color.set(pal.red);M_.hp.color.set(pal.blue);M_.hpx.color.set(pal.blue);M_.keep.color.set(pal.blue);M_.pdot.color.set(pal.blue);
+ M_.drop.color.set(pal.mute);M_.tri.color.set(pal.tri);M_.am.color.set(pal.tri);
+ update()}
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+
+/* 조작판 */
+function syncSpin(){$('#spin').classList.toggle('on',spin);$('#spin').textContent=spin?'멈추기':'자동으로 빙글빙글'}
+function pre(k){spin=false;syncSpin();pz=0;
+ if(k==='E'){th=0;r=S}else if(k==='D'){th=90;r=S}else if(k==='A'){th=45;r=S*Math.SQRT2}else{th=Math.round(Math.random()*360);r=7+Math.random()*8}update()}
+$$('[data-pre]').forEach(b=>b.onclick=()=>pre(b.dataset.pre));
+$('#th').oninput=e=>{th=+e.target.value;update()};
+$('#spin').onclick=()=>{spin=!spin;syncSpin()};
+$('#pz').oninput=e=>{pz=+e.target.value;update()};
+$('#z0').onclick=()=>{pz=0;update()};
+$('#keep').onclick=()=>keepLine(th,r,pz);
+$('#fan').onclick=()=>{for(let a=0;a<360;a+=30)keepLine(a,10,0)};
+$('#clr').onclick=clearKept;
+$$('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('#wide').onchange=e=>{wide.visible=e.target.checked};
+$('#tri').onchange=e=>showTri(e.target.checked);
+
+/* 풀이 단계 */
+let flash=0;
+const STEPS={
+ 1:()=>{clearKept();showTri(false);pz=0;spin=false;keepLine(0,S,0);th=90;r=S;view('home')},
+ 2:()=>{clearKept();showTri(false);pz=0;spin=false;keepLine(0,S,0);keepLine(90,S,0);th=200;r=11;view('side');flash=performance.now()},
+ 3:()=>{clearKept();showTri(false);pz=0;for(let a=0;a<360;a+=30)keepLine(a,10,0);r=12;spin=true;view('home')},
+ 4:()=>{clearKept();pz=0;spin=false;th=45;r=S*Math.SQRT2;showTri(true);view('tri')}};
+$$('[data-step]').forEach(b=>b.onclick=()=>{STEPS[b.dataset.step]();syncSpin();update();stage.scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* 그리기 */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(spin){th=(th+dt*40)%360;update()}
+ if(tw){let t=Math.min(1,(now-tw.s)/800);t=t<.5?2*t*t:1-(-2*t+2)**2/2;cam.position.lerpVectors(tw.p0,tw.p1,t);ctr.target.lerpVectors(tw.t0,tw.t1,t);if(t>=1)tw=null}
+ const f=(now-flash)/1600;M_.plane.opacity=f<1?.42+.35*Math.sin(f*Math.PI*3)**2:.42;
+ ctr.update();renderer.render(scene,cam);lr.render(scene,cam);requestAnimationFrame(loop)}
+theme();view('home',true);requestAnimationFrame(loop);
+}}
+}
+</script>
+</body>
+</html>
