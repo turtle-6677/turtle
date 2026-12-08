@@ -57,8 +57,35 @@ button:disabled{opacity:.45;cursor:default}
 .m-prog-wrap{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
 .m-track{flex:1;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden}
 .m-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .25s}
+.m-fill.gold{background:linear-gradient(90deg,#f59e0b,#eab308,#10b981)}
 .m-cnt{white-space:nowrap;color:var(--blue);font-weight:900}
 .m-cnt.done{color:var(--green)}
+.m-cnt.gold{color:#b45309}
+.mission-bar.bonus{background:#fffbeb;border-color:#fde68a}
+.mission-bar.allclear{background:linear-gradient(90deg,#fef3c7,#fde68a);border-color:#f59e0b}
+.stamp-card.allclear{background:linear-gradient(145deg,#b45309 0%,#d97706 45%,#f59e0b 100%)}
+.stamp-board{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  margin-bottom:10px;padding:8px;border-radius:13px;
+  background:#f8fafc;border:1px solid var(--line);
+}
+.sb-cell{
+  font-size:10.5px;font-weight:700;padding:5px 2px;border-radius:8px;
+  text-align:center;background:#fff;border:1px solid var(--line);color:#94a3b8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sb-cell.ok{background:var(--green-soft);border-color:#6ee7b7;color:#065f46}
+.sb-cell.warn{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.confetti-piece{
+  position:fixed;top:-12px;width:9px;height:13px;border-radius:2px;
+  pointer-events:none;z-index:120;
+  animation:confFall 1.55s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes confFall{
+  0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+  85%{opacity:1}
+  100%{transform:translate3d(var(--dx),92vh,0) rotate(var(--rot));opacity:0}
+}
 .name-btn{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:var(--mut)}
 .name-btn b{color:var(--ink)}
 
@@ -456,6 +483,7 @@ svg#geo, svg.sp-svg{
       </div>
       <div class="weak-box" id="repSummary"></div>
     </div>
+    <div class="stamp-board" id="stampBoard" title="빈 칸을 누르면 해당 문제로 바로 이동해요"></div>
     <div class="rep-acts">
       <button class="big-btn btn-sheet" id="btnSendSheet">☁️ 선생님 구글 시트에 자동 제출하기</button>
     </div>
@@ -1375,6 +1403,7 @@ function getDay(dateKey = state.missionDate){
       done: {},
       mistakes: {},
       sec: 0,
+      solveCount: 0,
       submitted: false
     };
   }
@@ -1383,6 +1412,7 @@ function getDay(dateKey = state.missionDate){
   if(!d.done) d.done = {};
   if(!d.mistakes) d.mistakes = {};
   if(typeof d.sec !== "number") d.sec = 0;
+  if(typeof d.solveCount !== "number") d.solveCount = Object.keys(d.done).filter(k=>d.done[k]).length;
   return d;
 }
 
@@ -1390,7 +1420,7 @@ function getMissionProgress(dateKey = state.missionDate){
   const d = getDay(dateKey);
   const doneCnt = d.missionIds.filter(id => d.done[id]).length;
   const totalDone = Object.keys(d.done).filter(id => d.done[id]).length;
-  return {doneCnt, total:d.missionIds.length, totalDone, submitted:!!d.submitted};
+  return {doneCnt, total:d.missionIds.length, totalDone, solveCount:d.solveCount || totalDone, submitted:!!d.submitted};
 }
 
 // Transient state for current problem
@@ -1768,15 +1798,52 @@ function getCurrentProblem(){
   return activeProb;
 }
 
+function fireConfetti(){
+  const cols = ["#2563eb","#f59e0b","#10b981","#e11d48","#8b5cf6","#facc15"];
+  for(let i=0;i<30;i++){
+    const el = document.createElement("div");
+    el.className = "confetti-piece";
+    el.style.left = (8 + Math.random()*84) + "vw";
+    el.style.background = cols[i % cols.length];
+    el.style.animationDelay = (Math.random()*0.25) + "s";
+    el.style.setProperty("--dx", ((Math.random()-0.5)*140) + "px");
+    el.style.setProperty("--rot", (360 + Math.random()*540) + "deg");
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1900);
+  }
+}
+
 function renderStrip(){
   updateDateBadge();
   const day = getDay();
   const mp = getMissionProgress();
-  document.getElementById("missionBarLabel").textContent = `🎯 ${shortDateLabel(state.missionDate)} 미션`;
-  document.getElementById("missionFill").style.width = `${Math.round((mp.doneCnt / mp.total) * 100)}%`;
+  const bar = document.querySelector(".mission-bar");
+  const fill = document.getElementById("missionFill");
+  const mLbl = document.getElementById("missionBarLabel");
   const mCnt = document.getElementById("missionCnt");
-  mCnt.textContent = mp.doneCnt >= mp.total ? `${mp.doneCnt}/${mp.total} 완료!` : `${mp.doneCnt}/${mp.total}`;
-  mCnt.className = "m-cnt" + (mp.doneCnt >= mp.total ? " done" : "");
+
+  if(mp.totalDone >= PROBLEMS.length){
+    bar.className = "mission-bar allclear";
+    mLbl.textContent = `👑 ${shortDateLabel(state.missionDate)} 올클리어!`;
+    fill.className = "m-fill gold";
+    fill.style.width = "100%";
+    mCnt.className = "m-cnt gold";
+    mCnt.textContent = mp.solveCount > PROBLEMS.length ? `17/17 · 총 ${mp.solveCount}회!` : "17/17 정복!";
+  } else if(mp.doneCnt >= mp.total){
+    bar.className = "mission-bar bonus";
+    mLbl.textContent = `🏆 올클리어 도전`;
+    fill.className = "m-fill gold";
+    fill.style.width = `${Math.round((mp.totalDone / PROBLEMS.length) * 100)}%`;
+    mCnt.className = "m-cnt gold";
+    mCnt.textContent = `${mp.totalDone}/${PROBLEMS.length}`;
+  } else {
+    bar.className = "mission-bar";
+    mLbl.textContent = `🎯 ${shortDateLabel(state.missionDate)} 미션`;
+    fill.className = "m-fill";
+    fill.style.width = `${Math.round((mp.doneCnt / mp.total) * 100)}%`;
+    mCnt.className = "m-cnt";
+    mCnt.textContent = `${mp.doneCnt}/${mp.total}`;
+  }
 
   const list = getTabProblems();
   if(!list.some(p => p.id === state.curId)) state.curId = list[0].id;
@@ -2023,7 +2090,11 @@ function renderActionArea(prob){
     bar.className = "done-bar show";
     const upLabel = state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전"));
     const listNow = getTabProblems();
+    const mpNow = getMissionProgress();
     const isEndOfToday = state.tab === "today" && listNow.findIndex(p=>p.id===state.curId) === listNow.length - 1;
+    const nextLbl = mpNow.totalDone >= PROBLEMS.length
+      ? "🎲 새 숫자로 더 풀기 →"
+      : (isEndOfToday ? "🔥 안 푼 문제 더 풀기 →" : "다음 문제 →");
     bar.innerHTML = `
       <div class="done-row">
         <b>${curRunMistakes === 0 ? "🎉 1트 통과!" : `👏 완료 (실수 ${curRunMistakes}회)`}</b>
@@ -2031,7 +2102,7 @@ function renderActionArea(prob){
       </div>
       <div class="done-acts">
         <button class="btn-up" id="dynUp">${upLabel}</button>
-        <button class="btn-next" id="dynNext">${isEndOfToday ? "🔥 안 푼 문제 더 풀기 →" : "다음 문제 →"}</button>
+        <button class="btn-next" id="dynNext">${nextLbl}</button>
       </div>`;
     area.appendChild(bar);
     bar.querySelector("#dynUp").onclick = ()=>{
@@ -2050,23 +2121,36 @@ function finishProblem(prob){
   if(state.stage === 2) pr.s2 = true;
   if(state.stage === 3) pr.s3 = true;
   const day = getDay();
-  const prevDone = getMissionProgress().doneCnt;
+  const prevMp = getMissionProgress();
   day.done[prob.id] = true;
+  day.solveCount = (day.solveCount || 0) + 1;
   saveState();
   renderAll();
-  const afterDone = getMissionProgress().doneCnt;
-  if(prevDone < 7 && afterDone === 7){
-    showToast(`🎉 ${shortDateLabel(state.missionDate)} 7문제 완료! 더 풀어도 되고 쉬어도 돼요!`);
+  const afterMp = getMissionProgress();
+  if(prevMp.totalDone < PROBLEMS.length && afterMp.totalDone === PROBLEMS.length){
+    fireConfetti();
+    showToast(`👑 대단해요! 17유형 올클리어 달성! (계속 더 풀 수도 있어요!)`);
+  } else if(prevMp.doneCnt < 7 && afterMp.doneCnt === 7){
+    showToast(`🎉 7문제 미션 완료! 이제 👑 17/17 올클리어에 도전해 볼까요?`);
   }
 }
 
 function goNextProblem(){
+  const day = getDay();
   const list = getTabProblems();
   const idx = list.findIndex(p => p.id === state.curId);
+  if(getMissionProgress().totalDone >= PROBLEMS.length){
+    // All 17 cleared — keep rolling fresh random-number problems endlessly!
+    const pool = PROBLEMS.filter(p => VARIANT_BUILDERS[p.id] && p.id !== state.curId);
+    const pick = pool[Math.floor(Math.random() * pool.length)] || PROBLEMS[0];
+    state.tab = pick.tab;
+    selectProblem(pick.id);
+    showToast("🎲 새 숫자 보너스 문제! 계속 도전해요!");
+    return;
+  }
   if(idx >= 0 && idx < list.length - 1){
     selectProblem(list[idx+1].id);
   } else if(state.tab === "today"){
-    const day = getDay();
     const skippedInToday = list.find(p => !day.done[p.id]);
     if(skippedInToday){
       selectProblem(skippedInToday.id);
@@ -2077,19 +2161,23 @@ function goNextProblem(){
     if(nextUnsolved){
       state.tab = nextUnsolved.tab;
       selectProblem(nextUnsolved.id);
-      showToast("🔥 안 푼 추가 문제로 이동했어요!");
-    } else {
-      showToast("🏆 오늘 17문제를 전부 다 풀었어요! 대단해요!");
+      showToast("🏆 올클리어 도전! 안 푼 문제로 이동했어요!");
     }
   } else if(state.tab === "proof"){
     state.tab = "clinic"; selectProblem("c1"); showToast("증명 끝! 클리닉 4문제로 이동해요");
   } else if(state.tab === "clinic"){
     state.tab = "boss"; selectProblem("b1"); showToast("클리닉 끝! 오답 10문제로 이동해요");
   } else {
-    state.tab = "today";
-    const first = getTabProblems()[0];
-    if(first) selectProblem(first.id);
-    showToast("🎉 모든 문제 끝! 오늘 7문제로 돌아왔어요");
+    const nextUnsolved = PROBLEMS.find(p => !day.done[p.id]);
+    if(nextUnsolved){
+      state.tab = nextUnsolved.tab;
+      selectProblem(nextUnsolved.id);
+      showToast("🏆 안 푼 문제로 바로 이동했어요!");
+    } else {
+      state.tab = "today";
+      const first = getTabProblems()[0];
+      if(first) selectProblem(first.id);
+    }
   }
 }
 
@@ -2226,14 +2314,18 @@ function buildReportData(dateKey = state.missionDate){
     .map(p => `${p.short}(${day.mistakes[p.id]}회)`);
   const stage3Cnt = PROBLEMS.filter(p => getP(p.id).s3).length;
 
-  const solvedLabel = solvedAll.length > mp.doneCnt
-    ? `미션 ${mp.doneCnt}/${mp.total} (총 ${solvedAll.length}/17)`
-    : `미션 ${mp.doneCnt}/${mp.total}`;
+  const isAllClear = solvedAll.length >= PROBLEMS.length;
+  const extraRuns = mp.solveCount > solvedAll.length ? ` · 총 ${mp.solveCount}회` : "";
+  const solvedLabel = isAllClear
+    ? `👑 올클리어 17/17${extraRuns}`
+    : (solvedAll.length > mp.doneCnt
+        ? `미션 ${mp.doneCnt}/${mp.total} (총 ${solvedAll.length}/17${extraRuns})`
+        : `미션 ${mp.doneCnt}/${mp.total}${extraRuns}`);
 
   const kakaoText =
-`[${state.name} ${mLbl} 미션 완료] (제출 ${clockStr})
+`[${state.name} ${mLbl} ${isAllClear ? "👑 올클리어" : "미션"}] (제출 ${clockStr})
 ⏱ ${timeStr} | ${state.stage}단계${state.flip?" (반전ON)":""}
-🎯 오늘 미션: ${mp.doneCnt}/${mp.total} (1트 ${acc}%) | 백지통과 ${stage3Cnt}개
+🎯 달성: ${solvedLabel} (1트 ${acc}%) | 백지통과 ${stage3Cnt}개
 · 미션: ${missionDetail}
 📐 증명(${rProof.done}/${rProof.total}) · ✏️ 클리닉(${rClinic.done}/${rClinic.total}) · 🔥 오답(${rBoss.done}/${rBoss.total})
 👉 복습: ${weakList.length ? weakList.join(", ") : "없음 (완벽!)"}`;
@@ -2242,22 +2334,44 @@ function buildReportData(dateKey = state.missionDate){
     dateFull, clockStr, mLbl, name:state.name, stage:`${state.stage}단계`, flip:state.flip?"ON":"OFF",
     timeStr, solvedCount:solvedLabel, missionText:`${mp.doneCnt}/${mp.total}`, acc:`${acc}%`,
     proof:`${rProof.done}/${rProof.total}`, clinic:`${rClinic.done}/${rClinic.total}`, boss:`${rBoss.done}/${rBoss.total}`,
-    weak:weakList.length ? weakList.join(", ") : "없음", kakaoText, missionDone:mp.doneCnt, solvedNum:solvedAll.length
+    weak:weakList.length ? weakList.join(", ") : "없음", kakaoText,
+    missionDone:mp.doneCnt, solvedNum:solvedAll.length, solveCount:mp.solveCount, isAllClear
   };
 }
 
 function openReportModal(){
   const d = buildReportData();
+  const day = getDay();
+  const card = document.querySelector(".stamp-card");
+  card.classList.toggle("allclear", d.isAllClear);
   document.getElementById("repDateLine").textContent = `${d.mLbl} 미션 · 제출시각 ${d.clockStr}`;
-  document.getElementById("repHeadline").textContent = `${d.name}의 ${d.mLbl} 도장`;
-  document.getElementById("repSeal").textContent = d.missionDone >= 7 ? "미션 완료!" : (d.solvedNum > 0 ? "진행중" : "시작 전");
-  document.getElementById("repSolved").textContent = d.missionText;
+  document.getElementById("repHeadline").textContent = d.isAllClear ? `👑 ${d.name}의 올클리어 도장!` : `${d.name}의 ${d.mLbl} 도장`;
+  document.getElementById("repSeal").textContent = d.isAllClear ? "👑 올클리어!" : (d.missionDone >= 7 ? "미션 완료!" : (d.solvedNum > 0 ? "진행중" : "시작 전"));
+  document.getElementById("repSolved").textContent = d.isAllClear ? "17/17" : (d.missionDone >= 7 ? `${d.solvedNum}/17` : d.missionText);
   document.getElementById("repAcc").textContent = d.acc;
   document.getElementById("repTime").textContent = d.timeStr;
   document.getElementById("repSummary").innerHTML =
-    `🎯 ${d.mLbl} 미션 <b>${d.missionText}</b> (전체 <b>${d.solvedNum}/17</b>)<br>` +
+    `🎯 ${d.mLbl} 미션 <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/17</b> (총 <b>${d.solveCount}회</b> 풀이)<br>` +
     `📐 증명 <b>${d.proof}</b> · ✏️ 클리닉 <b>${d.clinic}</b> · 🔥 오답 <b>${d.boss}</b><br>👉 실수: <b>${d.weak}</b>`;
-  document.getElementById("sheetStatus").textContent = getDay().submitted
+
+  // 17-stamp collection board (tapping any cell jumps straight to that problem!)
+  const board = document.getElementById("stampBoard");
+  board.innerHTML = "";
+  PROBLEMS.forEach(p=>{
+    const done = !!day.done[p.id];
+    const m = day.mistakes[p.id] || 0;
+    const cell = document.createElement("button");
+    cell.className = "sb-cell" + (done ? (m === 0 ? " ok" : " warn") : "");
+    cell.textContent = (done ? (m === 0 ? "✓ " : "△ ") : "") + p.short;
+    cell.onclick = ()=>{
+      closeModal("reportModal");
+      state.tab = p.tab;
+      selectProblem(p.id);
+    };
+    board.appendChild(cell);
+  });
+
+  document.getElementById("sheetStatus").textContent = day.submitted
     ? "✅ 이미 제출한 미션입니다 (추가로 풀고 다시 제출해도 업데이트돼요!)"
     : "버튼 한 번으로 선생님 구글 시트에 자동 기록됩니다.";
   openModal("reportModal");
