@@ -441,6 +441,7 @@ svg#geo, svg.sp-svg{
           <button class="pad-tbtn" id="padUndo" title="되돌리기">↩</button>
           <button class="pad-tbtn" id="padTall" title="연습장 높이 조절">↕ 넓게</button>
           <button class="pad-tbtn" id="padClear" title="전체 지우기">🗑️ 지우기</button>
+          <button class="pad-tbtn" id="padClose" title="연습장 닫기" aria-label="연습장 닫기">✕</button>
         </div>
       </div>
       <div class="pad-canvas-box" id="padBox">
@@ -2610,14 +2611,18 @@ const endPadStroke = ()=>{ padActiveStroke = null; };
 padCanvas.addEventListener("pointerup", endPadStroke);
 padCanvas.addEventListener("pointercancel", endPadStroke);
 
-document.getElementById("btnPad").onclick = ()=>{
+function setPadOpen(open){
   const wrap = document.getElementById("padWrap");
-  const isOpen = wrap.classList.toggle("open");
+  wrap.classList.toggle("open", open);
   const btn = document.getElementById("btnPad");
-  btn.classList.toggle("pad-on", isOpen);
-  btn.setAttribute("aria-pressed", String(isOpen));
-  if(isOpen) requestAnimationFrame(resizePadCanvas);
+  btn.classList.toggle("pad-on", open);
+  btn.setAttribute("aria-pressed", String(open));
+  if(open) requestAnimationFrame(resizePadCanvas);
+}
+document.getElementById("btnPad").onclick = ()=>{
+  setPadOpen(!document.getElementById("padWrap").classList.contains("open"));
 };
+document.getElementById("padClose").onclick = ()=>setPadOpen(false);
 document.querySelectorAll(".pad-dot").forEach(dot=>{
   dot.onclick = ()=>{
     padColor = dot.dataset.col;
