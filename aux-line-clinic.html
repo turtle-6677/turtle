@@ -268,7 +268,6 @@ svg#geo, svg.sp-svg{
   width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:900;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
 }
-.btn-kakao{background:#fee500;color:#191919}
 .btn-sheet{background:var(--green);color:#fff}
 .btn-ghost{background:#f1f5f9;color:var(--ink)}
 .sheet-status{font-size:12px;text-align:center;margin-top:6px;color:var(--mut);min-height:16px}
@@ -348,7 +347,7 @@ svg#geo, svg.sp-svg{
         <span class="touch-status" id="touchStatus">파란 점선을 터치!</span>
         <div class="mini-tools">
           <button class="mini-btn" id="btnCompare" style="display:none">🔍 비교</button>
-          <button class="mini-btn gray" id="btnResetProb">↺</button>
+          <button class="mini-btn gray" id="btnResetProb" title="새 숫자로 다시 풀기">🎲 새 숫자</button>
         </div>
       </div>
       <svg id="geo" viewBox="0 0 360 250" aria-label="터치해서 보조선을 긋는 도형"></svg>
@@ -739,7 +738,7 @@ const PROBLEMS = [
     ansQ:"□AFHG의 넓이는?",
     ansOpts:["12 cm²","15 cm²","18 cm²","20 cm²"],
     ansOk:"18 cm²",
-    sol:["① 두 중점 F, G 연결 → FG = ½BC = BD","② △HFG ≡ △HDB (ASA) → BH = HG → △FHG = 6","③ △AFG = △GFB = 12 → □AFHG = 12 + 6 = 18"]
+    sol:["① 두 중점 F, G 연결 → FG = ½BC = BD","② △HFG ≡ △HDB (ASA) → BH = HG → △FHG = 6","③ △AFG = △GFB = 12 → □AFHG = 12 + 6 = 18 cm²"]
   },
   {
     id:"b3", tab:"boss", short:"01번", title:"오답 01번 · 연꼴 무게중심",
@@ -761,7 +760,7 @@ const PROBLEMS = [
       {pts:["A","B","C"],fill:"rgba(251,191,36,.22)",stroke:"#d97706"},
       {pts:["A","C","D"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}
     ],
-    revealTags:[{x:164,y:152,txt:"⅓ × 15"}],
+    revealTags:[{x:164,y:146,txt:"⅓ × 15"}],
     labels:{A:[0,-12],B:[-14,-2],C:[-10,14],D:[13,5],E:[-8,-12],F:[0,16],P:[-8,14],Q:[-4,16],R:[11,-9]},
     auxLabels:["R"],
     ansQ:"PQ의 길이는?",
@@ -886,7 +885,7 @@ const PROBLEMS = [
     sol:["① AD 긋기 → G는 △ABD, H는 △ADC의 무게중심","② △AGD = ⅓△ABD, △ADH = ⅓△ADC","③ □AGDH = ⅓ × 105 = 35 cm²"]
   },
   {
-    id:"b8", tab:"boss", short:"40·44번", title:"오답 40·44번 · 황금비 3:1:2",
+    id:"b8", tab:"boss", short:"40·44번", title:"오답 40·44번 · 중점삼각형 무게중심",
     conds:["중점 D, E, F","무게중심 G"], ask:"BI : IG = ?",
     pts:{A:[180,32],B:[54,214],C:[306,214],D:[180,214],E:[243,123],F:[117,123],G:[180,153.3],H:[180,123],I:[148.5,168.5],J:[211.5,168.5]},
     baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["B","E"],["C","F"]],
@@ -912,7 +911,7 @@ const PROBLEMS = [
     sol:["① 중점삼각형 △DEF → I는 BE 중점 (BI = 3)","② G는 무게중심 (GE = 2) → 남은 IG = 1","③ BI : IG : GE = 3 : 1 : 2 → BI : IG = 3 : 1"]
   },
   {
-    id:"b9", tab:"boss", short:"36번", title:"오답 36번 · 넓이비 1 : 9",
+    id:"b9", tab:"boss", short:"36번", title:"오답 36번 · 직사각형 쌍둥이 무게중심",
     conds:["직사각형","BM = MC","9 × 8"], ask:"△OPQ = ?",
     pts:{A:[78,44],D:[282,44],C:[282,206],B:[78,206],O:[180,125],M:[180,206],P:[146,152],Q:[214,152]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["A","M"],["D","M"]],
@@ -940,7 +939,7 @@ const PROBLEMS = [
     sol:["① P, Q는 △ABC, △DBC의 무게중심 → OP : OB = 1 : 3","② △OPQ ∽ △OBC 넓이비 = 1² : 3² = 1 : 9","③ △OBC = ¼×72 = 18 → △OPQ = 18 ÷ 9 = 2 cm²"]
   },
   {
-    id:"b10", tab:"boss", short:"46번", title:"오답 46번 · 평행사변형 ⅛",
+    id:"b10", tab:"boss", short:"46번", title:"오답 46번 · 평행사변형 중점 3개",
     conds:["□ABCD = 104","중점 E, F, P"], ask:"△PQR = ?",
     pts:{A:[102,52],D:[302,52],C:[258,204],B:[58,204],E:[80,128],F:[280,128],P:[202,52],Q:[130,128],R:[230,128]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["E","F"],["B","P"],["C","P"]],
@@ -969,6 +968,312 @@ const PROBLEMS = [
     sol:["① E, F 중점 → Q, R은 PB, PC 중점 (1 : 2 닮음)","② △PQR = ¼△PBC = ¼ × (½□ABCD) = ⅛□ABCD","③ 104 ÷ 8 = 13 cm²"]
   }
 ];
+
+/* =====================================================================
+   Easy-Number Random Variant Generator (답 외우기 방지 · 암산 가능한 정수만!)
+   ===================================================================== */
+const lastVariantIdx = {};
+let activeProb = null;
+
+function cloneProb(p){
+  return JSON.parse(JSON.stringify(p));
+}
+function pickIdx(id, len){
+  if(len <= 1) return 0;
+  let idx = Math.floor(Math.random() * len);
+  if(lastVariantIdx[id] === idx) idx = (idx + 1 + Math.floor(Math.random() * (len - 1))) % len;
+  lastVariantIdx[id] = idx;
+  return idx;
+}
+
+const VARIANT_BUILDERS = {
+  c1(base, idx){
+    const pool = [
+      {bf:12, opts:["4 cm","6 cm","8 cm","9 cm"]},
+      {bf:14, opts:["5 cm","6 cm","7 cm","8 cm"]},
+      {bf:16, opts:["6 cm","8 cm","9 cm","10 cm"]},
+      {bf:18, opts:["7 cm","8 cm","9 cm","12 cm"]},
+      {bf:20, opts:["8 cm","9 cm","10 cm","12 cm"]},
+      {bf:24, opts:["8 cm","10 cm","12 cm","16 cm"]}
+    ];
+    const v = pool[idx % pool.length], ans = v.bf / 2, p = cloneProb(base);
+    p.conds = ["AB = AD","AE = EC",`BF = ${v.bf}`];
+    p.ticks = p.ticks.map(t => t.type==="len" ? {...t, txt:String(v.bf)} : t);
+    p.revealTags = [{x:178,y:113,txt:String(ans)},{x:264,y:202,txt:String(ans)}];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm`;
+    p.sol = [
+      `① 중점 A에서 BC 평행선 → AG = ½BF = ${ans}`,
+      `② E가 AC 중점 → △AEG ≡ △CEF (ASA 합동)`,
+      `③ CF = AG = ${ans} cm`
+    ];
+    return p;
+  },
+  c2(base, idx){
+    const pool = [
+      {p:2, q:5, opts:["5 : 4","6 : 5","7 : 5","7 : 4"]},
+      {p:2, q:3, opts:["4 : 3","5 : 3","5 : 2","7 : 3"]},
+      {p:4, q:3, opts:["5 : 3","7 : 3","7 : 4","8 : 3"]},
+      {p:4, q:5, opts:["7 : 5","8 : 5","9 : 5","9 : 4"]},
+      {p:2, q:7, opts:["7 : 5","8 : 7","9 : 7","9 : 5"]}
+    ];
+    const v = pool[idx % pool.length], pr = cloneProb(base);
+    const eg = v.p / 2, gd = eg + v.q, af = v.p + v.q, fd = v.q;
+    const A = pr.pts.A, B = pr.pts.B, C = pr.pts.C;
+    const D = [+(B[0] + (C[0]-B[0]) * v.p / (v.p + v.q)).toFixed(1), B[1]];
+    const G = [+((A[0]+D[0])/2).toFixed(1), +((A[1]+D[1])/2).toFixed(1)];
+    const tF = (v.p + v.q) / (v.p + 2*v.q);
+    const F = [+(A[0] + (D[0]-A[0])*tF).toFixed(1), +(A[1] + (D[1]-A[1])*tF).toFixed(1)];
+    pr.pts.D = D; pr.pts.G = G; pr.pts.F = F;
+    pr.conds = ["AE = EB", `BD : DC = ${v.p} : ${v.q}`];
+    pr.ticks = [
+      {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
+      {type:"len",a:"B",b:"D",txt:String(v.p),dy:16},{type:"len",a:"D",b:"C",txt:String(v.q),dy:16}
+    ];
+    pr.revealTags = [
+      {x:+((pr.pts.E[0]+G[0])/2).toFixed(1), y:113, txt:String(eg)},
+      {x:+((A[0]+G[0])/2 + 22).toFixed(1), y:82, txt:`AG=${gd}`},
+      {x:+((F[0]+D[0])/2 + 18).toFixed(1), y:178, txt:String(v.q)}
+    ];
+    pr.ansOpts = v.opts; pr.ansOk = `${af} : ${fd}`;
+    pr.sol = [
+      `① 중점 E에서 BC 평행선 → EG = ½BD = ${eg}`,
+      `② 모래시계 △EFG ∽ △CFD (${eg} : ${v.q}) → GF:FD = ${eg}:${v.q}`,
+      `③ AG = GD = ${gd} → AF : FD = (${gd}+${eg}) : ${v.q} = ${af} : ${fd}`
+    ];
+    return pr;
+  },
+  c3(base, idx){
+    const pool = [
+      {eqc:4, opts:["12 cm²","14 cm²","16 cm²","20 cm²"]},
+      {eqc:6, opts:["18 cm²","20 cm²","24 cm²","30 cm²"]},
+      {eqc:8, opts:["24 cm²","28 cm²","32 cm²","36 cm²"]},
+      {eqc:10, opts:["30 cm²","35 cm²","40 cm²","45 cm²"]},
+      {eqc:12, opts:["36 cm²","42 cm²","48 cm²","54 cm²"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    const deq = v.eqc * 3 / 2, ade = deq + v.eqc, ans = ade + deq;
+    p.conds = ["중점 D, E","BF : FC = 2 : 1",`△EQC = ${v.eqc}`];
+    p.givenTags = [{x:256,y:172,txt:String(v.eqc)}];
+    p.revealTags = [{x:180,y:96,txt:String(ade)},{x:194,y:146,txt:String(deq)}];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm²`;
+    p.sol = [
+      `① 두 중점 D, E 연결 → BC=6이면 DE=3, FC=2 (3:2)`,
+      `② △DEQ = ${v.eqc} × 3/2 = ${deq}, △ADE = △EDC = ${deq}+${v.eqc} = ${ade}`,
+      `③ □ADQE = ${ade} + ${deq} = ${ans} cm²`
+    ];
+    return p;
+  },
+  c4(base, idx){
+    const pool = [
+      {ask:"PQ : PB = ?", ok:"1 : 4", opts:["1 : 3","1 : 4","2 : 3","2 : 5"], s3:"③ △ABP에서 PB = 2MN = 4a → PQ : PB = 1 : 4"},
+      {ask:"PQ : QB = ?", ok:"1 : 3", opts:["1 : 2","1 : 3","1 : 4","2 : 3"], s3:"③ PB = 4a, PQ = a → QB = 3a → PQ : QB = 1 : 3"},
+      {ask:"QB : PB = ?", ok:"3 : 4", opts:["2 : 3","3 : 4","3 : 5","4 : 5"], s3:"③ PB = 4a, QB = 3a → QB : PB = 3 : 4"}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.ask = v.ask; p.ansQ = v.ask; p.ansOpts = v.opts; p.ansOk = v.ok;
+    p.sol = ["① 중점 M에서 BP 평행선 MN → AN = NP = PC","② △CMN에서 PQ = a → MN = 2a", v.s3];
+    return p;
+  },
+  b1(base, idx){
+    const pool = [
+      {ask:"AE : AF = ?", ok:"3 : 4", opts:["2 : 3","3 : 4","3 : 5","4 : 5"], s3:"③ AG = 2 → AE = 3, AF = 4 → AE : AF = 3 : 4"},
+      {ask:"AE : EF = ?", ok:"3 : 1", opts:["2 : 1","3 : 1","3 : 2","4 : 1"], s3:"③ AG = 2, GE = 1, EF = 1 → AE : EF = 3 : 1"},
+      {ask:"EF : AF = ?", ok:"1 : 4", opts:["1 : 3","1 : 4","1 : 5","2 : 5"], s3:"③ AG = 2, GE = 1, EF = 1 → EF : AF = 1 : 4"}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.ask = v.ask; p.ansQ = v.ask; p.ansOpts = v.opts; p.ansOk = v.ok;
+    p.sol = ["① 중점 D에서 BC 평행선 DG → AG = GF","② △GED ≡ △FEB (ASA 합동) → GE = EF = 1", v.s3];
+    return p;
+  },
+  b2(base, idx){
+    const pool = [
+      {x:4, opts:["10 cm²","12 cm²","14 cm²","16 cm²"]},
+      {x:5, opts:["12 cm²","15 cm²","18 cm²","20 cm²"]},
+      {x:6, opts:["12 cm²","15 cm²","18 cm²","20 cm²"]},
+      {x:7, opts:["14 cm²","18 cm²","21 cm²","24 cm²"]},
+      {x:8, opts:["16 cm²","20 cm²","24 cm²","28 cm²"]},
+      {x:9, opts:["18 cm²","24 cm²","27 cm²","30 cm²"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base), afg = v.x*2, ans = v.x*3;
+    p.conds = ["중점 F, G, D", `△FBH = ${v.x}`];
+    p.givenTags = [{x:114,y:168,txt:String(v.x)}];
+    p.revealTags = [{x:182,y:96,txt:String(afg)},{x:172,y:140,txt:String(v.x)}];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm²`;
+    p.sol = [
+      `① 두 중점 F, G 연결 → FG = ½BC = BD`,
+      `② △HFG ≡ △HDB (ASA) → BH = HG → △FHG = ${v.x}`,
+      `③ △AFG = △GFB = ${afg} → □AFHG = ${afg} + ${v.x} = ${ans} cm²`
+    ];
+    return p;
+  },
+  b3(base, idx){
+    const pool = [
+      {bd:12, opts:["3 cm","4 cm","5 cm","6 cm"]},
+      {bd:15, opts:["3 cm","4 cm","5 cm","6 cm"]},
+      {bd:18, opts:["4 cm","5 cm","6 cm","9 cm"]},
+      {bd:21, opts:["5 cm","6 cm","7 cm","9 cm"]},
+      {bd:24, opts:["6 cm","8 cm","9 cm","12 cm"]},
+      {bd:27, opts:["6 cm","8 cm","9 cm","12 cm"]}
+    ];
+    const v = pool[idx % pool.length], ans = v.bd / 3, p = cloneProb(base);
+    p.conds = ["AB=BC, AD=CD","중점 E, F",`BD = ${v.bd}`];
+    p.revealTags = [{x:164,y:146,txt:`⅓ × ${v.bd}`}];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm`;
+    p.sol = [
+      `① 대각선 AC 긋기 → 이등변 성질로 AR = CR`,
+      `② P, Q는 △ABC, △ACD의 무게중심`,
+      `③ PQ = ⅓BR + ⅓DR = ⅓ × ${v.bd} = ${ans} cm`
+    ];
+    return p;
+  },
+  b4(base, idx){
+    const pool = [
+      {conds:["AD = DC","AE = EF = FB"], ask:"△ABC ÷ △PEF = ?", ansQ:"△ABC는 △PEF의 몇 배?", ok:"9배", opts:["6배","8배","9배","12배"], s3:"③ AB:AF = 3:2 → △ABC = 6 × 3/2 = 9배", gTag:null, rTags:[{x:150,y:130,txt:"1"},{x:220,y:178,txt:"×3/2"}]},
+      {conds:["AD = DC","AE = EF = FB","△PEF = 2"], ask:"△ABC = ?", ansQ:"△ABC의 넓이는?", ok:"18", opts:["12","16","18","24"], s3:"③ △ABC = 9 × △PEF = 9 × 2 = 18", gTag:{x:150,y:130,txt:"2"}, rTags:[{x:222,y:178,txt:"×9"}]},
+      {conds:["AD = DC","AE = EF = FB","△PEF = 3"], ask:"△ABC = ?", ansQ:"△ABC의 넓이는?", ok:"27", opts:["18","24","27","36"], s3:"③ △ABC = 9 × △PEF = 9 × 3 = 27", gTag:{x:150,y:130,txt:"3"}, rTags:[{x:222,y:178,txt:"×9"}]},
+      {conds:["AD = DC","AE = EF = FB","△PEF = 4"], ask:"△ABC = ?", ansQ:"△ABC의 넓이는?", ok:"36", opts:["24","32","36","48"], s3:"③ △ABC = 9 × △PEF = 9 × 4 = 36", gTag:{x:150,y:130,txt:"4"}, rTags:[{x:222,y:178,txt:"×9"}]},
+      {conds:["AD = DC","AE = EF = FB","△ABC = 45"], ask:"△PEF = ?", ansQ:"△PEF의 넓이는?", ok:"5", opts:["4","5","6","9"], s3:"③ △ABC = 9 × △PEF → △PEF = 45 ÷ 9 = 5", gTag:null, rTags:[{x:150,y:130,txt:"÷9"}]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok;
+    p.givenTags = v.gTag ? [v.gTag] : [];
+    p.revealTags = v.rTags;
+    p.sol = ["① C와 F 연결 → P는 △AFC의 무게중심","② △AFC = 6 × △PEF (6등분 조각)", v.s3];
+    return p;
+  },
+  b5(base, idx){
+    const pool = [
+      {w:8, h:6, opts:["6","8","10","12"]},
+      {w:9, h:6, opts:["6","8","9","12"]},
+      {w:10, h:6, opts:["8","10","12","15"]},
+      {w:12, h:6, opts:["9","10","12","18"]},
+      {w:15, h:6, opts:["10","12","15","18"]},
+      {w:12, h:8, opts:["12","14","16","24"]}
+    ];
+    const v = pool[idx % pool.length], tri = v.w*v.h/2, ans = v.w*v.h/6, p = cloneProb(base);
+    p.conds = ["직사각형","BM = MC",`BC=${v.w}, CD=${v.h}`];
+    p.ticks = [
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
+      {type:"len",a:"A",b:"D",txt:String(v.w),dy:-10},{type:"len",a:"C",b:"D",txt:String(v.h),dx:14}
+    ];
+    p.ansOpts = v.opts; p.ansOk = String(ans);
+    p.sol = [
+      `① O는 BD 중점, M은 BC 중점 → P는 △BCD 무게중심`,
+      `② BP 긋기 → □BMPO = (⅙ + ⅙)△BCD = ⅓△BCD`,
+      `③ ⅓ × (½ × ${v.w} × ${v.h}) = ⅓ × ${tri} = ${ans}`
+    ];
+    return p;
+  },
+  b6(base, idx){
+    const pool = [
+      {x:2, opts:["16","17","18","20"]},
+      {x:3, opts:["24","27","30","36"]},
+      {x:4, opts:["32","36","40","48"]},
+      {x:5, opts:["36","40","45","50"]},
+      {x:6, opts:["48","54","60","72"]}
+    ];
+    const v = pool[idx % pool.length], cgd = v.x*2, bcg = v.x*3, ans = v.x*9, p = cloneProb(base);
+    p.conds = ["∠B = 90°","무게중심 G",`△GBD = ${v.x}`];
+    p.givenTags = [{x:126,y:195,txt:String(v.x)}];
+    p.revealTags = [{x:196,y:195,txt:String(cgd)}];
+    p.ansOpts = v.opts; p.ansOk = String(ans);
+    p.sol = [
+      `① CG 연장해 AB 중점 M → CG : GM = 2 : 1`,
+      `② GD ∥ AB → BD : DC = 1 : 2 → △CGD = ${cgd}`,
+      `③ △BCG = ${v.x}+${cgd} = ${bcg} → △ABC = ${bcg} × 3 = ${ans}`
+    ];
+    return p;
+  },
+  b7(base, idx){
+    const pool = [
+      {a:60, opts:["15 cm²","20 cm²","25 cm²","30 cm²"]},
+      {a:75, opts:["20 cm²","25 cm²","30 cm²","35 cm²"]},
+      {a:90, opts:["24 cm²","30 cm²","36 cm²","45 cm²"]},
+      {a:105, opts:["28 cm²","30 cm²","35 cm²","42 cm²"]},
+      {a:120, opts:["30 cm²","36 cm²","40 cm²","60 cm²"]}
+    ];
+    const v = pool[idx % pool.length], ans = v.a / 3, p = cloneProb(base);
+    p.conds = ["중점 E, F, M, N",`△ABC = ${v.a}`];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm²`;
+    p.sol = [
+      `① AD 긋기 → G는 △ABD, H는 △ADC의 무게중심`,
+      `② △AGD = ⅓△ABD, △ADH = ⅓△ADC`,
+      `③ □AGDH = ⅓ × ${v.a} = ${ans} cm²`
+    ];
+    return p;
+  },
+  b8(base, idx){
+    const beTags = [{x:102,y:186,txt:"3"},{x:164,y:152,txt:"1"},{x:212,y:130,txt:"2"}];
+    const adTags = [{x:198,y:78,txt:"3"},{x:198,y:138,txt:"1"},{x:198,y:184,txt:"2"}];
+    const pool = [
+      {ask:"BI : IG = ?", ansQ:"BI : IG = ? (2:1 함정 주의!)", ok:"3 : 1", opts:["2 : 1","3 : 1","3 : 2","4 : 1"], s3:"③ BI : IG : GE = 3 : 1 : 2 → BI : IG = 3 : 1", rTags:beTags},
+      {ask:"BG : IG = ?", ansQ:"BG : IG = ?", ok:"4 : 1", opts:["2 : 1","3 : 1","4 : 1","5 : 1"], s3:"③ BI=3, IG=1 → BG = 4 → BG : IG = 4 : 1", rTags:beTags},
+      {ask:"HG : GD = ?", ansQ:"HG : GD = ?", ok:"1 : 2", opts:["1 : 2","1 : 3","1 : 4","2 : 3"], s3:"③ AH : HG : GD = 3 : 1 : 2 → HG : GD = 1 : 2", rTags:adTags},
+      {ask:"AH : HG = ?", ansQ:"AH : HG = ?", ok:"3 : 1", opts:["2 : 1","3 : 1","3 : 2","4 : 1"], s3:"③ AH : HG : GD = 3 : 1 : 2 → AH : HG = 3 : 1", rTags:adTags}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.revealTags = v.rTags;
+    p.sol = ["① 중점삼각형 △DEF → 중선의 절반 = 3","② 무게중심 G (2:1) → 꼭짓점 반대쪽 = 2, 가운데 = 1", v.s3];
+    return p;
+  },
+  b9(base, idx){
+    const pool = [
+      {w:9, h:8, opts:["1 cm²","2 cm²","3 cm²","4 cm²"]},
+      {w:12, h:9, opts:["2 cm²","3 cm²","4 cm²","6 cm²"]},
+      {w:16, h:9, opts:["3 cm²","4 cm²","6 cm²","9 cm²"]},
+      {w:15, h:12, opts:["3 cm²","4 cm²","5 cm²","6 cm²"]},
+      {w:18, h:12, opts:["4 cm²","6 cm²","8 cm²","9 cm²"]}
+    ];
+    const v = pool[idx % pool.length], obc = v.w*v.h/4, ans = obc/9, p = cloneProb(base);
+    p.conds = ["직사각형","BM = MC",`${v.w} × ${v.h}`];
+    p.ticks = [
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
+      {type:"len",a:"A",b:"D",txt:`${v.w}cm`,dy:-10},{type:"len",a:"C",b:"D",txt:`${v.h}cm`,dx:18}
+    ];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm²`;
+    p.sol = [
+      `① P, Q는 △ABC, △DBC의 무게중심 → OP : OB = 1 : 3`,
+      `② △OPQ ∽ △OBC 넓이비 = 1² : 3² = 1 : 9`,
+      `③ △OBC = ¼×${v.w*v.h} = ${obc} → △OPQ = ${obc} ÷ 9 = ${ans} cm²`
+    ];
+    return p;
+  },
+  b10(base, idx){
+    const pool = [
+      {a:48, opts:["4 cm²","6 cm²","8 cm²","12 cm²"]},
+      {a:64, opts:["6 cm²","8 cm²","10 cm²","16 cm²"]},
+      {a:72, opts:["6 cm²","8 cm²","9 cm²","12 cm²"]},
+      {a:80, opts:["8 cm²","10 cm²","12 cm²","16 cm²"]},
+      {a:96, opts:["8 cm²","12 cm²","16 cm²","24 cm²"]},
+      {a:104, opts:["11 cm²","13 cm²","15 cm²","17 cm²"]},
+      {a:120, opts:["12 cm²","15 cm²","20 cm²","30 cm²"]}
+    ];
+    const v = pool[idx % pool.length], ans = v.a / 8, p = cloneProb(base);
+    p.conds = [`□ABCD = ${v.a}`,"중점 E, F, P"];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm²`;
+    p.sol = [
+      `① E, F 중점 → Q, R은 PB, PC 중점 (1 : 2 닮음)`,
+      `② △PQR = ¼△PBC = ¼ × (½□ABCD) = ⅛□ABCD`,
+      `③ ${v.a} ÷ 8 = ${ans} cm²`
+    ];
+    return p;
+  }
+};
+
+const VARIANT_COUNTS = {c1:6, c2:5, c3:5, c4:3, b1:3, b2:6, b3:6, b4:5, b5:6, b6:5, b7:5, b8:4, b9:5, b10:7};
+
+function makeVariant(base){
+  const fn = VARIANT_BUILDERS[base.id];
+  if(!fn){
+    const p = cloneProb(base);
+    p._vIdx = 0;
+    return p;
+  }
+  const idx = pickIdx(base.id, VARIANT_COUNTS[base.id] || 1);
+  const p = fn(base, idx);
+  p._vIdx = idx;
+  return p;
+}
 
 /* =====================================================================
    State & Storage (Per-Date Buckets + Daily 7 Mission + Late-Night Support)
@@ -1095,19 +1400,19 @@ let wrongFlash = null; // {type:'pair'|'edge', a, b}
 let wrongTriedKeys = new Set(); // prevent double-counting same mistake
 let curRunMistakes = 0;
 let probStartTs = Date.now();
+let solvedElapsed = 0;
 let animateAuxOnce = false;
 let solOpen = false;
+let manualYesterdayFor = "";
 
 function checkClockAndNightPrompt(){
   const t = todayStr(), y = yesterdayStr();
   updateDday();
   updateDateBadge();
-  if(state.missionDate !== t && state.missionDate !== y){
-    state.missionDate = t;
-    saveState();
-    renderAll();
-  }
   if(isLateNight()){
+    if(state.missionDate !== t && state.missionDate !== y){
+      switchMissionDate(t, true);
+    }
     // Never wipe yesterday's progress at midnight! Ask Minji to choose instead.
     if(state.nightPromptedFor !== t){
       state.nightPromptedFor = t;
@@ -1115,8 +1420,14 @@ function checkClockAndNightPrompt(){
       openNightModal("night");
     }
   } else {
-    // Daytime (>= 05:00): if yesterday has solved-but-unsubmitted homework, remind once!
     const yProg = getMissionProgress(y);
+    if(state.missionDate !== t){
+      const keepingYest = (state.missionDate === y) && (manualYesterdayFor === t);
+      if(!keepingYest){
+        switchMissionDate(t, true);
+      }
+    }
+    // Daytime (>= 05:00): if yesterday has solved-but-unsubmitted homework, remind once!
     if(yProg.totalDone > 0 && !yProg.submitted && state.unsubRemindedFor !== t){
       state.unsubRemindedFor = t;
       saveState();
@@ -1195,38 +1506,46 @@ function openNightModal(mode){
       "제출+다음날",
       async (ev)=>{
         const btn = ev.currentTarget;
+        const pill = btn.querySelector(".pill");
         btn.disabled = true;
-        btn.querySelector(".pill").textContent = "제출중...";
+        pill.textContent = "제출중...";
         const ok = await submitDateToGoogleSheet(y);
-        closeModal("nightModal");
-        switchMissionDate(t);
-        if(ok) showToast(`☁️ ${yLbl} 제출 완료! ${tLbl} 숙제 시작해요`);
+        if(ok){
+          closeModal("nightModal");
+          switchMissionDate(t, true);
+          showToast(`☁️ ${yLbl} 제출 완료! ${tLbl} 숙제 시작해요`);
+        } else {
+          btn.disabled = false;
+          pill.textContent = "다시 시도";
+          showToast("⚠️ 전송 실패 — 인터넷 연결을 확인 후 다시 눌러주세요!");
+        }
       });
     addOpt("primary", `✏️ ${yLbl} 숙제 이어서 하기`,
       yProg.doneCnt >= 7 ? `어제 ${yProg.totalDone}문제 완료 · 더 풀고 나중에 제출하기` : `어제 ${yProg.doneCnt}/7 진행중 · 마저 풀기`,
       `${yProg.doneCnt}/7`,
-      ()=>{ switchMissionDate(y); closeModal("nightModal"); });
+      ()=>{ manualYesterdayFor = todayStr(); switchMissionDate(y); closeModal("nightModal"); });
   } else {
     addOpt("primary", `🌙 ${yLbl} 숙제 ${yProg.totalDone > 0 ? "이어서 하기" : "풀기"}`,
       yProg.submitted ? "어제 숙제 이미 제출됨 · 복습 가능" : "어제 못 한 숙제를 지금 채워서 풀기",
       `${yProg.doneCnt}/7`,
-      ()=>{ switchMissionDate(y); closeModal("nightModal"); });
+      ()=>{ manualYesterdayFor = todayStr(); switchMissionDate(y); closeModal("nightModal"); });
     addOpt("", `🌅 ${tLbl} 숙제 시작하기`,
       tProg.submitted ? "오늘 숙제 이미 제출됨 · 복습 가능" : "오늘 배정된 새 7문제로 시작하기",
       `${tProg.doneCnt}/7`,
-      ()=>{ switchMissionDate(t); closeModal("nightModal"); });
+      ()=>{ manualYesterdayFor = ""; switchMissionDate(t); closeModal("nightModal"); });
   }
 
   openModal("nightModal");
 }
 
-function switchMissionDate(dateKey){
+function switchMissionDate(dateKey, silent){
   state.missionDate = dateKey;
+  if(dateKey === todayStr()) manualYesterdayFor = "";
   state.tab = "today";
   const ids = getDay(dateKey).missionIds;
   const nextUnfinished = ids.find(id => !getDay(dateKey).done[id]) || ids[0];
   selectProblem(nextUnfinished);
-  showToast(`📅 ${shortDateLabel(dateKey)} 미션으로 전환했어요!`);
+  if(!silent) showToast(`📅 ${shortDateLabel(dateKey)} 미션으로 전환했어요!`);
 }
 
 /* =====================================================================
@@ -1441,7 +1760,13 @@ function getTabProblems(){
   }
   return PROBLEMS.filter(p => p.tab === state.tab);
 }
-function getCurrentProblem(){ return PROBLEMS.find(p => p.id === state.curId) || PROBLEMS[0]; }
+function getCurrentProblem(){
+  const base = PROBLEMS.find(p => p.id === state.curId) || PROBLEMS[0];
+  if(!activeProb || activeProb.id !== base.id){
+    activeProb = makeVariant(base);
+  }
+  return activeProb;
+}
 
 function renderStrip(){
   updateDateBadge();
@@ -1476,6 +1801,8 @@ function renderStrip(){
 
 function selectProblem(id){
   state.curId = id;
+  const base = PROBLEMS.find(p => p.id === id) || PROBLEMS[0];
+  activeProb = makeVariant(base);
   curPhase = 1;
   selPt = null;
   wrongFlash = null;
@@ -1487,10 +1814,10 @@ function selectProblem(id){
   renderAll();
 }
 
-function recordMistake(id, key){
+function recordMistake(id, key, skipRunCount){
   if(key && wrongTriedKeys.has(key)) return;
   if(key) wrongTriedKeys.add(key);
-  curRunMistakes += 1;
+  if(!skipRunCount) curRunMistakes += 1;
   const pr = getP(id);
   pr.mistakes += 1;
   const day = getDay();
@@ -1519,7 +1846,7 @@ function handleMainPtTap(k){
     const key = "p:" + [selPt, k].sort().join("-");
     recordMistake(prob.id, key);
     wrongFlash = {type:"pair", a:selPt, b:k};
-    const msg = prob.touchParallel ? `선분 ${selPt}${k} 말고, 평행할 변을 터치해 보세요!` : `선분 ${selPt}${k}은 보조선이 아니에요. 다시!`;
+    const msg = (!prob.touchPairs && prob.touchParallel) ? `선분 ${selPt}${k} 말고, 평행할 변을 터치해 보세요!` : `선분 ${selPt}${k}은 보조선이 아니에요. 다시!`;
     selPt = null;
     renderAll(msg);
   }
@@ -1591,6 +1918,7 @@ function renderAll(errMsg){
     prob.conds.map(c=>`<span class="cpill">${c}</span>`).join("") +
     `<span class="cpill ask">구할 것: ${prob.ask}</span>`;
   document.getElementById("btnCompare").style.display = (prob.id === "p1" || prob.id === "p2") ? "inline-block" : "none";
+  document.getElementById("btnResetProb").textContent = VARIANT_BUILDERS[prob.id] ? "🎲 새 숫자" : "↺ 다시";
 
   // Touch status pill
   if(errMsg){
@@ -1658,9 +1986,9 @@ function renderActionArea(prob){
   area.appendChild(hd);
 
   const grid = document.createElement("div");
-  const allShort = prob.ansOpts.every(o => o.length <= 6);
+  const allShort = prob.ansOpts.every(o => o.length <= 5);
   grid.className = "ans-grid" + (allShort ? " cols4" : "");
-  getShuffled(prob.ansOpts, prob.id + state.stage).forEach(opt=>{
+  getShuffled(prob.ansOpts, prob.id + "_" + state.stage + "_" + (prob._vIdx || 0)).forEach(opt=>{
     const b = document.createElement("button");
     b.className = "chip-btn";
     b.textContent = opt;
@@ -1690,7 +2018,7 @@ function renderActionArea(prob){
   area.appendChild(sol);
 
   if(curPhase === 3){
-    const elapsed = Math.max(1, Math.round((Date.now() - probStartTs)/1000));
+    const elapsed = solvedElapsed || Math.max(1, Math.round((Date.now() - probStartTs)/1000));
     const bar = document.createElement("div");
     bar.className = "done-bar show";
     const upLabel = state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전"));
@@ -1716,6 +2044,7 @@ function renderActionArea(prob){
 
 function finishProblem(prob){
   curPhase = 3;
+  solvedElapsed = Math.max(1, Math.round((Date.now() - probStartTs)/1000));
   const pr = getP(prob.id);
   if(state.stage === 1) pr.s1 = true;
   if(state.stage === 2) pr.s2 = true;
@@ -1738,6 +2067,12 @@ function goNextProblem(){
     selectProblem(list[idx+1].id);
   } else if(state.tab === "today"){
     const day = getDay();
+    const skippedInToday = list.find(p => !day.done[p.id]);
+    if(skippedInToday){
+      selectProblem(skippedInToday.id);
+      showToast("🎯 오늘 미션에서 남은 문제로 이동했어요!");
+      return;
+    }
     const nextUnsolved = PROBLEMS.find(p => !day.done[p.id]);
     if(nextUnsolved){
       state.tab = nextUnsolved.tab;
@@ -1766,7 +2101,7 @@ let spSelPt = null, spWrong = null, spLocked = false, spFlipped = false;
 
 function openSpeedQuiz(){
   clearInterval(spTimer); clearTimeout(spNextTimer);
-  spQueue = [...PROBLEMS].sort(()=>Math.random()-0.5).slice(0, 8);
+  spQueue = [...PROBLEMS].sort(()=>Math.random()-0.5).slice(0, 8).map(p => makeVariant(p));
   spIdx = 0; spScore = 0;
   openModal("speedModal");
   renderSpeedQ();
@@ -1808,20 +2143,23 @@ function renderSpeedQ(){
       interactive:!auxShown && !spLocked, selPt:spSelPt, wrongFlash:spWrong,
       onPtTap:(k)=>{
         if(spLocked) return;
+        spWrong = null;
         if(!spSelPt){ spSelPt = k; document.getElementById("spStat").textContent = `점 ${k} 선택 → 점 또는 변 터치!`; drawSp(false); return; }
         if(spSelPt === k){ spSelPt = null; drawSp(false); return; }
         if(checkPairMatch(prob, spSelPt, k)) spWin(prob);
         else { spWrong = {type:"pair",a:spSelPt,b:k}; spSelPt = null; document.getElementById("spStat").textContent = "다시! (점→점 또는 점→변)"; drawSp(false); }
       },
       onEdgeTap:(e1,e2)=>{
-        if(spLocked || !spSelPt) return;
+        if(spLocked) return;
+        if(!spSelPt){ document.getElementById("spStat").textContent = "먼저 출발할 점을 터치하세요!"; return; }
+        spWrong = null;
         if(checkParallelMatch(prob, spSelPt, e1, e2)) spWin(prob);
         else { spWrong = {type:"edge",a:e1,b:e2}; spSelPt = null; document.getElementById("spStat").textContent = "다른 변을 터치해 봐요!"; drawSp(false); }
       }
     });
   };
   const spWin = (p) => {
-    spLocked = true; spScore++;
+    spLocked = true; spScore++; spWrong = null;
     clearInterval(spTimer);
     const st = document.getElementById("spStat");
     st.className = "touch-status ok"; st.textContent = "⚡ 정답! " + p.auxTag;
@@ -1837,8 +2175,8 @@ function renderSpeedQ(){
     if(bar) bar.style.width = spLeft + "%";
     if(txt) txt.textContent = (spLeft/10).toFixed(1) + "초";
     if(spLeft <= 0 && !spLocked){
-      spLocked = true; clearInterval(spTimer);
-      recordMistake(prob.id);
+      spLocked = true; spWrong = null; clearInterval(spTimer);
+      recordMistake(prob.id, null, true);
       const st = document.getElementById("spStat");
       st.className = "touch-status err"; st.textContent = "시간 초과! " + prob.auxTag;
       drawSp(true);
@@ -1848,7 +2186,7 @@ function renderSpeedQ(){
 }
 
 /* =====================================================================
-   Report, KakaoTalk Copy & Google Sheets Submission
+   Report & Google Sheets Submission
    ===================================================================== */
 function buildReportData(dateKey = state.missionDate){
   const now = new Date();
@@ -1978,7 +2316,9 @@ function showToast(msg){
 
 document.querySelectorAll(".stage-seg button").forEach(b=>{
   b.onclick = ()=>{
-    state.stage = Number(b.dataset.st);
+    const nextSt = Number(b.dataset.st);
+    if(state.stage === nextSt) return;
+    state.stage = nextSt;
     selectProblem(state.curId);
   };
 });
