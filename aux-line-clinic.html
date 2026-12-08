@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>민지의 보조선 터치 클리닉 · 중2 도형의 닮음</title>
+<title>민지의 보조선·증명 터치 클리닉 · 중2 닮음·피타고라스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -243,6 +243,22 @@ svg#geo, svg.sp-svg{
   padding:9px 11px;font-size:13px;font-weight:700;color:#334155;
 }
 .touch-guide b{color:var(--blue)}
+.poly-chain{
+  display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;
+}
+.pc-pill{
+  font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;
+  background:#f1f5f9;color:var(--mut);border:1px solid var(--line);
+}
+.pc-pill.cur{background:var(--blue-soft);color:var(--blue);border-color:#93c5fd}
+.pc-pill.done{background:var(--green-soft);color:#065f46;border-color:#6ee7b7}
+.poly-sel-row{
+  display:flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;font-weight:700;color:var(--mut);
+}
+.poly-clear{
+  margin-left:auto;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;
+  background:#f1f5f9;color:var(--ink);
+}
 .hint-toggle{
   flex:0 0 auto;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;
   background:#fff;border:1.5px solid var(--line);color:var(--mut);white-space:nowrap;
@@ -457,7 +473,7 @@ svg#geo, svg.sp-svg{
 <nav class="botnav">
   <div class="botnav-in">
     <button class="nav-btn on" data-tab="today"><span class="ico">🎯</span><span id="todayTabLbl">오늘 7</span></button>
-    <button class="nav-btn" data-tab="all"><span class="ico">📚</span><span id="allTabLbl">전체 22</span></button>
+    <button class="nav-btn" data-tab="all"><span class="ico">📚</span><span id="allTabLbl">전체 28</span></button>
     <button class="nav-btn rep" id="btnOpenReport"><span class="ico">📊</span><span>제출</span></button>
   </div>
 </nav>
@@ -481,6 +497,9 @@ svg#geo, svg.sp-svg{
       </div>
       <div style="background:var(--gold-soft);padding:11px;border-radius:12px">
         <b style="color:#b45309">④ 내각·외각 이등분선 증명</b> → 둘 다 <b>점 C + 변 AD 터치</b> (평행선 → 이등변!)
+      </div>
+      <div style="background:var(--green-soft);padding:11px;border-radius:12px">
+        <b style="color:var(--green)">⑤ 유클리드·피타고라스 증명</b> → 합동·같은 넓이 도형은 <b>꼭짓점 3~4개 터치!</b> 직각·평행 보조선은 <b>점 + 변 터치!</b>
       </div>
     </div>
   </div>
@@ -545,7 +564,7 @@ svg#geo, svg.sp-svg{
         <div class="stamp-seal" id="repSeal">연습중</div>
       </div>
       <div class="stat-grid">
-        <div class="stat-cell"><b id="repSolved">0/22</b><span>오늘 완료</span></div>
+        <div class="stat-cell"><b id="repSolved">0/28</b><span>오늘 완료</span></div>
         <div class="stat-cell"><b id="repAcc">0%</b><span>1트 성공률</span></div>
         <div class="stat-cell"><b id="repTime">0초</b><span>풀이시간</span></div>
       </div>
@@ -568,7 +587,7 @@ const EXAM_DATE = "2026-12-15";
 const TODAY_CORE_IDS = ["p1","p2","p3","c1","c2","c3","c4"];
 
 /* =====================================================================
-   17개 문항 — 글자 최소화, 도형 직접 터치(점+점 잇기 / 점+변 평행선),
+   28개 문항 — 글자 최소화, 도형 직접 터치(점+점 잇기 / 점+변 평행·수선 / 꼭짓점 찍기),
    정답 칩은 모두 글자 길이가 동일한 4개 숫자·기호 칩!
    ===================================================================== */
 const PROBLEMS = [
@@ -1067,82 +1086,148 @@ const PROBLEMS = [
     ansOk:"13 cm²",
     sol:["① E, F 중점 → Q, R은 PB, PC 중점 (1 : 2 닮음)","② △PQR = ¼△PBC = ¼ × (½□ABCD) = ⅛□ABCD","③ 104 ÷ 8 = 13 cm²"]
   },
-  /* ---------- 추가 핵심 5종: 유클리드 피타고라스(2) + 사각형 중점 연결(3) ---------- */
+  /* ---------- 추가 핵심: 유클리드 꼭짓점 찍기(2) + 사각형 중점 연결(3) + 피타고라스 공식·증명(6) ---------- */
   {
-    id:"e1", tab:"boss", short:"유형18", sheetTag:"유형18(유클리드증명-합동등적)", title:"유형 18 · 유클리드 피타고라스 (합동·등적)",
-    conds:["∠BAC = 90°","세 정사각형","AL ⊥ HI"], ask:"△EBC와 합동인 삼각형?",
+    id:"e1", tab:"boss", short:"유형18", sheetTag:"유형18(유클리드-합동꼭짓점)", title:"유형 18 · 유클리드 합동 삼각형 찾기",
+    conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABE와 합동인 삼각형?", ask:"합동 조건은?",
     pts:{
-      B:[135,136], C:[225,136], M:[167.4,136], A:[167.4,92.8],
-      D:[124.2,60.4], E:[91.8,103.6], G:[210.6,35.2], F:[268.2,78.4],
-      H:[135,226], I:[225,226], L:[167.4,226]
+      A:[132.5,132], B:[227.5,132], L:[193.3,132], C:[193.3,86.4],
+      F:[132.5,227], G:[227.5,227], M:[193.3,227],
+      E:[86.9,71.2], D:[147.7,25.6],
+      I:[238.9,52.2], H:[273.1,97.8]
     },
+    hitR:15.5, lblSize:13,
     baseLines:[
       ["A","B"],["B","C"],["C","A"],
-      ["A","D"],["D","E"],["E","B"],
-      ["A","G"],["G","F"],["F","C"],
+      ["A","C"],["C","D"],["D","E"],["E","A"],
       ["B","H"],["H","I"],["I","C"],
-      ["A","L"]
+      ["A","F"],["F","G"],["G","B"],
+      ["C","M"]
     ],
-    tapPts:["A","B","C","D","E","H","I"],
-    tapEdges:[["E","B"],["B","H"],["A","L"],["H","I"]],
-    redDots:["E","C"],
-    touchPairs:[["E","C"],["A","H"]],
-    hint1:"SAS 합동 삼각형을 만들려면 E와 C(또는 A와 H)를 터치해서 이으세요!",
-    auxLines:[["E","C"],["A","H"]],
-    auxTag:"EC, AH 연결 → 두 삼각형의 SAS 합동을 찾아보세요!",
+    tapPts:["A","B","C","D","E","F","G","H","I","L","M"],
+    tapEdges:[],
+    redDots:[],
+    auxLines:[["B","E"],["F","C"]],
+    auxTag:"합동인 두 삼각형 찾기 완료! 이제 정답을 골라보세요!",
+    polySteps:[
+      {
+        badge:"합동 삼각형 찾기", doneLabel:"△AFC",
+        target:["A","F","C"],
+        anchorPts:["A"],
+        givenPolys:[{pts:["A","B","E"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["B","E","#e11d48"]],
+        prompt:"분홍 △ABE와 합동인 삼각형 꼭짓점 3개 터치!",
+        guide:"<b>분홍 △ABE</b>를 점 A 중심으로 90° 돌린 삼각형 <b>꼭짓점 3개</b> 터치!",
+        hint:"AE = AC, AB = AF! 점 A를 중심으로 90° 돌리면 △AFC와 꼭 겹쳐요!",
+        wrongMsg:"점 A를 중심으로 90° 돌린 삼각형의 꼭짓점 3개를 찍어보세요!"
+      }
+    ],
     ticks:[
-      {type:"rightAngle",v:"A",p1:"B",p2:"C",s:9},
-      {type:"rightAngle",v:"M",p1:"A",p2:"C",s:8}
+      {type:"rightAngle",v:"C",p1:"A",p2:"B",s:8},
+      {type:"rightAngle",v:"L",p1:"C",p2:"A",s:8}
     ],
     revealPolys:[
-      {pts:["E","B","C"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
-      {pts:["A","B","H"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
+      {pts:["A","B","E"],fill:"rgba(244,63,94,.25)",stroke:"#e11d48"},
+      {pts:["A","F","C"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
     ],
-    revealTags:[{x:126,y:90,txt:"½ABED"},{x:151,y:192,txt:"½BMLH"}],
-    labels:{A:[0,-14],B:[-13,10],C:[13,10],D:[-12,-8],E:[-14,4],F:[14,2],G:[8,-12],H:[-13,8],I:[13,8],L:[0,11],M:[11,12]},
+    revealTags:[],
+    labels:{A:[-13,10],B:[13,10],C:[0,-14],D:[0,-12],E:[-14,2],F:[-12,10],G:[12,10],H:[14,4],I:[10,-11],L:[-11,11],M:[0,10]},
     auxLabels:[],
-    ansQ:"△EBC와 SAS 합동인 삼각형은?",
-    ansOpts:["△ABH","△ABC","△MBH","△EBA"],
-    ansOk:"△ABH",
-    sol:["① EB = AB, BC = BH이고 ∠EBC = 90°+∠ABC = ∠ABH","② 따라서 △EBC ≡ △ABH (SAS 합동)","③ □ABED = 2△EBA = 2△EBC = 2△ABH = 2△MBH = □BMLH"]
+    ansQ:"△ABE ≡ △AFC인 합동 조건은?",
+    ansOpts:["SSS","SAS","ASA","RHA"],
+    ansOk:"SAS",
+    sol:["① AE = AC (□ACDE 정사각형), AB = AF (□AFGB 정사각형)","② 끼인각 ∠EAB = 90° + ∠BAC = ∠CAF","③ 두 변과 끼인각이 같으므로 △ABE ≡ △AFC (SAS 합동)"]
   },
   {
-    id:"e2", tab:"boss", short:"유형19", sheetTag:"유형19(유클리드증명-넓이)", title:"유형 19 · 유클리드 피타고라스 (넓이)",
-    conds:["∠BAC = 90°","AB = 6","AC = 8"], ask:"□BCHI = ?",
+    id:"e2", tab:"boss", short:"유형19", sheetTag:"유형19(유클리드-넓이체인)", title:"유형 19 · 유클리드 넓이 변환 4단계",
+    conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"□ACDE 넓이 변환 4단계!", ask:"□ACDE와 넓이 같은 사각형?",
     pts:{
-      B:[135,136], C:[225,136], M:[167.4,136], A:[167.4,92.8],
-      D:[124.2,60.4], E:[91.8,103.6], G:[210.6,35.2], F:[268.2,78.4],
-      H:[135,226], I:[225,226], L:[167.4,226]
+      A:[132.5,132], B:[227.5,132], L:[193.3,132], C:[193.3,86.4],
+      F:[132.5,227], G:[227.5,227], M:[193.3,227],
+      E:[86.9,71.2], D:[147.7,25.6],
+      I:[238.9,52.2], H:[273.1,97.8]
     },
+    hitR:15.5, lblSize:13,
     baseLines:[
       ["A","B"],["B","C"],["C","A"],
-      ["A","D"],["D","E"],["E","B"],
-      ["A","G"],["G","F"],["F","C"],
-      ["B","H"],["H","I"],["I","C"]
+      ["A","C"],["C","D"],["D","E"],["E","A"],
+      ["B","H"],["H","I"],["I","C"],
+      ["A","F"],["F","G"],["G","B"],
+      ["C","M"]
     ],
-    tapPts:["A","B","C","D","E","H","I"],
-    tapEdges:[["B","C"],["H","I"],["B","H"],["I","C"]],
-    redDots:["A"],
-    edgeMode:"perp",
-    touchParallel:[{pt:"A", edges:[["B","C"],["H","I"],["B","H"],["I","C"]]}],
-    hint1:"꼭짓점 A에서 밑변 BC(또는 HI)로 수선 AL을 내리세요! (A → 변 BC/HI 터치)",
-    auxLines:[["A","L"]],
-    auxTag:"수선 AL → 왼쪽·오른쪽 넓이 등적 변형!",
-    ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:9}],
-    revealTicks:[{type:"rightAngle",v:"M",p1:"A",p2:"C",s:8}],
+    tapPts:["A","B","C","D","E","F","G","H","I","L","M"],
+    tapEdges:[],
+    redDots:[],
+    auxLines:[],
+    auxTag:"넓이 변환 4단계 완료! 이제 정답을 골라보세요!",
+    polySteps:[
+      {
+        badge:"AE∥CB 등적", doneLabel:"△ABE",
+        target:["A","B","E"],
+        anchorPts:["A","E"],
+        givenPolys:[{pts:["A","C","E"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["C","E","#e11d48"]],
+        prompt:"1/4) △ACE와 밑변 AE 공통(AE∥CB)인 삼각형 꼭짓점 3개!",
+        guide:"<b>AE ∥ CB</b> 평행선으로 등적변형한 <b>삼각형 꼭짓점 3개</b> 터치!",
+        reason:"✓ AE ∥ CB → △ACE = △ABE!",
+        hint:"밑변 AE는 그대로, 평행선 CB 위 꼭짓점 C를 B로 옮겨 A·B·E를 터치!",
+        wrongMsg:"밑변 AE를 공유하고 평행선 위 다른 꼭짓점으로 옮긴 삼각형을 찾으세요!"
+      },
+      {
+        badge:"SAS 합동", doneLabel:"△AFC",
+        target:["A","F","C"],
+        anchorPts:["A"],
+        givenPolys:[{pts:["A","B","E"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["B","E","#e11d48"]],
+        prompt:"2/4) △ABE와 SAS 합동인 삼각형 꼭짓점 3개!",
+        guide:"<b>△ABE</b>를 점 A 중심으로 90° 돌린 <b>SAS 합동 삼각형 꼭짓점 3개</b> 터치!",
+        reason:"✓ SAS 합동 → △ABE ≡ △AFC!",
+        hint:"AE=AC, AB=AF! 점 A 중심으로 90° 돌리면 A·F·C가 돼요!",
+        wrongMsg:"△ABE를 점 A 중심으로 90° 돌린 삼각형을 찍어보세요!"
+      },
+      {
+        badge:"AF∥CM 등적", doneLabel:"△AFL",
+        target:["A","F","L"],
+        anchorPts:["A","F"],
+        givenPolys:[{pts:["A","F","C"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["F","C","#e11d48"]],
+        prompt:"3/4) △AFC와 밑변 AF 공통(AF∥CM)인 삼각형 꼭짓점 3개!",
+        guide:"<b>AF ∥ CM</b> 평행선으로 등적변형한 <b>삼각형 꼭짓점 3개</b> 터치!",
+        reason:"✓ AF ∥ CM → △AFC = △AFL!",
+        hint:"밑변 AF는 그대로, 평행선 CM 위 꼭짓점 C를 L로 내려 A·F·L을 터치!",
+        wrongMsg:"밑변 AF를 공유하고 평행선 CM 위 꼭짓점으로 옮긴 삼각형을 찾으세요!"
+      },
+      {
+        badge:"×2 사각형", doneLabel:"□AFML",
+        target:["A","F","M","L"],
+        anchorPts:["A","F"],
+        givenPolys:[
+          {pts:["A","C","D","E"],fill:"rgba(244,63,94,.16)",stroke:"#e11d48"},
+          {pts:["A","F","L"],fill:"rgba(244,63,94,.30)",stroke:"#e11d48"}
+        ],
+        extraLines:[["F","L","#e11d48"]],
+        prompt:"4/4) 2×△AFL = □ACDE와 넓이 같은 직사각형 꼭짓점 4개!",
+        guide:"<b>△AFL의 2배</b>가 되는 아래 <b>직사각형 꼭짓점 4개</b>를 터치!",
+        reason:"✓ □ACDE = 2△ACE = 2△AFL = □AFML!",
+        hint:"△AFL이 절반인 아래 직사각형 A·F·M·L의 꼭짓점 4개를 차례로 터치하세요!",
+        wrongMsg:"△AFL의 2배가 되는 아래 직사각형 꼭짓점 4개를 찍어보세요!"
+      }
+    ],
+    ticks:[
+      {type:"rightAngle",v:"C",p1:"A",p2:"B",s:8},
+      {type:"rightAngle",v:"L",p1:"C",p2:"A",s:8}
+    ],
     revealPolys:[
-      {pts:["A","B","E","D"],fill:"rgba(251,191,36,.3)",stroke:"#d97706"},
-      {pts:["B","M","L","H"],fill:"rgba(251,191,36,.3)",stroke:"#d97706"},
-      {pts:["A","C","F","G"],fill:"rgba(37,99,235,.18)",stroke:"#2563eb"},
-      {pts:["M","C","I","L"],fill:"rgba(37,99,235,.18)",stroke:"#2563eb"}
+      {pts:["A","C","D","E"],fill:"rgba(244,63,94,.22)",stroke:"#e11d48"},
+      {pts:["A","F","M","L"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
     ],
-    revealTags:[{x:151,y:181,txt:"36"},{x:196,y:181,txt:"64"}],
-    labels:{A:[0,-14],B:[-13,10],C:[13,10],D:[-12,-8],E:[-14,4],F:[14,2],G:[8,-12],H:[-13,8],I:[13,8],L:[0,11],M:[11,12]},
-    auxLabels:["M","L"],
-    ansQ:"□BCHI의 넓이는?",
-    ansOpts:["96","100","120","144"],
-    ansOk:"100",
-    sol:["① 수선 AL → 왼쪽 □BMLH = □ABED = 6² = 36","② 오른쪽 □MCIL = □ACFG = 8² = 64","③ □BCHI = 36 + 64 = 100"]
+    revealTags:[],
+    labels:{A:[-13,10],B:[13,10],C:[0,-14],D:[0,-12],E:[-14,2],F:[-12,10],G:[12,10],H:[14,4],I:[10,-11],L:[-11,11],M:[0,10]},
+    auxLabels:[],
+    ansQ:"□ACDE와 넓이가 같은 사각형은?",
+    ansOpts:["□AFML","□LMGB","□BHIC","□AFGB"],
+    ansOk:"□AFML",
+    sol:["① △ACE = △ABE (AE∥CB) ≡ △AFC (SAS) = △AFL (AF∥CM)","② □ACDE = 2△ACE = 2△AFL = □AFML","③ 따라서 AC² = □AFML (반대쪽은 BC² = □LMGB)"]
   },
   {
     id:"m1", tab:"boss", short:"유형20", sheetTag:"유형20(평행사변형-중점삼각형3/8)", title:"유형 20 · 평행사변형 중점 삼각형 넓이",
@@ -1227,6 +1312,234 @@ const PROBLEMS = [
     ansOpts:["16 cm","17 cm","18 cm","20 cm"],
     ansOk:"18 cm",
     sol:["① PQ = RS = ½AC = 7cm (중점연결정리)","② 대각선 BD 긋기 → PS = QR = ½BD","③ 둘레 = AC + BD = 32 → BD = 32 - 14 = 18 cm"]
+  },
+  /* ---------- 피타고라스 핵심 공식 & 증명 6종 (학습지 연동!) ---------- */
+  {
+    id:"py1", tab:"boss", short:"유형23", sheetTag:"유형23(피타·바스카라증명)", title:"유형 23 · 피타고라스·바스카라 넓이 증명",
+    conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], ask:"(a+b)² = a² + [ ? ] + b²",
+    pts:{
+      E:[90,35], D:[270,35], C:[270,215], F:[90,215],
+      G:[200,35], A:[270,145], B:[160,215], H:[90,105]
+    },
+    baseLines:[
+      ["E","D"],["D","C"],["C","F"],["F","E"],
+      ["A","G"],["G","H"],["H","B"],["B","A"]
+    ],
+    tapPts:["E","G","D","A","C","B","F","H"],
+    tapEdges:[],
+    redDots:[],
+    auxLines:[],
+    auxTag:"가운데 □AGHB = 한 변 c인 정사각형 (넓이 c²)!",
+    polySteps:[
+      {
+        badge:"중앙 정사각형", doneLabel:"□AGHB",
+        target:["A","G","H","B"],
+        anchorPts:["A","G"],
+        givenPolys:[
+          {pts:["E","G","H"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"},
+          {pts:["G","D","A"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"},
+          {pts:["A","C","B"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"},
+          {pts:["B","F","H"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"}
+        ],
+        prompt:"가운데 기울어진 정사각형(넓이 c²)의 꼭짓점 4개 터치!",
+        guide:"직각삼각형 4개에 둘러싸인 <b>중앙 정사각형 꼭짓점 4개</b>를 터치!",
+        hint:"한 변이 빗변 c인 중앙 정사각형 A·G·H·B의 꼭짓점 4개를 터치하세요!",
+        wrongMsg:"바깥 정사각형이 아니라 가운데 기울어진 정사각형 꼭짓점 4개예요!"
+      }
+    ],
+    ticks:[
+      {type:"len",a:"E",b:"G",txt:"a",dy:-11},{type:"len",a:"G",b:"D",txt:"b",dy:-11},
+      {type:"len",a:"D",b:"A",txt:"a",dx:14},{type:"len",a:"A",b:"C",txt:"b",dx:14},
+      {type:"len",a:"C",b:"B",txt:"a",dy:15},{type:"len",a:"B",b:"F",txt:"b",dy:15},
+      {type:"len",a:"F",b:"H",txt:"a",dx:-14},{type:"len",a:"H",b:"E",txt:"b",dx:-14},
+      {type:"rightAngle",v:"E",p1:"G",p2:"H",s:9},{type:"rightAngle",v:"C",p1:"A",p2:"B",s:9}
+    ],
+    revealPolys:[{pts:["A","G","H","B"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}],
+    revealTags:[{x:180,y:125,txt:"c²"}],
+    labels:{E:[-12,-8],D:[12,-8],C:[12,10],F:[-12,10],G:[0,-14],A:[14,0],B:[0,15],H:[-14,0]},
+    auxLabels:[],
+    ansQ:"(a+b)² = c² + 4×½ab 에서 빈칸은? a² + [ ? ] + b²",
+    ansOpts:["ab","2ab","3ab","4ab"],
+    ansOk:"2ab",
+    sol:["① 전체 넓이 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(4×½ab = 2ab)","② (a+b)² = a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 a² + b² = c²!"]
+  },
+  {
+    id:"py2", tab:"boss", short:"유형24", sheetTag:"유형24(피타-내부선분성질)", title:"유형 24 · 직각삼각형 내부 선분 성질",
+    conds:["∠A = 90°","D∈AB, E∈AC"], ask:"DE² + BC² = ?",
+    pts:{A:[146.4,90.8], B:[60,206], C:[300,206], D:[104.9,146.1], E:[215.5,142.6]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["D","E"]],
+    tapPts:["A","B","C","D","E"],
+    tapEdges:[["A","B"],["B","C"],["C","A"],["D","E"]],
+    redDots:["B","E"],
+    touchPairs:[["B","E"],["C","D"]],
+    hint1:"교차 선분 BE 또는 CD를 그어 직각삼각형 4개를 연결하세요! (B+E 또는 C+D 터치)",
+    auxLines:[["B","E"],["C","D"]],
+    auxTag:"교차 선분 BE, CD → 네 직각삼각형으로 제곱의 합 비교!",
+    ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11}],
+    revealPolys:[
+      {pts:["A","D","E"],fill:"rgba(244,63,94,.20)",stroke:"#e11d48"},
+      {pts:["A","B","C"],fill:"rgba(37,99,235,.09)",stroke:"#2563eb"}
+    ],
+    revealTags:[],
+    labels:{A:[0,-13],B:[-13,7],C:[13,7],D:[-14,-4],E:[14,-4]},
+    auxLabels:[],
+    ansQ:"DE² + BC² 과 항상 같은 식은?",
+    ansOpts:["BE² + CD²","BD² + CE²","AD² + AE²","AB² + AC²"],
+    ansOk:"BE² + CD²",
+    sol:["① DE² + BC² = (AD² + AE²) + (AB² + AC²)","② 짝을 바꾸면 (AE² + AB²) + (AD² + AC²)","③ △ABE, △ADC에서 BE² + CD²과 항상 같아요!"]
+  },
+  {
+    id:"py3", tab:"boss", short:"유형25", sheetTag:"유형25(피타-직사각형점P)", title:"유형 25 · 직사각형 내부 한 점 P 증명",
+    conds:["직사각형 ABCD","내부 한 점 P"], ask:"AP² + CP² = ?",
+    pts:{A:[72,46], D:[288,46], C:[288,204], B:[72,204], P:[146,112], H:[146,46], F:[146,204], E:[72,112], G:[288,112]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["P","A"],["P","B"],["P","C"],["P","D"]],
+    tapPts:["A","B","C","D","P"],
+    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
+    redDots:["P"],
+    touchParallel:[{pt:"P", edges:[["A","B"],["B","C"],["C","D"],["D","A"]]}],
+    hint1:"점 P를 누른 뒤, 직사각형의 변(AB 또는 BC)을 터치해 평행 보조선 HF, EG를 그으세요!",
+    auxLines:[["H","F"],["E","G"]],
+    auxTag:"평행선 HF, EG → 직각삼각형 4개로 쪼개기 완성!",
+    ticks:[],
+    revealTicks:[
+      {type:"rightAngle",v:"H",p1:"A",p2:"P",s:9},
+      {type:"rightAngle",v:"F",p1:"B",p2:"P",s:9},
+      {type:"rightAngle",v:"E",p1:"A",p2:"P",s:9},
+      {type:"rightAngle",v:"G",p1:"C",p2:"P",s:9}
+    ],
+    revealPolys:[
+      {pts:["A","H","P"],fill:"rgba(244,63,94,.20)",stroke:"#e11d48"},
+      {pts:["P","G","C"],fill:"rgba(244,63,94,.20)",stroke:"#e11d48"},
+      {pts:["B","F","P"],fill:"rgba(37,99,235,.16)",stroke:"#2563eb"},
+      {pts:["P","G","D"],fill:"rgba(37,99,235,.16)",stroke:"#2563eb"}
+    ],
+    revealTags:[],
+    labels:{A:[-12,-8],D:[12,-8],C:[12,10],B:[-12,10],P:[13,-15],H:[0,-13],F:[0,15],E:[-14,0],G:[14,0]},
+    auxLabels:["H","F","E","G"],
+    ansQ:"AP² + CP² 과 항상 같은 식은?",
+    ansOpts:["BP² + DP²","AB² + CD²","AP² + BP²","CP² + DP²"],
+    ansOk:"BP² + DP²",
+    sol:["① 점 P를 지나 변에 평행한 HF, EG 긋기","② AP² + CP² = (AH² + HP²) + (PG² + GC²)","③ AH=BF, HP=DG, GC=PF이므로 BP² + DP²과 같아요!"]
+  },
+  {
+    id:"py4", tab:"boss", short:"유형26", sheetTag:"유형26(피타-빗변수선소공식)", title:"유형 26 · 빗변에 내린 수선 (소공식)",
+    conds:["∠A = 90°","AB=c, AC=b, BC=a"], ask:"c² = ? (△ABC ∽ △HBA)",
+    pts:{B:[60,202], C:[300,202], H:[146.4,202], A:[146.4,86.8]},
+    baseLines:[["A","B"],["B","C"],["C","A"]],
+    tapPts:["A","B","C"],
+    tapEdges:[["A","B"],["B","C"],["C","A"]],
+    redDots:["A"],
+    edgeMode:"perp",
+    wrongEdgeMsg:"빗변 BC를 터치해서 수선 AH를 내리세요!",
+    touchParallel:[{pt:"A", edges:[["B","C"]]}],
+    hint1:"직각 꼭짓점 A에서 빗변 BC로 수선 AH를 내리세요! (A → 변 BC 터치)",
+    auxLines:[["A","H"]],
+    auxTag:"수선 AH ⊥ BC → 직각삼각형 3개 AA 닮음!",
+    ticks:[
+      {type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},
+      {type:"len",a:"A",b:"B",txt:"c",dx:-14,dy:-4},
+      {type:"len",a:"A",b:"C",txt:"b",dx:14,dy:-4},
+      {type:"len",a:"B",b:"C",txt:"a",dy:26}
+    ],
+    revealTicks:[
+      {type:"rightAngle",v:"H",p1:"A",p2:"C",s:10},
+      {type:"len",a:"A",b:"H",txt:"h",dx:10},
+      {type:"len",a:"B",b:"H",txt:"x",dy:14},
+      {type:"len",a:"H",b:"C",txt:"y",dy:14}
+    ],
+    revealPolys:[
+      {pts:["A","B","H"],fill:"rgba(251,191,36,.28)",stroke:"#d97706"},
+      {pts:["A","H","C"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}
+    ],
+    revealTags:[],
+    labels:{A:[0,-14],B:[-13,7],C:[13,7],H:[0,14]},
+    auxLabels:["H"],
+    ansQ:"△ABC ∽ △HBA (AA 닮음)에서 c² = ?",
+    ansOpts:["ax","ay","xy","bc"],
+    ansOk:"ax",
+    sol:["① 수선 AH ⊥ BC → △ABC ∽ △HBA (AA 닮음)","② 대응변 비 c : x = a : c","③ 외항의 곱 = 내항의 곱 → c² = ax!"]
+  },
+  {
+    id:"py5", tab:"boss", short:"유형27", sheetTag:"유형27(히포크라테스원)", title:"유형 27 · 히포크라테스의 원 넓이",
+    conds:["∠C = 90°","세 반원 S₁, S₂, S₃"], ask:"색칠한 두 초승달 넓이의 합?",
+    pts:{
+      B:[95,198], A:[265,198], C:[156.2,116.4],
+      M:[180,198], P:[84.8,126.6], Q:[251.4,102.8]
+    },
+    semiCircles:[
+      {a:"B",b:"C",sweep:1,fill:"rgba(251,191,36,.46)",stroke:"#d97706",sw:1.8},
+      {a:"C",b:"A",sweep:1,fill:"rgba(251,191,36,.46)",stroke:"#d97706",sw:1.8},
+      {a:"B",b:"A",sweep:1,fill:"#ffffff",stroke:"#475569",sw:1.6}
+    ],
+    baseLines:[["B","C"],["C","A"],["A","B"]],
+    tapPts:["A","B","C","M","P","Q"],
+    tapEdges:[],
+    redDots:[],
+    auxLines:[],
+    auxTag:"같은 넓이의 도형 찾기 완료! 넓이를 구해보세요!",
+    polySteps:[
+      {
+        badge:"같은 넓이 도형", doneLabel:"△ABC",
+        target:["A","B","C"],
+        anchorPts:["C"],
+        givenPolys:[],
+        prompt:"색칠한 두 초승달과 넓이가 같은 삼각형 꼭짓점 3개 터치!",
+        guide:"π 계산 금지! <b>두 초승달 합과 넓이가 같은 삼각형 꼭짓점 3개</b> 터치!",
+        hint:"S₁ + S₂ = S₃이므로, (S₁ + S₂) + △ABC - S₃ = △ABC! 꼭짓점 A·B·C를 터치!",
+        wrongMsg:"가운데 직각삼각형의 꼭짓점 3개를 찍어보세요!"
+      }
+    ],
+    ticks:[
+      {type:"rightAngle",v:"C",p1:"B",p2:"A",s:9},
+      {type:"len",a:"B",b:"C",txt:"a",dx:10,dy:6},
+      {type:"len",a:"C",b:"A",txt:"b",dx:-10,dy:8},
+      {type:"len",a:"B",b:"A",txt:"c",dy:30}
+    ],
+    revealPolys:[{pts:["A","B","C"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}],
+    revealTags:[{x:164,y:172,txt:"½ab"}],
+    labels:{A:[13,8],B:[-13,8],C:[-4,-14],M:[0,14],P:[-14,-4],Q:[14,-6]},
+    auxLabels:[],
+    ansQ:"색칠한 두 초승달 넓이의 합은?",
+    ansOpts:["△ABC","S₁+S₂","S₃","½S₃"],
+    ansOk:"△ABC",
+    sol:["① 세 반원에서 S₁ + S₂ = ⅛π(a²+b²) = ⅛πc² = S₃","② 초승달 합 = (S₁ + S₂) + △ABC - S₃","③ S₁+S₂와 S₃가 소거되어 항상 △ABC = ½ab!"]
+  },
+  {
+    id:"py6", tab:"boss", short:"유형28", sheetTag:"유형28(피타-등변사다리꼴)", title:"유형 28 · 등변사다리꼴 양쪽 수선",
+    conds:["AD ∥ BC","AB = DC = 15","AD = 7, BC = 25"], ask:"□ABCD = ?",
+    pts:{A:[124,62], D:[236,62], B:[58,200], C:[302,200], H:[124,200], K:[236,200]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"]],
+    tapPts:["A","B","C","D"],
+    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
+    redDots:["A","D"],
+    edgeMode:"perp",
+    wrongEdgeMsg:"밑변 BC를 터치해서 양쪽에 수선을 내리세요!",
+    touchParallel:[{pt:"A", edges:[["B","C"]]},{pt:"D", edges:[["B","C"]]}],
+    hint1:"윗변 꼭짓점 A(또는 D)에서 밑변 BC로 수선을 내리세요! (A → 변 BC 터치)",
+    auxLines:[["A","H"],["D","K"]],
+    auxTag:"양쪽 수선 AH, DK → 합동 직각삼각형 2개 완성!",
+    ticks:[
+      {type:"tick",a:"A",b:"B",n:1},{type:"tick",a:"D",b:"C",n:1},
+      {type:"len",a:"A",b:"D",txt:"7 cm",dy:-11},
+      {type:"len",a:"B",b:"C",txt:"25 cm",dy:26},
+      {type:"len",a:"A",b:"B",txt:"15",dx:-15},
+      {type:"len",a:"D",b:"C",txt:"15",dx:15}
+    ],
+    revealTicks:[
+      {type:"rightAngle",v:"H",p1:"A",p2:"B",s:10},
+      {type:"rightAngle",v:"K",p1:"D",p2:"C",s:10}
+    ],
+    revealPolys:[
+      {pts:["A","B","H"],fill:"rgba(251,191,36,.32)",stroke:"#d97706"},
+      {pts:["D","C","K"],fill:"rgba(251,191,36,.32)",stroke:"#d97706"}
+    ],
+    revealTags:[{x:91,y:186,txt:"9"},{x:150,y:132,txt:"h=12"}],
+    labels:{A:[-12,-8],D:[12,-8],B:[-13,8],C:[13,8],H:[0,14],K:[0,14]},
+    auxLabels:["H","K"],
+    ansQ:"등변사다리꼴 ABCD의 넓이는?",
+    ansOpts:["160 cm²","180 cm²","192 cm²","216 cm²"],
+    ansOk:"192 cm²",
+    sol:["① 양쪽 수선 → BH = (25 - 7) ÷ 2 = 9 cm (반드시 ÷2!)","② △ABH에서 높이 AH² = 15² - 9² = 144 → AH = 12 cm","③ 넓이 = ½ × (7 + 25) × 12 = 192 cm²"]
   }
 ];
 
@@ -1520,32 +1833,142 @@ const VARIANT_BUILDERS = {
     return p;
   },
   e1(base, idx){
+    const leftStep = {
+      badge:"합동 삼각형 찾기", doneLabel:"△AFC",
+      target:["A","F","C"], anchorPts:["A"],
+      givenPolys:[{pts:["A","B","E"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+      extraLines:[["B","E","#e11d48"]],
+      prompt:"분홍 △ABE와 합동인 삼각형 꼭짓점 3개 터치!",
+      guide:"<b>분홍 △ABE</b>를 점 A 중심으로 90° 돌린 삼각형 <b>꼭짓점 3개</b> 터치!",
+      hint:"AE = AC, AB = AF! 점 A 중심으로 90° 돌리면 A·F·C가 돼요!",
+      wrongMsg:"점 A 중심으로 90° 돌린 삼각형 꼭짓점 3개를 찍어보세요!"
+    };
+    const rightStep = {
+      badge:"합동 삼각형 찾기", doneLabel:"△GBC",
+      target:["G","B","C"], anchorPts:["B"],
+      givenPolys:[{pts:["A","B","H"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+      extraLines:[["A","H","#e11d48"]],
+      prompt:"분홍 △ABH와 합동인 삼각형 꼭짓점 3개 터치!",
+      guide:"<b>분홍 △ABH</b>를 점 B 중심으로 90° 돌린 삼각형 <b>꼭짓점 3개</b> 터치!",
+      hint:"BA = BG, BH = BC! 점 B 중심으로 90° 돌리면 G·B·C가 돼요!",
+      wrongMsg:"점 B 중심으로 90° 돌린 삼각형 꼭짓점 3개를 찍어보세요!"
+    };
     const pool = [
-      {conds:["∠BAC = 90°","세 정사각형","AL ⊥ HI"], ask:"△EBC와 합동인 삼각형?", ansQ:"△EBC와 SAS 합동인 삼각형은?", ok:"△ABH", opts:["△ABH","△ABC","△MBH","△EBA"], s3:"③ □ABED = 2△EBA = 2△EBC = 2△ABH = 2△MBH = □BMLH"},
-      {conds:["∠BAC = 90°","세 정사각형","AL ⊥ HI"], ask:"□ABED와 넓이 같은 사각형?", ansQ:"□ABED와 넓이가 같은 사각형은?", ok:"□BMLH", opts:["□BMLH","□MCIL","□ACFG","□BCHI"], s3:"③ □ABED = 2△EBC = 2△ABH = 2△MBH = □BMLH"},
-      {conds:["∠BAC = 90°","AB = 6"], ask:"△EBC 넓이 = ?", ansQ:"△EBC의 넓이는?", ok:"18", opts:["12","16","18","36"], s3:"③ △EBC = △EBA = ½□ABED = ½ × 6² = 18"},
-      {conds:["∠BAC = 90°","AB = 8"], ask:"△ABH 넓이 = ?", ansQ:"△ABH의 넓이는?", ok:"32", opts:["16","24","32","64"], s3:"③ △ABH = △EBC = ½□ABED = ½ × 8² = 32"},
-      {conds:["∠BAC = 90°","□ABED = 36"], ask:"△ABH 넓이 = ?", ansQ:"△ABH의 넓이는?", ok:"18", opts:["12","18","24","36"], s3:"③ △ABH = △EBC = △EBA = ½□ABED = ½ × 36 = 18"},
-      {conds:["∠BAC = 90°","□BMLH = 64"], ask:"△EBC 넓이 = ?", ansQ:"△EBC의 넓이는?", ok:"32", opts:["16","24","32","64"], s3:"③ △EBC = △ABH = △MBH = ½□BMLH = ½ × 64 = 32"}
+      {side:"L", conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABE와 합동인 삼각형?", ask:"△ABE ≡ △AFC 합동 조건?", ansQ:"△ABE ≡ △AFC인 합동 조건은?", ok:"SAS", opts:["SSS","SAS","ASA","RHA"],
+       sol:["① AE = AC (□ACDE), AB = AF (□AFGB)","② 끼인각 ∠EAB = 90° + ∠BAC = ∠CAF","③ 두 변과 끼인각이 같으므로 △ABE ≡ △AFC (SAS 합동)"]},
+      {side:"L", conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABE와 합동인 삼각형?", ask:"∠EAB = 90°+∠BAC = ?", ansQ:"∠EAB와 크기가 같은 끼인각은?", ok:"∠CAF", opts:["∠CAF","∠CBA","∠AFG","∠ACE"],
+       sol:["① ∠EAC = 90°, ∠BAF = 90° (정사각형의 한 내각)","② ∠EAB = 90° + ∠BAC, ∠CAF = 90° + ∠BAC","③ 끼인각 ∠EAB = ∠CAF → △ABE ≡ △AFC (SAS)"]},
+      {side:"L", conds:["∠C = 90°","AC = 8 cm"], askPhase1:"합동인 삼각형 찾고 넓이 구하기!", ask:"△AFC 넓이 = ?", ansQ:"△AFC의 넓이는?", ok:"32 cm²", opts:["16 cm²","24 cm²","32 cm²","64 cm²"],
+       sol:["① △AFC ≡ △ABE (SAS) = △ACE (AE∥CB)","② △ACE = ½□ACDE = ½ × 8²","③ 따라서 △AFC = ½ × 64 = 32 cm²"]},
+      {side:"R", conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABH와 합동인 삼각형?", ask:"△ABH ≡ △GBC 합동 조건?", ansQ:"△ABH ≡ △GBC인 합동 조건은?", ok:"SAS", opts:["SSS","SAS","ASA","RHS"],
+       sol:["① BA = BG (□AFGB), BH = BC (□BHIC)","② 끼인각 ∠ABH = 90° + ∠ABC = ∠GBC","③ 대응점 순서에 따라 △ABH ≡ △GBC (SAS 합동)"]},
+      {side:"R", conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABH와 합동인 삼각형?", ask:"∠ABH = 90° + ?", ansQ:"∠ABH = ∠GBC = 90° + [ ? ]", ok:"∠ABC", opts:["∠ABC","∠BAC","∠ACB","∠BCH"],
+       sol:["① ∠CBH = 90°, ∠ABG = 90° (정사각형의 한 내각)","② ∠ABH = 90° + ∠ABC = ∠GBC","③ 따라서 △ABH ≡ △GBC (SAS 합동)"]},
+      {side:"R", conds:["∠C = 90°","BC = 6 cm"], askPhase1:"합동인 삼각형 찾고 넓이 구하기!", ask:"△GBC 넓이 = ?", ansQ:"△GBC의 넓이는?", ok:"18 cm²", opts:["12 cm²","18 cm²","24 cm²","36 cm²"],
+       sol:["① △GBC ≡ △ABH (SAS) = △BCH (BH∥CA)","② △BCH = ½□BHIC = ½ × 6²","③ 따라서 △GBC = ½ × 36 = 18 cm²"]}
     ];
     const v = pool[idx % pool.length], p = cloneProb(base);
-    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok;
-    p.sol = ["① EB = AB, BC = BH이고 ∠EBC = 90°+∠ABC = ∠ABH","② 따라서 △EBC ≡ △ABH (SAS 합동)", v.s3];
+    p.conds = v.conds; p.askPhase1 = v.askPhase1; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.sol = v.sol;
+    p.auxTag = "합동인 두 삼각형 찾기 완료! 이제 정답을 골라보세요!";
+    if(v.side === "L"){
+      p.polySteps = [leftStep];
+      p.auxLines = [["B","E"],["F","C"]];
+      p.revealPolys = [
+        {pts:["A","B","E"],fill:"rgba(244,63,94,.25)",stroke:"#e11d48"},
+        {pts:["A","F","C"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
+      ];
+    } else {
+      p.polySteps = [rightStep];
+      p.auxLines = [["A","H"],["C","G"]];
+      p.revealPolys = [
+        {pts:["A","B","H"],fill:"rgba(244,63,94,.25)",stroke:"#e11d48"},
+        {pts:["G","B","C"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
+      ];
+    }
     return p;
   },
   e2(base, idx){
+    const leftSteps = cloneProb(base.polySteps);
+    const rightSteps = [
+      {
+        badge:"BH∥CA 등적", doneLabel:"△ABH",
+        target:["A","B","H"], anchorPts:["B","H"],
+        givenPolys:[{pts:["B","C","H"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["C","H","#e11d48"]],
+        prompt:"1/4) △BCH와 밑변 BH 공통(BH∥CA)인 삼각형 꼭짓점 3개!",
+        guide:"<b>BH ∥ CA</b> 평행선으로 등적변형한 <b>삼각형 꼭짓점 3개</b> 터치!",
+        reason:"✓ BH ∥ CA → △BCH = △ABH!",
+        hint:"밑변 BH는 그대로, 평행선 CA 위 꼭짓점 C를 A로 옮겨 A·B·H를 터치!",
+        wrongMsg:"밑변 BH를 공유하고 평행선 위 다른 꼭짓점으로 옮긴 삼각형을 찾으세요!"
+      },
+      {
+        badge:"SAS 합동", doneLabel:"△GBC",
+        target:["G","B","C"], anchorPts:["B"],
+        givenPolys:[{pts:["A","B","H"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["A","H","#e11d48"]],
+        prompt:"2/4) △ABH와 SAS 합동인 삼각형 꼭짓점 3개!",
+        guide:"<b>△ABH</b>를 점 B 중심으로 90° 돌린 <b>SAS 합동 삼각형 꼭짓점 3개</b> 터치!",
+        reason:"✓ SAS 합동 → △ABH ≡ △GBC!",
+        hint:"BA=BG, BH=BC! 점 B 중심으로 90° 돌리면 G·B·C가 돼요!",
+        wrongMsg:"△ABH를 점 B 중심으로 90° 돌린 삼각형을 찍어보세요!"
+      },
+      {
+        badge:"BG∥CM 등적", doneLabel:"△LBG",
+        target:["L","B","G"], anchorPts:["B","G"],
+        givenPolys:[{pts:["G","B","C"],fill:"rgba(244,63,94,.26)",stroke:"#e11d48"}],
+        extraLines:[["C","G","#e11d48"]],
+        prompt:"3/4) △GBC와 밑변 BG 공통(BG∥CM)인 삼각형 꼭짓점 3개!",
+        guide:"<b>BG ∥ CM</b> 평행선으로 등적변형한 <b>삼각형 꼭짓점 3개</b> 터치!",
+        reason:"✓ BG ∥ CM → △GBC = △LBG!",
+        hint:"밑변 BG는 그대로, 평행선 CM 위 꼭짓점 C를 L로 내려 L·B·G를 터치!",
+        wrongMsg:"밑변 BG를 공유하고 평행선 CM 위 꼭짓점으로 옮긴 삼각형을 찾으세요!"
+      },
+      {
+        badge:"×2 사각형", doneLabel:"□LMGB",
+        target:["L","M","G","B"], anchorPts:["B","G"],
+        givenPolys:[
+          {pts:["B","H","I","C"],fill:"rgba(244,63,94,.16)",stroke:"#e11d48"},
+          {pts:["L","B","G"],fill:"rgba(244,63,94,.30)",stroke:"#e11d48"}
+        ],
+        extraLines:[["L","G","#e11d48"]],
+        prompt:"4/4) 2×△LBG = □BHIC와 넓이 같은 직사각형 꼭짓점 4개!",
+        guide:"<b>△LBG의 2배</b>가 되는 아래 <b>직사각형 꼭짓점 4개</b>를 터치!",
+        reason:"✓ □BHIC = 2△BCH = 2△LBG = □LMGB!",
+        hint:"△LBG가 절반인 아래 직사각형 L·M·G·B의 꼭짓점 4개를 차례로 터치하세요!",
+        wrongMsg:"△LBG의 2배가 되는 아래 직사각형 꼭짓점 4개를 찍어보세요!"
+      }
+    ];
     const pool = [
-      {conds:["∠BAC = 90°","AB = 6","AC = 8"], ask:"□BCHI = ?", ansQ:"□BCHI의 넓이는?", ok:"100", opts:["96","100","120","144"], t1:"36", t2:"64", s1:"① 수선 AL → □BMLH = □ABED = 6² = 36", s2:"② □MCIL = □ACFG = 8² = 64", s3:"③ □BCHI = 36 + 64 = 100"},
-      {conds:["∠BAC = 90°","AB = 5","AC = 12"], ask:"□BCHI = ?", ansQ:"□BCHI의 넓이는?", ok:"169", opts:["119","144","169","196"], t1:"25", t2:"144", s1:"① 수선 AL → □BMLH = □ABED = 5² = 25", s2:"② □MCIL = □ACFG = 12² = 144", s3:"③ □BCHI = 25 + 144 = 169"},
-      {conds:["∠BAC = 90°","□ABED = 36","□BCHI = 100"], ask:"□MCIL = ?", ansQ:"오른쪽 □MCIL의 넓이는?", ok:"64", opts:["36","48","64","80"], t1:"36", t2:"64", s1:"① 수선 AL → 왼쪽 □BMLH = □ABED = 36", s2:"② 전체 □BCHI = □BMLH + □MCIL = 100", s3:"③ □MCIL = 100 - 36 = 64"},
-      {conds:["∠BAC = 90°","□ACFG = 64","□BCHI = 100"], ask:"□BMLH = ?", ansQ:"왼쪽 □BMLH의 넓이는?", ok:"36", opts:["24","36","48","64"], t1:"36", t2:"64", s1:"① 수선 AL → 오른쪽 □MCIL = □ACFG = 64", s2:"② 전체 □BCHI = □BMLH + □MCIL = 100", s3:"③ □BMLH = 100 - 64 = 36"},
-      {conds:["∠BAC = 90°","□ABED = 25","□ACFG = 144"], ask:"BC = ?", ansQ:"빗변 BC의 길이는?", ok:"13", opts:["11","12","13","15"], t1:"25", t2:"144", s1:"① 수선 AL → □BMLH = 25, □MCIL = 144", s2:"② □BCHI = 25 + 144 = 169 = BC²", s3:"③ 13² = 169 → BC = 13"},
-      {conds:["∠BAC = 90°","AB = 9","BC = 15"], ask:"□MCIL = ?", ansQ:"오른쪽 □MCIL의 넓이는?", ok:"144", opts:["81","108","144","180"], t1:"81", t2:"144", s1:"① □BMLH = □ABED = 9² = 81", s2:"② 전체 □BCHI = 15² = 225", s3:"③ □MCIL = 225 - 81 = 144"}
+      {side:"L", conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"□ACDE 넓이 변환 4단계!", ask:"□ACDE와 넓이 같은 사각형?", ansQ:"□ACDE와 넓이가 같은 사각형은?", ok:"□AFML", opts:["□AFML","□LMGB","□BHIC","□AFGB"],
+       rTags:[], sol:["① △ACE = △ABE (AE∥CB) ≡ △AFC (SAS) = △AFL (AF∥CM)","② □ACDE = 2△ACE = 2△AFL = □AFML","③ 따라서 AC² = □AFML (반대쪽은 BC² = □LMGB)"]},
+      {side:"L", conds:["∠C = 90°","AB = 10 cm","BC = 6 cm"], askPhase1:"넓이 변환 4단계 후 계산!", ask:"△AFL 넓이 = ?", ansQ:"△AFL의 넓이는?", ok:"32 cm²", opts:["18 cm²","24 cm²","32 cm²","64 cm²"],
+       rTags:[{x:162,y:180,txt:"□=64"}], sol:["① △ABC에서 AC² = 10² - 6² = 64 → AC = 8 cm","② △AFL = ½□AFML = ½□ACDE = ½AC²","③ △AFL = ½ × 64 = 32 cm²"]},
+      {side:"L", conds:["∠C = 90°","AB = 13 cm","BC = 5 cm"], askPhase1:"넓이 변환 4단계 후 계산!", ask:"□AFML 넓이 = ?", ansQ:"직사각형 □AFML의 넓이는?", ok:"144 cm²", opts:["100 cm²","120 cm²","144 cm²","169 cm²"],
+       rTags:[{x:162,y:180,txt:"□=144"}], sol:["① △ABC에서 AC² = 13² - 5² = 144 (AC = 12)","② 넓이 변환 체인 → □AFML = □ACDE = AC²","③ 따라서 □AFML = 144 cm²"]},
+      {side:"R", conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"□BHIC 넓이 변환 4단계!", ask:"□BHIC와 넓이 같은 사각형?", ansQ:"□BHIC와 넓이가 같은 사각형은?", ok:"□LMGB", opts:["□AFML","□LMGB","□ACDE","□AFGB"],
+       rTags:[], sol:["① △BCH = △ABH (BH∥CA) ≡ △GBC (SAS) = △LBG (BG∥CM)","② □BHIC = 2△BCH = 2△LBG = □LMGB","③ 따라서 BC² = □LMGB (반대쪽은 AC² = □AFML)"]},
+      {side:"R", conds:["∠C = 90°","AB = 10 cm","AC = 8 cm"], askPhase1:"넓이 변환 4단계 후 계산!", ask:"△LBG 넓이 = ?", ansQ:"△LBG의 넓이는?", ok:"18 cm²", opts:["12 cm²","18 cm²","24 cm²","36 cm²"],
+       rTags:[{x:210,y:180,txt:"□=36"}], sol:["① △ABC에서 BC² = 10² - 8² = 36 → BC = 6 cm","② △LBG = ½□LMGB = ½□BHIC = ½BC²","③ △LBG = ½ × 36 = 18 cm²"]},
+      {side:"R", conds:["∠C = 90°","AB = 15 cm","AC = 12 cm"], askPhase1:"넓이 변환 4단계 후 계산!", ask:"□LMGB 넓이 = ?", ansQ:"직사각형 □LMGB의 넓이는?", ok:"81 cm²", opts:["64 cm²","72 cm²","81 cm²","96 cm²"],
+       rTags:[{x:210,y:180,txt:"□=81"}], sol:["① △ABC에서 BC² = 15² - 12² = 81 (BC = 9)","② 넓이 변환 체인 → □LMGB = □BHIC = BC²","③ 따라서 □LMGB = 81 cm²"]}
     ];
     const v = pool[idx % pool.length], p = cloneProb(base);
-    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok;
-    p.revealTags = [{x:151,y:181,txt:v.t1},{x:196,y:181,txt:v.t2}];
-    p.sol = [v.s1, v.s2, v.s3];
+    p.conds = v.conds; p.askPhase1 = v.askPhase1; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.sol = v.sol;
+    p.revealTags = v.rTags;
+    p.auxTag = "넓이 변환 4단계 완료! 이제 정답을 골라보세요!";
+    if(v.side === "L"){
+      p.polySteps = leftSteps;
+      p.revealPolys = [
+        {pts:["A","C","D","E"],fill:"rgba(244,63,94,.22)",stroke:"#e11d48"},
+        {pts:["A","F","M","L"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
+      ];
+    } else {
+      p.polySteps = rightSteps;
+      p.revealPolys = [
+        {pts:["B","H","I","C"],fill:"rgba(244,63,94,.22)",stroke:"#e11d48"},
+        {pts:["L","M","G","B"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
+      ];
+    }
     return p;
   },
   m1(base, idx){
@@ -1601,10 +2024,211 @@ const VARIANT_BUILDERS = {
       `③ 둘레 = AC + BD = ${v.peri} → BD = ${v.peri} - ${v.ac} = ${ans} cm`
     ];
     return p;
+  },
+  py1(base, idx){
+    const bhaskaraPts = {
+      P:[156,101], Q:[204,101], R:[204,149], S:[156,149],
+      A:[156,49], B:[104,149], C:[204,201], D:[256,101]
+    };
+    const bhaskaraLines = [
+      ["A","B"],["B","C"],["C","D"],["D","A"],
+      ["A","S"],["B","R"],["C","Q"],["D","P"]
+    ];
+    const bhaskaraStep = {
+      badge:"가운데 작은 정사각형", doneLabel:"□PQRS",
+      target:["P","Q","R","S"], anchorPts:["P","Q"],
+      givenPolys:[
+        {pts:["A","B","S"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"},
+        {pts:["B","C","R"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"},
+        {pts:["C","D","Q"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"},
+        {pts:["D","A","P"],fill:"rgba(251,191,36,.24)",stroke:"#d97706"}
+      ],
+      prompt:"바스카라 증명! 가운데 작은 정사각형 꼭짓점 4개 터치!",
+      guide:"직각삼각형 4개 사이의 <b>가운데 작은 정사각형 꼭짓점 4개</b>를 터치!",
+      hint:"한 변이 (b - a)인 가운데 작은 정사각형 P·Q·R·S를 터치하세요!",
+      wrongMsg:"바깥 정사각형이 아니라 가운데 작은 정사각형 꼭짓점 4개예요!"
+    };
+    const pool = [
+      {kind:"py", conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], askPhase1:"중앙 정사각형 찾기!", ask:"(a+b)² 전개 빈칸?", ansQ:"(a+b)² = a² + [ ? ] + b²", ok:"2ab", opts:["ab","2ab","3ab","4ab"], tag:"c²",
+       aTxt:"a", bTxt:"b", sol:["① 전체 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(2ab)","② a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 a² + b² = c²!"]},
+      {kind:"py", conds:["피타고라스 증명","a = 4, b = 3"], askPhase1:"중앙 정사각형 넓이 = ?", ask:"중앙 □AGHB 넓이 = ?", ansQ:"중앙 정사각형 □AGHB의 넓이는?", ok:"25", opts:["16","20","25","49"], tag:"25",
+       aTxt:"4", bTxt:"3", sol:["① 전체 정사각형 넓이 = (4+3)² = 49","② 직각삼각형 4개 넓이 = 4 × ½ × 4 × 3 = 24","③ □AGHB = 49 - 24 = 25 (= 4² + 3²)"]},
+      {kind:"py", conds:["피타고라스 증명","a = 8, b = 6"], askPhase1:"중앙 정사각형 넓이 = ?", ask:"중앙 □AGHB 넓이 = ?", ansQ:"중앙 정사각형 □AGHB의 넓이는?", ok:"100", opts:["80","96","100","144"], tag:"100",
+       aTxt:"8", bTxt:"6", sol:["① 전체 정사각형 넓이 = (8+6)² = 196","② 직각삼각형 4개 넓이 = 4 × ½ × 8 × 6 = 96","③ □AGHB = 196 - 96 = 100 (= 8² + 6²)"]},
+      {kind:"bh", conds:["바스카라 증명","한 변 c 정사각형 (b > a)"], askPhase1:"가운데 작은 정사각형 찾기!", ask:"가운데 정사각형 한 변?", ansQ:"가운데 작은 정사각형의 한 변의 길이는?", ok:"b - a", opts:["a + b","b - a","c - a","c - b"], tag:"(b-a)²",
+       aTxt:"a", bTxt:"b", sol:["① 긴 직각변 b에서 짧은 직각변 a를 뺀 값이 한 변 = b - a","② c² = 4×½ab + (b - a)² = 2ab + b² - 2ab + a²","③ 2ab가 소거되어 c² = a² + b²!"]},
+      {kind:"bh", conds:["바스카라 증명","a = 5, b = 12"], askPhase1:"가운데 작은 정사각형 넓이 = ?", ask:"□PQRS 넓이 = ?", ansQ:"가운데 작은 정사각형 □PQRS 넓이는?", ok:"49", opts:["25","36","49","64"], tag:"49",
+       aTxt:"5", bTxt:"12", sol:["① 가운데 작은 정사각형 한 변 = b - a = 12 - 5 = 7","② 넓이 = 7² = 49","③ 검산: 4×½×5×12 + 49 = 120 + 49 = 169 = 13²!"]},
+      {kind:"bh", conds:["바스카라 증명","a = 6, b = 8"], askPhase1:"가운데 정사각형 찾고 c² 구하기!", ask:"바깥 □ABCD 넓이 = ?", ansQ:"바깥 정사각형 □ABCD 넓이(c²)는?", ok:"100", opts:["64","80","100","120"], tag:"4",
+       aTxt:"6", bTxt:"8", sol:["① 직각삼각형 4개 = 4 × ½ × 6 × 8 = 96","② 가운데 정사각형 = (8 - 6)² = 4","③ 전체 □ABCD = 96 + 4 = 100 (= 6² + 8²)"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.conds = v.conds; p.askPhase1 = v.askPhase1; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.sol = v.sol;
+    if(v.kind === "py"){
+      p.ticks = [
+        {type:"len",a:"E",b:"G",txt:v.aTxt,dy:-11},{type:"len",a:"G",b:"D",txt:v.bTxt,dy:-11},
+        {type:"len",a:"D",b:"A",txt:v.aTxt,dx:14},{type:"len",a:"A",b:"C",txt:v.bTxt,dx:14},
+        {type:"len",a:"C",b:"B",txt:v.aTxt,dy:15},{type:"len",a:"B",b:"F",txt:v.bTxt,dy:15},
+        {type:"len",a:"F",b:"H",txt:v.aTxt,dx:-14},{type:"len",a:"H",b:"E",txt:v.bTxt,dx:-14},
+        {type:"rightAngle",v:"E",p1:"G",p2:"H",s:9},{type:"rightAngle",v:"C",p1:"A",p2:"B",s:9}
+      ];
+      p.revealTags = [{x:180,y:125,txt:v.tag}];
+    } else {
+      p.pts = bhaskaraPts;
+      p.baseLines = bhaskaraLines;
+      p.tapPts = ["A","B","C","D","P","Q","R","S"];
+      p.polySteps = [bhaskaraStep];
+      p.auxTag = "가운데 작은 정사각형 □PQRS 완성!";
+      p.ticks = [
+        {type:"rightAngle",v:"P",p1:"A",p2:"D",s:7},{type:"rightAngle",v:"S",p1:"B",p2:"A",s:7},
+        {type:"rightAngle",v:"R",p1:"C",p2:"B",s:7},{type:"rightAngle",v:"Q",p1:"D",p2:"C",s:7},
+        {type:"len",a:"B",b:"S",txt:v.aTxt,dy:-7},{type:"len",a:"A",b:"S",txt:v.bTxt,dx:-14,dy:14}
+      ];
+      p.revealPolys = [{pts:["P","Q","R","S"],fill:"rgba(16,185,129,.28)",stroke:"#059669"}];
+      p.revealTags = [{x:180,y:125,txt:v.tag}];
+      p.labels = {A:[0,-13],B:[-14,2],C:[0,14],D:[14,2],P:[-11,-10],Q:[11,-10],R:[11,11],S:[-11,11]};
+    }
+    return p;
+  },
+  py2(base, idx){
+    const pool = [
+      {conds:["∠A = 90°","D∈AB, E∈AC"], ask:"DE² + BC² = ?", ansQ:"DE² + BC² 과 항상 같은 식은?", ok:"BE² + CD²", opts:["BE² + CD²","BD² + CE²","AD² + AE²","AB² + AC²"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11}],
+       sol:["① DE² + BC² = (AD² + AE²) + (AB² + AC²)","② 짝을 바꾸면 (AE² + AB²) + (AD² + AC²)","③ △ABE, △ADC에서 BE² + CD²과 항상 같아요!"]},
+      {conds:["∠A = 90°","DE=2, BC=9","BE=6"], ask:"CD = ?", ansQ:"선분 CD의 길이는?", ok:"7 cm", opts:["5 cm","6 cm","7 cm","8 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},{type:"len",a:"D",b:"E",txt:"2",dy:-9},{type:"len",a:"B",b:"C",txt:"9",dy:15}],
+       sol:["① 교차 선분 BE, CD → DE² + BC² = BE² + CD²","② 2² + 9² = 6² + CD² → 85 = 36 + CD²","③ CD² = 49 → CD = 7 cm"]},
+      {conds:["∠A = 90°","DE=3, BC=11","BE=7"], ask:"CD = ?", ansQ:"선분 CD의 길이는?", ok:"9 cm", opts:["7 cm","8 cm","9 cm","10 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},{type:"len",a:"D",b:"E",txt:"3",dy:-9},{type:"len",a:"B",b:"C",txt:"11",dy:15}],
+       sol:["① 교차 선분 BE, CD → DE² + BC² = BE² + CD²","② 3² + 11² = 7² + CD² → 130 = 49 + CD²","③ CD² = 81 → CD = 9 cm"]},
+      {conds:["∠A = 90°","DE=4, BC=13","BE=8"], ask:"CD = ?", ansQ:"선분 CD의 길이는?", ok:"11 cm", opts:["9 cm","10 cm","11 cm","12 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},{type:"len",a:"D",b:"E",txt:"4",dy:-9},{type:"len",a:"B",b:"C",txt:"13",dy:15}],
+       sol:["① 교차 선분 BE, CD → DE² + BC² = BE² + CD²","② 4² + 13² = 8² + CD² → 185 = 64 + CD²","③ CD² = 121 → CD = 11 cm"]},
+      {conds:["∠A = 90°","DE=5, BC=14","BE=10"], ask:"CD = ?", ansQ:"선분 CD의 길이는?", ok:"11 cm", opts:["9 cm","10 cm","11 cm","12 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},{type:"len",a:"D",b:"E",txt:"5",dy:-9},{type:"len",a:"B",b:"C",txt:"14",dy:15}],
+       sol:["① 교차 선분 BE, CD → DE² + BC² = BE² + CD²","② 5² + 14² = 10² + CD² → 221 = 100 + CD²","③ CD² = 121 → CD = 11 cm"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.ticks = v.ticks; p.sol = v.sol;
+    return p;
+  },
+  py3(base, idx){
+    const pool = [
+      {conds:["직사각형 ABCD","내부 한 점 P"], ask:"AP² + CP² = ?", ansQ:"AP² + CP² 과 항상 같은 식은?", ok:"BP² + DP²", opts:["BP² + DP²","AB² + CD²","AP² + BP²","CP² + DP²"],
+       ticks:[], sol:["① 점 P를 지나 변에 평행한 HF, EG 긋기","② AP² + CP² = (AH² + HP²) + (PG² + GC²)","③ AH=BF, HP=DG, GC=PF이므로 BP² + DP²!"]},
+      {conds:["직사각형 내부 점 P","PA=2, PB=6, PD=7"], ask:"PC = ?", ansQ:"선분 PC의 길이는?", ok:"9 cm", opts:["7 cm","8 cm","9 cm","10 cm"],
+       ticks:[{type:"len",a:"P",b:"A",txt:"2",dx:10,dy:-4},{type:"len",a:"P",b:"B",txt:"6",dx:-11,dy:-4},{type:"len",a:"P",b:"D",txt:"7",dx:0,dy:-10}],
+       sol:["① 대각선 쌍끼리! PA² + PC² = PB² + PD²","② 2² + PC² = 6² + 7² → 4 + PC² = 85","③ PC² = 81 → PC = 9 cm"]},
+      {conds:["직사각형 박람회장","PA=200, PB=600, PD=700"], ask:"PC = ?", ansQ:"안내소 P에서 C 부스까지의 거리는?", ok:"900 m", opts:["800 m","850 m","900 m","950 m"],
+       ticks:[{type:"len",a:"P",b:"A",txt:"200",dx:14,dy:-4},{type:"len",a:"P",b:"B",txt:"600",dx:-15,dy:-4},{type:"len",a:"P",b:"D",txt:"700",dx:0,dy:-11}],
+       sol:["① 대각선 쌍끼리! PA² + PC² = PB² + PD²","② 200² + PC² = 600² + 700² → PC² = 810000","③ PC = 900 m (분속 50 m면 18분!)"]},
+      {conds:["직사각형 내부 점 P","PA=3, PB=7, PD=9"], ask:"PC = ?", ansQ:"선분 PC의 길이는?", ok:"11 cm", opts:["9 cm","10 cm","11 cm","12 cm"],
+       ticks:[{type:"len",a:"P",b:"A",txt:"3",dx:10,dy:-4},{type:"len",a:"P",b:"B",txt:"7",dx:-11,dy:-4},{type:"len",a:"P",b:"D",txt:"9",dx:0,dy:-10}],
+       sol:["① 대각선 쌍끼리! PA² + PC² = PB² + PD²","② 3² + PC² = 7² + 9² → 9 + PC² = 130","③ PC² = 121 → PC = 11 cm"]},
+      {conds:["직사각형 내부 점 P","PA=4, PB=8, PD=11"], ask:"PC = ?", ansQ:"선분 PC의 길이는?", ok:"13 cm", opts:["11 cm","12 cm","13 cm","14 cm"],
+       ticks:[{type:"len",a:"P",b:"A",txt:"4",dx:10,dy:-4},{type:"len",a:"P",b:"B",txt:"8",dx:-11,dy:-4},{type:"len",a:"P",b:"D",txt:"11",dx:0,dy:-10}],
+       sol:["① 대각선 쌍끼리! PA² + PC² = PB² + PD²","② 4² + PC² = 8² + 11² → 16 + PC² = 185","③ PC² = 169 → PC = 13 cm"]},
+      {conds:["직사각형 내부 점 P","PA=5, PB=10, PD=11"], ask:"PC = ?", ansQ:"선분 PC의 길이는?", ok:"14 cm", opts:["12 cm","13 cm","14 cm","15 cm"],
+       ticks:[{type:"len",a:"P",b:"A",txt:"5",dx:10,dy:-4},{type:"len",a:"P",b:"B",txt:"10",dx:-12,dy:-4},{type:"len",a:"P",b:"D",txt:"11",dx:0,dy:-10}],
+       sol:["① 대각선 쌍끼리! PA² + PC² = PB² + PD²","② 5² + PC² = 10² + 11² → 25 + PC² = 221","③ PC² = 196 → PC = 14 cm"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.ticks = v.ticks; p.sol = v.sol;
+    return p;
+  },
+  py4(base, idx){
+    const symTicks = [
+      {type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},
+      {type:"len",a:"A",b:"B",txt:"c",dx:-14,dy:-4},{type:"len",a:"A",b:"C",txt:"b",dx:14,dy:-4},{type:"len",a:"B",b:"C",txt:"a",dy:26}
+    ];
+    const symRev = [
+      {type:"rightAngle",v:"H",p1:"A",p2:"C",s:10},
+      {type:"len",a:"A",b:"H",txt:"h",dx:10},{type:"len",a:"B",b:"H",txt:"x",dy:14},{type:"len",a:"H",b:"C",txt:"y",dy:14}
+    ];
+    const pool = [
+      {conds:["∠A = 90°","AB=c, AC=b, BC=a"], ask:"c² = ? (△ABC ∽ △HBA)", ansQ:"△ABC ∽ △HBA (AA 닮음)에서 c² = ?", ok:"ax", opts:["ax","ay","xy","bc"],
+       ticks:symTicks, rTicks:symRev, sol:["① 수선 AH ⊥ BC → △ABC ∽ △HBA (AA 닮음)","② 대응변 비 c : x = a : c","③ 따라서 c² = ax! (오른쪽은 b² = ay)"]},
+      {conds:["∠A = 90°","BH=x, CH=y, AH=h"], ask:"h² = ? (△HBA ∽ △HAC)", ansQ:"△HBA ∽ △HAC (AA 닮음)에서 h² = ?", ok:"xy", opts:["ax","ay","xy","bc"],
+       ticks:symTicks, rTicks:symRev, sol:["① 수선 AH ⊥ BC → △HBA ∽ △HAC (AA 닮음)","② 대응변 비 h : y = x : h","③ 따라서 h² = xy!"]},
+      {conds:["∠A = 90°","넓이 2가지 방법"], ask:"ah = ? (소공식!)", ansQ:"△ABC의 넓이를 두 가지로 나타내면 ah = ?", ok:"bc", opts:["ax","ay","xy","bc"],
+       ticks:symTicks, rTicks:symRev, sol:["① 직각을 낀 두 변으로 넓이 = ½bc","② 빗변과 높이로 넓이 = ½ah","③ ½ah = ½bc → ah = bc!"]},
+      {conds:["∠A = 90°","BH = 4, CH = 9"], ask:"AH = ?", ansQ:"수선 AH의 길이는?", ok:"6 cm", opts:["5 cm","6 cm","7 cm","8 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11}],
+       rTicks:[{type:"rightAngle",v:"H",p1:"A",p2:"C",s:10},{type:"len",a:"B",b:"H",txt:"4",dy:15},{type:"len",a:"H",b:"C",txt:"9",dy:15}],
+       sol:["① 수선 AH ⊥ BC → △HBA ∽ △HAC","② 소공식 h² = xy = 4 × 9 = 36","③ 따라서 AH = 6 cm"]},
+      {conds:["∠A = 90°","BH = 4, BC = 16"], ask:"AB = ?", ansQ:"변 AB의 길이는?", ok:"8 cm", opts:["6 cm","7 cm","8 cm","9 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},{type:"len",a:"B",b:"C",txt:"16",dy:26}],
+       rTicks:[{type:"rightAngle",v:"H",p1:"A",p2:"C",s:10},{type:"len",a:"B",b:"H",txt:"4",dy:14}],
+       sol:["① 수선 AH ⊥ BC → △ABC ∽ △HBA","② 소공식 c² = ax = 16 × 4 = 64","③ 따라서 AB = 8 cm"]},
+      {conds:["∠A = 90°","AB=15, AC=20, BC=25"], ask:"AH = ?", ansQ:"수선 AH의 길이는?", ok:"12 cm", opts:["10 cm","11 cm","12 cm","15 cm"],
+       ticks:[{type:"rightAngle",v:"A",p1:"B",p2:"C",s:11},{type:"len",a:"A",b:"B",txt:"15",dx:-16,dy:-4},{type:"len",a:"A",b:"C",txt:"20",dx:16,dy:-4},{type:"len",a:"B",b:"C",txt:"25",dy:16}],
+       rTicks:[{type:"rightAngle",v:"H",p1:"A",p2:"C",s:10}],
+       sol:["① 수선 AH ⊥ BC → 넓이 소공식 ah = bc","② 25 × AH = 15 × 20 = 300","③ 따라서 AH = 300 ÷ 25 = 12 cm"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok;
+    p.ticks = v.ticks; p.revealTicks = v.rTicks; p.sol = v.sol;
+    return p;
+  },
+  py5(base, idx){
+    const pool = [
+      {conds:["∠C = 90°","세 반원 S₁, S₂, S₃"], ask:"색칠한 두 초승달 넓이의 합?", ansQ:"색칠한 두 초승달 넓이의 합은?", ok:"△ABC", opts:["△ABC","S₁+S₂","S₃","½S₃"],
+       aT:"a", bT:"b", cT:"c", rTag:"½ab",
+       sol:["① 세 반원에서 S₁ + S₂ = ⅛π(a²+b²) = ⅛πc² = S₃","② 초승달 합 = (S₁ + S₂) + △ABC - S₃","③ S₁+S₂와 S₃가 소거되어 항상 △ABC = ½ab!"]},
+      {conds:["∠C = 90°","BC = 5, AB = 13"], ask:"색칠한 넓이 = ?", ansQ:"색칠한 두 초승달 넓이의 합은?", ok:"30 cm²", opts:["24 cm²","30 cm²","36 cm²","60 cm²"],
+       aT:"5", bT:"", cT:"13", rTag:"30",
+       sol:["① △ABC에서 AC² = 13² - 5² = 144 → AC = 12 cm","② 초승달 2개 넓이의 합 = △ABC (π 계산 불필요!)","③ ½ × 5 × 12 = 30 cm²"]},
+      {conds:["∠C = 90°","BC = 6, AC = 8"], ask:"색칠한 넓이 = ?", ansQ:"색칠한 두 초승달 넓이의 합은?", ok:"24 cm²", opts:["18 cm²","24 cm²","30 cm²","48 cm²"],
+       aT:"6", bT:"8", cT:"", rTag:"24",
+       sol:["① 히포크라테스 원: 초승달 합 = 직각삼각형 △ABC","② 직각을 낀 두 변이 6 cm, 8 cm","③ ½ × 6 × 8 = 24 cm²"]},
+      {conds:["∠C = 90°","BC = 3, AB = 5"], ask:"색칠한 넓이 = ?", ansQ:"색칠한 두 초승달 넓이의 합은?", ok:"6 cm²", opts:["5 cm²","6 cm²","8 cm²","12 cm²"],
+       aT:"3", bT:"", cT:"5", rTag:"6",
+       sol:["① △ABC에서 AC² = 5² - 3² = 16 → AC = 4 cm","② 초승달 2개 넓이의 합 = △ABC","③ ½ × 3 × 4 = 6 cm²"]},
+      {conds:["∠C = 90°","BC = 8, AB = 17"], ask:"색칠한 넓이 = ?", ansQ:"색칠한 두 초승달 넓이의 합은?", ok:"60 cm²", opts:["48 cm²","54 cm²","60 cm²","68 cm²"],
+       aT:"8", bT:"", cT:"17", rTag:"60",
+       sol:["① △ABC에서 AC² = 17² - 8² = 225 → AC = 15 cm","② 초승달 2개 넓이의 합 = △ABC","③ ½ × 8 × 15 = 60 cm²"]},
+      {conds:["∠C = 90°","BC = 9, AC = 12"], ask:"색칠한 넓이 = ?", ansQ:"색칠한 두 초승달 넓이의 합은?", ok:"54 cm²", opts:["45 cm²","48 cm²","54 cm²","60 cm²"],
+       aT:"9", bT:"12", cT:"", rTag:"54",
+       sol:["① 히포크라테스 원: 초승달 합 = 직각삼각형 △ABC","② 직각을 낀 두 변이 9 cm, 12 cm","③ ½ × 9 × 12 = 54 cm²"]}
+    ];
+    const v = pool[idx % pool.length], p = cloneProb(base);
+    p.conds = v.conds; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.sol = v.sol;
+    p.ticks = [{type:"rightAngle",v:"C",p1:"B",p2:"A",s:9}];
+    if(v.aT) p.ticks.push({type:"len",a:"B",b:"C",txt:v.aT,dx:10,dy:6});
+    if(v.bT) p.ticks.push({type:"len",a:"C",b:"A",txt:v.bT,dx:-10,dy:8});
+    if(v.cT) p.ticks.push({type:"len",a:"B",b:"A",txt:v.cT,dy:30});
+    p.revealTags = [{x:164,y:172,txt:v.rTag}];
+    return p;
+  },
+  py6(base, idx){
+    const pool = [
+      {ad:7, bc:25, leg:15, bh:9, h:12, opts:["160 cm²","180 cm²","192 cm²","216 cm²"]},
+      {ad:6, bc:12, leg:5, bh:3, h:4, opts:["30 cm²","36 cm²","40 cm²","48 cm²"]},
+      {ad:4, bc:16, leg:10, bh:6, h:8, opts:["64 cm²","72 cm²","80 cm²","96 cm²"]},
+      {ad:8, bc:18, leg:13, bh:5, h:12, opts:["120 cm²","144 cm²","156 cm²","169 cm²"]},
+      {ad:4, bc:20, leg:17, bh:8, h:15, opts:["150 cm²","160 cm²","180 cm²","200 cm²"]}
+    ];
+    const v = pool[idx % pool.length], ans = (v.ad + v.bc) * v.h / 2, p = cloneProb(base);
+    p.conds = ["AD ∥ BC",`AB = DC = ${v.leg}`,`AD = ${v.ad}, BC = ${v.bc}`];
+    p.ticks = [
+      {type:"tick",a:"A",b:"B",n:1},{type:"tick",a:"D",b:"C",n:1},
+      {type:"len",a:"A",b:"D",txt:`${v.ad} cm`,dy:-11},
+      {type:"len",a:"B",b:"C",txt:`${v.bc} cm`,dy:26},
+      {type:"len",a:"A",b:"B",txt:String(v.leg),dx:-15},
+      {type:"len",a:"D",b:"C",txt:String(v.leg),dx:15}
+    ];
+    p.revealTags = [{x:91,y:186,txt:String(v.bh)},{x:150,y:132,txt:`h=${v.h}`}];
+    p.ansOpts = v.opts; p.ansOk = `${ans} cm²`;
+    p.sol = [
+      `① 양쪽 수선 → BH = (${v.bc} - ${v.ad}) ÷ 2 = ${v.bh} cm (반드시 ÷2!)`,
+      `② △ABH에서 높이 AH² = ${v.leg}² - ${v.bh}² = ${v.h*v.h} → AH = ${v.h} cm`,
+      `③ 넓이 = ½ × (${v.ad} + ${v.bc}) × ${v.h} = ${ans} cm²`
+    ];
+    return p;
   }
 };
 
-const VARIANT_COUNTS = {c1:6, c2:5, c3:5, c4:3, b1:3, b2:6, b3:6, b4:5, b5:6, b6:5, b7:5, b8:4, b9:5, b10:7, e1:6, e2:6, m1:6, m2:7, m3:5};
+const VARIANT_COUNTS = {c1:6, c2:5, c3:5, c4:3, b1:3, b2:6, b3:6, b4:5, b5:6, b6:5, b7:5, b8:4, b9:5, b10:7, e1:6, e2:6, m1:6, m2:7, m3:5, py1:6, py2:5, py3:6, py4:6, py5:6, py6:5};
 
 function makeVariant(base){
   const fn = VARIANT_BUILDERS[base.id];
@@ -1722,9 +2346,12 @@ function getMissionProgress(dateKey = state.missionDate){
 }
 
 // Transient state for current problem
-let curPhase = 1; // 1 = touch aux line, 2 = pick 4-chip answer, 3 = done
+let curPhase = 1; // 1 = touch aux line / tap polygon vertices, 2 = pick 4-chip answer, 3 = done
 let selPt = null; // currently tapped vertex key on main SVG
-let wrongFlash = null; // {type:'pair'|'edge', a, b}
+let polyStepIdx = 0; // active step index for prob.polySteps
+let polySel = []; // selected vertices for current polyStep
+let wrongFlash = null; // {type:'pair'|'edge'|'poly', a, b, pts}
+let wrongFlashTimer = null;
 let wrongTriedKeys = new Set(); // prevent double-counting same mistake
 let curRunMistakes = 0;
 let probStartTs = Date.now();
@@ -1886,6 +2513,11 @@ function switchMissionDate(dateKey, silent){
    Direct-Touch Match Logic (Point+Point OR Point+Parallel Edge)
    ===================================================================== */
 function samePair(a1,b1,a2,b2){ return (a1===a2&&b1===b2)||(a1===b2&&b1===a2); }
+function sameVertexSet(arr1, arr2){
+  if(!arr1 || !arr2 || arr1.length !== arr2.length) return false;
+  const s1 = new Set(arr1);
+  return s1.size === arr2.length && arr2.every(v => s1.has(v));
+}
 
 function checkPairMatch(prob, p1, p2){
   if(!prob.touchPairs) return false;
@@ -1921,8 +2553,39 @@ function renderGeoSVG(svgEl, prob, opts){
 
   add("rect",{x:6,y:6,width:348,height:238,rx:14,fill:"#fff",stroke:"#e6ecf8","stroke-width":1.2});
 
-  // 1. Given target shading (e.g. 46번 △PQR) & Highlight polygons
-  if(prob.givenPolys && !revealed){
+  const isPolyMode = !!(prob.polySteps && prob.polySteps.length);
+  const curPolyStep = isPolyMode ? prob.polySteps[Math.min(opts.polyStepIdx || 0, prob.polySteps.length - 1)] : null;
+
+  // 0. Optional Semicircles / Lunes (mirror-safe under flip!)
+  if(prob.semiCircles){
+    prob.semiCircles.forEach(sc=>{
+      const [x1,y1] = P[sc.a], [x2,y2] = P[sc.b];
+      const r = Math.hypot(x2-x1, y2-y1) / 2;
+      const sweep = flipped ? (1 - sc.sweep) : sc.sweep;
+      const d = `M ${x1} ${y1} A ${r} ${r} 0 0 ${sweep} ${x2} ${y2}` + (sc.open ? "" : " Z");
+      add("path",{
+        d, fill:sc.fill || "none", stroke:sc.stroke || "#1e293b",
+        "stroke-width":sc.sw || 1.8, "stroke-linejoin":"round"
+      });
+    });
+  }
+
+  // 1. Given target shading & Highlight polygons
+  if(isPolyMode && !auxShown && curPolyStep){
+    (curPolyStep.givenPolys || []).forEach(poly=>{
+      add("polygon",{
+        points:poly.pts.map(k=>P[k].join(",")).join(" "),
+        fill:poly.fill,stroke:poly.stroke,"stroke-width":1.9,"stroke-linejoin":"round"
+      });
+    });
+    if(stage === 1 && curPolyStep.target){
+      add("polygon",{
+        points:curPolyStep.target.map(k=>P[k].join(",")).join(" "),
+        fill:"rgba(37,99,235,.09)",stroke:"#2563eb","stroke-width":2.6,
+        "stroke-dasharray":"6 4","stroke-linejoin":"round"
+      });
+    }
+  } else if(prob.givenPolys && !revealed){
     prob.givenPolys.forEach(poly=>{
       add("polygon",{
         points:poly.pts.map(k=>P[k].join(",")).join(" "),
@@ -1939,24 +2602,60 @@ function renderGeoSVG(svgEl, prob, opts){
     });
   }
 
-  // 2. Base lines
+  // 2. Base lines (+ step helper lines in polySteps mode)
   prob.baseLines.forEach(([a,b])=>{
-    add("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:"#1e293b","stroke-width":2.3,"stroke-linecap":"round"});
+    add("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:"#1e293b","stroke-width":2.2,"stroke-linecap":"round"});
   });
+  if(isPolyMode && !auxShown && curPolyStep && curPolyStep.extraLines){
+    curPolyStep.extraLines.forEach(([a,b,col])=>{
+      add("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:col||"#e11d48","stroke-width":2.2,"stroke-linecap":"round"});
+    });
+  }
+
+  // 2b. Live vertex-tapping polygon preview
+  if(isPolyMode && !auxShown && opts.polySel && opts.polySel.length >= 2){
+    const ps = opts.polySel;
+    if(ps.length >= 3){
+      add("polygon",{
+        points:ps.map(k=>P[k].join(",")).join(" "),
+        fill:"rgba(37,99,235,.18)",stroke:"#2563eb","stroke-width":2.6,
+        "stroke-dasharray":"5 3","stroke-linejoin":"round"
+      });
+    } else {
+      add("line",{
+        x1:P[ps[0]][0],y1:P[ps[0]][1],x2:P[ps[1]][0],y2:P[ps[1]][1],
+        stroke:"#2563eb","stroke-width":3,"stroke-dasharray":"5 3","stroke-linecap":"round"
+      });
+    }
+  }
 
   // 3. Wrong touch brief red flash
   if(opts.wrongFlash){
     const wf = opts.wrongFlash;
-    add("line",{
-      x1:P[wf.a][0],y1:P[wf.a][1],x2:P[wf.b][0],y2:P[wf.b][1],
-      stroke:"#e11d48","stroke-width":wf.type==="edge"?6:3,
-      "stroke-dasharray":wf.type==="pair"?"5 4":"",
-      "stroke-linecap":"round",class:"wrong-flash"
-    });
+    if(wf.type === "poly" && wf.pts && wf.pts.length >= 3){
+      let drawPts = wf.pts;
+      if(drawPts.length >= 4){
+        const cx = drawPts.reduce((s,k)=>s+P[k][0],0)/drawPts.length;
+        const cy = drawPts.reduce((s,k)=>s+P[k][1],0)/drawPts.length;
+        drawPts = [...drawPts].sort((a,b)=>Math.atan2(P[a][1]-cy,P[a][0]-cx) - Math.atan2(P[b][1]-cy,P[b][0]-cx));
+      }
+      add("polygon",{
+        points:drawPts.map(k=>P[k].join(",")).join(" "),
+        fill:"rgba(225,29,72,.26)",stroke:"#e11d48","stroke-width":3,
+        "stroke-linejoin":"round",class:"wrong-flash"
+      });
+    } else if(wf.a && wf.b){
+      add("line",{
+        x1:P[wf.a][0],y1:P[wf.a][1],x2:P[wf.b][0],y2:P[wf.b][1],
+        stroke:"#e11d48","stroke-width":wf.type==="edge"?6:3,
+        "stroke-dasharray":wf.type==="pair"?"5 4":"",
+        "stroke-linecap":"round",class:"wrong-flash"
+      });
+    }
   }
 
   // 4. Interactive Edge Hit Targets (shortened 20px from vertices so points never conflict!)
-  if(interactive && !auxShown && opts.onEdgeTap){
+  if(interactive && !auxShown && !isPolyMode && opts.onEdgeTap){
     (prob.tapEdges || []).forEach(([a,b])=>{
       const [x1,y1]=P[a], [x2,y2]=P[b];
       const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
@@ -1974,8 +2673,8 @@ function renderGeoSVG(svgEl, prob, opts){
   }
 
   // 5. Auxiliary lines
-  if(stage === 1 && !auxShown){
-    prob.auxLines.forEach(([a,b,isExt])=>{
+  if(!isPolyMode && stage === 1 && !auxShown){
+    (prob.auxLines || []).forEach(([a,b,isExt])=>{
       add("line",{
         x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],
         stroke:isExt?"#93c5fd":"#2563eb","stroke-width":isExt?2.2:3.6,
@@ -1990,7 +2689,7 @@ function renderGeoSVG(svgEl, prob, opts){
       }
     });
   } else if(auxShown){
-    prob.auxLines.forEach(([a,b,isExt])=>{
+    (prob.auxLines || []).forEach(([a,b,isExt])=>{
       add("line",{
         x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],
         stroke:isExt?"#60a5fa":"#2563eb","stroke-width":isExt?2.2:3.5,
@@ -2049,24 +2748,31 @@ function renderGeoSVG(svgEl, prob, opts){
 
   // 8. Interactive Vertex Dots & Hit Targets (ON TOP of edges!)
   const tapPts = prob.tapPts || [];
+  const hitR = prob.hitR || 19;
+  const activeRedDots = isPolyMode ? ((curPolyStep && curPolyStep.anchorPts) || []) : (prob.redDots || []);
+  const polySelArr = (isPolyMode && opts.polySel) ? opts.polySel : [];
   if(interactive && !auxShown){
     tapPts.forEach(k=>{
       const [x,y] = P[k];
-      const isSel = opts.selPt === k;
-      const isRed = stage <= 2 && (prob.redDots || []).includes(k);
+      const pIdx = polySelArr.indexOf(k);
+      const isSel = isPolyMode ? (pIdx >= 0) : (opts.selPt === k);
+      const isRed = stage <= 2 && activeRedDots.includes(k);
       if(isSel){
         add("circle",{cx:x,cy:y,r:13,fill:"rgba(37,99,235,.22)"});
-        add("circle",{cx:x,cy:y,r:6.5,fill:"#2563eb",stroke:"#fff","stroke-width":2});
+        add("circle",{cx:x,cy:y,r:isPolyMode?8:6.5,fill:"#2563eb",stroke:"#fff","stroke-width":2});
+        if(isPolyMode){
+          add("text",{x,y:y+0.5,fill:"#fff","font-size":10,"font-weight":900,"text-anchor":"middle","dominant-baseline":"central",style:"pointer-events:none"}, String(pIdx + 1));
+        }
       } else if(isRed){
         add("circle",{cx:x,cy:y,r:11,fill:"rgba(225,29,72,.22)",class:"pulse-ring"});
         add("circle",{cx:x,cy:y,r:5.5,fill:"#e11d48",stroke:"#fff","stroke-width":1.8});
       } else {
         add("circle",{cx:x,cy:y,r:4.2,fill:"#fff",stroke:"#475569","stroke-width":1.8});
       }
-      const hit = add("circle",{cx:x,cy:y,r:19,fill:"transparent",class:"svg-hit"});
+      const hit = add("circle",{cx:x,cy:y,r:hitR,fill:"transparent",class:"svg-hit"});
       hit.addEventListener("click", (ev)=>{ ev.stopPropagation(); opts.onPtTap && opts.onPtTap(k); });
     });
-  } else if(stage <= 2 && prob.redDots){
+  } else if(stage <= 2 && !isPolyMode && prob.redDots){
     prob.redDots.forEach(k=>{
       const [x,y] = P[k];
       add("circle",{cx:x,cy:y,r:4.8,fill:"#e11d48",stroke:"#fff","stroke-width":1.5});
@@ -2080,12 +2786,12 @@ function renderGeoSVG(svgEl, prob, opts){
     const [dx,dy] = prob.labels[k];
     const [x,y] = P[k];
     const lx = x + (flipped ? -dx : dx), ly = y + dy;
-    const isSel = opts.selPt === k;
-    const isRed = stage <= 2 && (prob.redDots || []).includes(k);
+    const isSel = isPolyMode ? polySelArr.includes(k) : (opts.selPt === k);
+    const isRed = (!isPolyMode || !auxShown) && stage <= 2 && activeRedDots.includes(k);
     add("text",{
       x:lx, y:ly,
       fill: isSel ? "#2563eb" : (isAuxLbl ? "#2563eb" : (isRed ? "#e11d48" : "#0f172a")),
-      "font-size":14, "font-weight":900,
+      "font-size":prob.lblSize || 14, "font-weight":900,
       "text-anchor":"middle", "dominant-baseline":"central",
       style:"pointer-events:none"
     }, k);
@@ -2201,6 +2907,9 @@ function selectProblem(id, overrideStage){
   activeProb = makeVariant(base);
   curPhase = activeProb.noAux ? 2 : 1;
   selPt = null;
+  polyStepIdx = 0;
+  polySel = [];
+  clearTimeout(wrongFlashTimer);
   wrongFlash = null;
   wrongTriedKeys = new Set();
   curRunMistakes = 0;
@@ -2226,6 +2935,10 @@ function recordMistake(id, key, skipRunCount){
 function handleMainPtTap(k){
   const prob = getCurrentProblem();
   if(curPhase !== 1) return;
+  if(prob.polySteps && prob.polySteps.length){
+    handlePolyPtTap(prob, k);
+    return;
+  }
   if(!selPt){
     selPt = k;
     wrongFlash = null;
@@ -2251,6 +2964,41 @@ function handleMainPtTap(k){
   }
 }
 
+function handlePolyPtTap(prob, k){
+  const step = prob.polySteps[polyStepIdx];
+  if(!step) return;
+  const idx = polySel.indexOf(k);
+  if(idx >= 0){
+    polySel.splice(idx, 1);
+    wrongFlash = null;
+    renderAll();
+    return;
+  }
+  polySel.push(k);
+  wrongFlash = null;
+  if(polySel.length < step.target.length){
+    renderAll();
+    return;
+  }
+  if(sameVertexSet(polySel, step.target)){
+    polySel = [];
+    if(polyStepIdx + 1 < prob.polySteps.length){
+      polyStepIdx += 1;
+      showToast(step.reason || "✓ 정확해요! 다음 도형을 찾아보세요!");
+      renderAll();
+    } else {
+      succeedAuxLine();
+    }
+  } else {
+    const key = "poly:" + polyStepIdx + ":" + [...polySel].sort().join("-");
+    recordMistake(prob.id, key);
+    const picked = (polySel.length === 3 ? "△" : "□") + polySel.join("");
+    wrongFlash = {type:"poly", pts:[...polySel]};
+    polySel = [];
+    renderAll(`${picked}은(는) 아니에요! ${step.wrongMsg || "꼭짓점을 다시 찍어보세요!"}`);
+  }
+}
+
 function handleMainEdgeTap(e1, e2){
   const prob = getCurrentProblem();
   if(curPhase !== 1) return;
@@ -2272,7 +3020,7 @@ function handleMainEdgeTap(e1, e2){
     const msg = prob.touchPairs
       ? "평행선이 아니라 두 점을 잇는 문제예요!"
       : (prob.edgeMode === "perp"
-          ? `${start}에서 ${e1}${e2}로 수선을 내릴 수 없어요. 밑변 BC나 HI를 터치!`
+          ? `${start}에서 ${e1}${e2}로 수선을 내릴 수 없어요. ${prob.wrongEdgeMsg || "마주 보는 밑변을 터치!"}`
           : `${start}에서 ${e1}${e2}에 평행하면 안 풀려요. 다른 변 터치!`);
     selPt = null;
     renderAll(msg);
@@ -2282,6 +3030,8 @@ function handleMainEdgeTap(e1, e2){
 function succeedAuxLine(){
   curPhase = 2;
   selPt = null;
+  polySel = [];
+  clearTimeout(wrongFlashTimer);
   wrongFlash = null;
   animateAuxOnce = true;
   renderAll();
@@ -2320,15 +3070,26 @@ function renderAll(errMsg){
 
   document.getElementById("pTitle").textContent = prob.title;
   document.getElementById("stDots").innerHTML = `<i class="${pr.s1?'s1':''}">1</i><i class="${pr.s2?'s2':''}">2</i><i class="${pr.s3?'s3':''}">3</i>`;
+  const askTxt = (curPhase === 1 && prob.askPhase1) ? prob.askPhase1 : prob.ask;
   document.getElementById("condPills").innerHTML =
     prob.conds.map(c=>`<span class="cpill">${c}</span>`).join("") +
-    `<span class="cpill ask">구할 것: ${prob.ask}</span>`;
+    `<span class="cpill ask">구할 것: ${askTxt}</span>`;
   document.getElementById("btnCompare").style.display = (prob.id === "p1" || prob.id === "p2") ? "inline-block" : "none";
-  document.getElementById("btnResetProb").textContent = VARIANT_BUILDERS[prob.id] ? "🎲 새 숫자" : "↺ 다시";
+  document.getElementById("btnResetProb").textContent = VARIANT_BUILDERS[prob.id] ? (prob.polySteps ? "🎲 다른 변형" : "🎲 새 숫자") : "↺ 다시";
+
+  const isPoly = !!(prob.polySteps && prob.polySteps.length);
+  const curStep = isPoly ? prob.polySteps[Math.min(polyStepIdx, prob.polySteps.length - 1)] : null;
 
   // Touch status pill
   if(errMsg){
     setStatus(errMsg, "err");
+  } else if(curPhase === 1 && isPoly && curStep){
+    const need = curStep.target.length;
+    if(polySel.length > 0){
+      setStatus(`꼭짓점 ${polySel.join("·")} (${polySel.length}/${need}) — ${need - polySel.length}개 더 터치!`, "");
+    } else {
+      setStatus(curStep.prompt, state.stage === 1 ? "" : "red");
+    }
   } else if(curPhase === 1){
     const edgeWord = prob.edgeMode === "perp" ? "수선을 내릴 변" : "평행할 변";
     if(selPt) setStatus(`점 ${selPt} 선택! → 이을 점 또는 ${edgeWord} 터치`, "");
@@ -2350,13 +3111,16 @@ function renderAll(errMsg){
     animateAux: animateAuxOnce,
     interactive: curPhase === 1,
     selPt,
+    polyStepIdx,
+    polySel,
     wrongFlash,
     onPtTap: handleMainPtTap,
     onEdgeTap: handleMainEdgeTap,
-    onDashTap: ()=>{ if(curPhase === 1 && state.stage === 1) succeedAuxLine(); }
+    onDashTap: ()=>{ if(curPhase === 1 && state.stage === 1 && !isPoly) succeedAuxLine(); }
   });
   animateAuxOnce = false;
-  if(wrongFlash) setTimeout(()=>{ wrongFlash = null; }, 750);
+  clearTimeout(wrongFlashTimer);
+  if(wrongFlash) wrongFlashTimer = setTimeout(()=>{ wrongFlash = null; }, 750);
 
   renderActionArea(prob);
 }
@@ -2366,6 +3130,48 @@ function renderActionArea(prob){
   area.innerHTML = "";
 
   if(curPhase === 1){
+    if(prob.polySteps && prob.polySteps.length){
+      const curStep = prob.polySteps[Math.min(polyStepIdx, prob.polySteps.length - 1)];
+      if(prob.polySteps.length > 1){
+        const chain = document.createElement("div");
+        chain.className = "poly-chain";
+        prob.polySteps.forEach((st, i)=>{
+          const pill = document.createElement("span");
+          const isDone = i < polyStepIdx;
+          const isCur = i === polyStepIdx;
+          pill.className = "pc-pill" + (isDone ? " done" : (isCur ? " cur" : ""));
+          pill.textContent = isDone ? `✓ ${st.doneLabel || st.badge}` : `${i+1}. ${st.badge}`;
+          chain.appendChild(pill);
+        });
+        area.appendChild(chain);
+      }
+      const box = document.createElement("div");
+      box.className = "touch-guide";
+      const need = curStep.target.length;
+      const shapeName = need === 3 ? "삼각형" : "사각형";
+      const guideTxt = state.stage === 1
+        ? `파란 점선 <b>${shapeName}의 꼭짓점 ${need}개</b>를 차례로 터치!`
+        : `${curStep.guide || `<b>${shapeName} 꼭짓점 ${need}개</b>를 도형에서 직접 터치!`}`;
+      box.innerHTML = `<span>${guideTxt}</span>`;
+      const hBtn = document.createElement("button");
+      hBtn.className = "hint-toggle";
+      hBtn.textContent = "💡 힌트";
+      hBtn.onclick = ()=>setStatus(curStep.hint || prob.hint1, "");
+      box.appendChild(hBtn);
+      area.appendChild(box);
+      if(polySel.length > 0){
+        const row = document.createElement("div");
+        row.className = "poly-sel-row";
+        row.innerHTML = `<span>선택한 꼭짓점: <b style="color:var(--blue)">${polySel.join(" → ")}</b> (${polySel.length}/${need})</span>`;
+        const clr = document.createElement("button");
+        clr.className = "poly-clear";
+        clr.textContent = "선택 취소";
+        clr.onclick = ()=>{ polySel = []; renderAll(); };
+        row.appendChild(clr);
+        area.appendChild(row);
+      }
+      return;
+    }
     const box = document.createElement("div");
     box.className = "touch-guide";
     const edgeWord = prob.edgeMode === "perp" ? "수선을 내릴" : "평행할";
@@ -2396,7 +3202,7 @@ function renderActionArea(prob){
   area.appendChild(hd);
 
   const grid = document.createElement("div");
-  const allShort = prob.ansOpts.every(o => o.length <= 5);
+  const allShort = prob.ansOpts.every(o => (o.length <= 4 && !o.includes("□")) || (/^[0-9\s:]+$/.test(o) && o.length <= 5));
   grid.className = "ans-grid" + (allShort ? " cols4" : "");
   getShuffled(prob.ansOpts, prob.id + "_" + state.stage + "_" + (prob._vIdx || 0)).forEach(opt=>{
     const b = document.createElement("button");
@@ -2543,7 +3349,7 @@ let spSelPt = null, spWrong = null, spLocked = false, spFlipped = false;
 
 function openSpeedQuiz(){
   clearInterval(spTimer); clearTimeout(spNextTimer);
-  spQueue = PROBLEMS.filter(p => !p.noAux).sort(()=>Math.random()-0.5).slice(0, 8).map(p => makeVariant(p));
+  spQueue = PROBLEMS.filter(p => !p.noAux && !p.polySteps).sort(()=>Math.random()-0.5).slice(0, 8).map(p => makeVariant(p));
   spIdx = 0; spScore = 0;
   openModal("speedModal");
   renderSpeedQ();
@@ -2705,7 +3511,7 @@ function openReportModal(){
     `🎯 ${d.mLbl} 오늘${d.missionTotal} <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/${PROBLEMS.length}</b> (총 <b>${d.solveCount}회</b> · 백지 <b>${d.stage3Cnt}/${PROBLEMS.length}</b>)<br>` +
     `👉 실수한 유형: <b>${d.weakStudent}</b>`;
 
-  // 17-stamp collection board (tapping any cell jumps straight to that problem!)
+  // 28-stamp collection board (tapping any cell jumps straight to that problem!)
   const board = document.getElementById("stampBoard");
   board.innerHTML = "";
   PROBLEMS.forEach(p=>{
@@ -2791,7 +3597,9 @@ document.querySelectorAll(".stage-seg button").forEach(b=>{
   };
 });
 document.getElementById("btnFlip").onclick = ()=>{
-  state.flip = !state.flip; saveState(); renderAll();
+  state.flip = !state.flip;
+  clearTimeout(wrongFlashTimer); wrongFlash = null;
+  saveState(); renderAll();
   showToast(state.flip ? "🔄 좌우 반전 ON" : "원래 방향");
 };
 document.getElementById("btnSpeed").onclick = openSpeedQuiz;
@@ -2978,7 +3786,7 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
     state.tab = b.dataset.tab;
     const day = getDay();
     const list = getTabProblems();
-    // Auto-focus first unsolved problem (e.g. jumps right to #8 when opening 전체 17 after 오늘 7!)
+    // Auto-focus first unsolved problem (e.g. jumps right to #8 when opening 전체 after 오늘 7!)
     const target = list.find(p => !day.done[p.id]) || list[0];
     if(target) selectProblem(target.id);
   };
@@ -2991,7 +3799,7 @@ document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
 document.querySelectorAll(".modal-bg").forEach(bg=>bg.onclick=(e)=>{ if(e.target===bg) closeModal(bg.id); });
 
-// [확장 기능] 같은 폴더에 extra-problems.json 파일이 있으면 유형 23, 24... 자동 로드!
+// [확장 기능] 같은 폴더에 extra-problems.json 파일이 있으면 유형 29, 30... 자동 로드!
 async function loadExtraProblems(){
   try{
     const res = await fetch("./extra-problems.json", {cache:"no-store"});
