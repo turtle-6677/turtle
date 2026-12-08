@@ -503,7 +503,7 @@ const PROBLEMS = [
     touchPairs:[["F","E"]],
     hint1:"중점 2개(F, E)를 차례로 터치해서 이으세요!",
     auxLines:[["F","E"]],
-    auxTag:"FE ∥ BC → 모래시계 1 : 2",
+    auxTag:"FE ∥ BC (중점연결정리)",
     ticks:[
       {type:"tick",a:"A",b:"F",n:1},{type:"tick",a:"F",b:"B",n:1},
       {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2}
@@ -533,7 +533,7 @@ const PROBLEMS = [
     touchParallel:[{pt:"A", edges:[["B","F"],["F","C"],["B","C"]]}],
     hint1:"중점 A를 누른 뒤, 밑변 BC(BF)를 터치해 평행선을 그으세요!",
     auxLines:[["A","G"]],
-    auxTag:"AG ∥ BC → AG = 10, ASA 합동",
+    auxTag:"AG ∥ BC (중점연결 + ASA 합동)",
     ticks:[
       {type:"tick",a:"D",b:"A",n:1},{type:"tick",a:"A",b:"B",n:1},
       {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2},
@@ -562,7 +562,7 @@ const PROBLEMS = [
     touchParallel:[{pt:"E", edges:[["B","D"],["D","C"],["B","C"]]}],
     hint1:"중점 E를 누른 뒤, 밑변 BC를 터치해 평행선을 그으세요!",
     auxLines:[["E","G"]],
-    auxTag:"EG ∥ BC → 모래시계 1 : 5",
+    auxTag:"EG ∥ BC (중점연결 + 모래시계 닮음)",
     ticks:[
       {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
       {type:"len",a:"B",b:"D",txt:"2",dy:16},{type:"len",a:"D",b:"C",txt:"5",dy:16}
@@ -590,17 +590,18 @@ const PROBLEMS = [
     touchPairs:[["D","E"]],
     hint1:"중점 2개(D, E)를 차례로 터치해서 이으세요!",
     auxLines:[["D","E"]],
-    auxTag:"DE ∥ BC → DE : FC = 3 : 2",
+    auxTag:"DE ∥ BC (중점연결 + 모래시계 닮음)",
     ticks:[
       {type:"tick",a:"A",b:"D",n:1},{type:"tick",a:"D",b:"B",n:1},
       {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2},
       {type:"len",a:"B",b:"F",txt:"2",dy:16},{type:"len",a:"F",b:"C",txt:"1",dy:16}
     ],
+    givenTags:[{x:256,y:172,txt:"6"}],
     revealPolys:[
       {pts:["D","E","Q"],fill:"rgba(251,191,36,.4)",stroke:"#d97706"},
       {pts:["C","F","Q"],fill:"rgba(37,99,235,.18)",stroke:"#2563eb"}
     ],
-    revealTags:[{x:180,y:96,txt:"15"},{x:194,y:146,txt:"9"},{x:256,y:172,txt:"6"}],
+    revealTags:[{x:180,y:96,txt:"15"},{x:194,y:146,txt:"9"}],
     labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[-14,-3],E:[14,-3],F:[0,16],Q:[-13,5]},
     auxLabels:[],
     ansQ:"□ADQE의 넓이는?",
@@ -619,7 +620,7 @@ const PROBLEMS = [
     touchParallel:[{pt:"M", edges:[["B","P"]]}],
     hint1:"중점 M을 누른 뒤, 선분 BP를 터치해 평행선을 그으세요!",
     auxLines:[["M","N"]],
-    auxTag:"MN ∥ BP → AN=NP=PC (1:2:4)",
+    auxTag:"MN ∥ BP (중점연결정리 2회!)",
     ticks:[{type:"tick",a:"A",b:"M",n:1},{type:"tick",a:"M",b:"B",n:1}],
     revealTicks:[
       {type:"tick",a:"A",b:"N",n:2,color:"#d97706"},
@@ -651,7 +652,7 @@ const PROBLEMS = [
     touchParallel:[{pt:"D", edges:[["B","F"],["F","C"],["B","C"]]}],
     hint1:"중점 D를 누른 뒤, 밑변 BC를 터치해 평행선을 그으세요!",
     auxLines:[["D","G"]],
-    auxTag:"DG ∥ BC → ASA 합동 (2 : 1 : 1)",
+    auxTag:"DG ∥ BC (ASA 합동 + 중점연결)",
     ticks:[
       {type:"tick",a:"A",b:"D",n:1},{type:"tick",a:"D",b:"C",n:1},
       {type:"tick",a:"B",b:"E",n:2},{type:"tick",a:"E",b:"D",n:2}
@@ -679,18 +680,19 @@ const PROBLEMS = [
     touchPairs:[["F","G"]],
     hint1:"두 중점 F와 G를 차례로 터치해서 이으세요!",
     auxLines:[["F","G"]],
-    auxTag:"FG = BD → ASA 합동 (6 + 12)",
+    auxTag:"FG ∥ BC, FG = BD (ASA 합동)",
     ticks:[
       {type:"tick",a:"A",b:"F",n:1},{type:"tick",a:"F",b:"B",n:1},
       {type:"tick",a:"A",b:"G",n:2},{type:"tick",a:"G",b:"C",n:2},
       {type:"tick",a:"B",b:"D",n:3},{type:"tick",a:"D",b:"C",n:3}
     ],
+    givenTags:[{x:114,y:168,txt:"6"}],
     revealPolys:[
       {pts:["H","F","G"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
       {pts:["H","D","B"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
       {pts:["A","F","G"],fill:"rgba(37,99,235,.15)",stroke:"#2563eb"}
     ],
-    revealTags:[{x:182,y:96,txt:"12"},{x:172,y:140,txt:"6"},{x:114,y:168,txt:"6"}],
+    revealTags:[{x:182,y:96,txt:"12"},{x:172,y:140,txt:"6"}],
     labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[0,16],F:[-14,-3],G:[14,-3],H:[0,16]},
     auxLabels:[],
     ansQ:"□AFHG의 넓이는?",
@@ -709,7 +711,7 @@ const PROBLEMS = [
     touchPairs:[["A","C"]],
     hint1:"대각선 AC를 그어 양쪽 무게중심 P, Q를 깨우세요! (A + C 터치)",
     auxLines:[["A","C"]],
-    auxTag:"대각선 AC → P, Q 무게중심 (⅓BD)",
+    auxTag:"대각선 AC → P, Q는 양쪽 무게중심!",
     ticks:[
       {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
       {type:"tick",a:"C",b:"F",n:2},{type:"tick",a:"F",b:"D",n:2}
@@ -737,7 +739,7 @@ const PROBLEMS = [
     touchPairs:[["C","F"]],
     hint1:"P를 무게중심으로 만들려면 C와 F를 터치해서 이으세요!",
     auxLines:[["C","F"]],
-    auxTag:"CF → P는 △AFC 무게중심 (6배 × 3/2)",
+    auxTag:"선분 CF → P는 △AFC의 무게중심!",
     ticks:[
       {type:"tick",a:"A",b:"D",n:1},{type:"tick",a:"D",b:"C",n:1},
       {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"F",n:2},{type:"tick",a:"F",b:"B",n:2}
@@ -765,7 +767,7 @@ const PROBLEMS = [
     touchPairs:[["B","P"]],
     hint1:"P는 △BCD 무게중심! B와 P를 터치해서 넓이를 쪼개세요!",
     auxLines:[["B","P"]],
-    auxTag:"BP → ⅙ + ⅙ = ⅓△BCD",
+    auxTag:"선분 BP → P는 △BCD의 무게중심!",
     ticks:[
       {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
       {type:"len",a:"A",b:"D",txt:"9",dy:-10},{type:"len",a:"C",b:"D",txt:"6",dx:14}
@@ -794,16 +796,17 @@ const PROBLEMS = [
     touchParallel:[{pt:"G", edges:[["A","B"]]}],
     hint1:"꼭짓점 C와 무게중심 G를 차례로 터치해 중선 CM을 연장하세요!",
     auxLines:[["C","M"]],
-    auxTag:"중선 CM 연장 → CG:GM = 2:1",
+    auxTag:"중선 CM 연장 (무게중심 2:1 활용)",
     ticks:[
       {type:"rightAngle",v:"B",p1:"A",p2:"C",s:13},
       {type:"rightAngle",v:"D",p1:"G",p2:"B",s:11}
     ],
+    givenTags:[{x:126,y:195,txt:"2"}],
     revealPolys:[
       {pts:["C","G","D"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
       {pts:["C","M","B"],fill:"rgba(37,99,235,.13)",stroke:"#2563eb"}
     ],
-    revealTags:[{x:126,y:195,txt:"2"},{x:196,y:195,txt:"4"}],
+    revealTags:[{x:196,y:195,txt:"4"}],
     labels:{A:[-12,-6],B:[-13,7],C:[13,7],G:[6,-11],D:[0,16],M:[-15,2]},
     auxLabels:["M"],
     ansQ:"△ABC의 넓이는?",
@@ -822,7 +825,7 @@ const PROBLEMS = [
     touchPairs:[["A","D"]],
     hint1:"A와 D를 터치해 삼각형을 둘로 가르면 무게중심 G, H가 보여요!",
     auxLines:[["A","D"]],
-    auxTag:"AD → 무게중심 G, H (⅓ × 105)",
+    auxTag:"선분 AD → G, H는 양쪽 무게중심!",
     ticks:[
       {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
       {type:"tick",a:"A",b:"F",n:2},{type:"tick",a:"F",b:"C",n:2},
@@ -852,7 +855,7 @@ const PROBLEMS = [
     touchPairs:[["F","E"],["E","D"],["D","F"]],
     hint1:"중점 D, E, F 중 아무 두 점이나 터치해 △DEF를 그리세요!",
     auxLines:[["F","E"],["E","D"],["D","F"]],
-    auxTag:"△DEF → 중선 분할 3 : 1 : 2",
+    auxTag:"중점삼각형 △DEF 완성!",
     ticks:[
       {type:"tick",a:"A",b:"F",n:1},{type:"tick",a:"F",b:"B",n:1},
       {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2},
@@ -878,7 +881,7 @@ const PROBLEMS = [
     touchPairs:[["P","Q"]],
     hint1:"두 무게중심 P와 Q를 터치해서 이어보세요!",
     auxLines:[["P","Q"]],
-    auxTag:"PQ ∥ BC → 닮음 1:3 → 넓이 1:9",
+    auxTag:"P, Q는 양쪽 삼각형의 무게중심!",
     ticks:[
       {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
       {type:"len",a:"A",b:"D",txt:"9cm",dy:-10},{type:"len",a:"C",b:"D",txt:"8cm",dx:18}
@@ -906,7 +909,7 @@ const PROBLEMS = [
     touchPairs:[["Q","R"]],
     hint1:"△PBC의 두 중점 Q와 R을 터치해서 중점선 QR을 확인하세요!",
     auxLines:[["Q","R"]],
-    auxTag:"QR = ½BC, 높이 ½h → ⅛□ABCD",
+    auxTag:"Q, R은 △PBC 두 변의 중점!",
     ticks:[
       {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
       {type:"tick",a:"D",b:"F",n:1},{type:"tick",a:"F",b:"C",n:1},
@@ -1140,15 +1143,18 @@ function renderGeoSVG(svgEl, prob, opts){
   drawDecor(prob.ticks);
   if(revealed) drawDecor(prob.revealTicks);
 
-  // 7. Visual ratio/value tags directly on the revealed diagram!
-  if(revealed && prob.revealTags){
-    prob.revealTags.forEach(t=>{
+  // 7. Given-only tags (always visible) & calculated reveal tags (ONLY after solved or 풀이 opened!)
+  const drawTags = (arr, isGiven) => {
+    if(!arr) return;
+    arr.forEach(t=>{
       const rx = tx(t.x, flipped), ry = t.y;
       const w = Math.max(22, t.txt.length * 8 + 10);
-      add("rect",{x:rx-w/2,y:ry-10,width:w,height:20,rx:6,fill:"rgba(255,255,255,.92)",stroke:"#f59e0b","stroke-width":1.4});
-      add("text",{x:rx,y:ry+1,fill:"#b45309","font-size":11.5,"font-weight":900,"text-anchor":"middle","dominant-baseline":"central"}, t.txt);
+      add("rect",{x:rx-w/2,y:ry-10,width:w,height:20,rx:6,fill:isGiven?"rgba(239,246,255,.95)":"rgba(255,255,255,.92)",stroke:isGiven?"#2563eb":"#f59e0b","stroke-width":1.4});
+      add("text",{x:rx,y:ry+1,fill:isGiven?"#1d4ed8":"#b45309","font-size":11.5,"font-weight":900,"text-anchor":"middle","dominant-baseline":"central"}, t.txt);
     });
-  }
+  };
+  drawTags(prob.givenTags, true);
+  if(opts.showCalcTags) drawTags(prob.revealTags, false);
 
   // 8. Interactive Vertex Dots & Hit Targets (ON TOP of edges!)
   const tapPts = prob.tapPts || [];
@@ -1354,6 +1360,7 @@ function renderAll(errMsg){
     stage: state.stage,
     auxShown: curPhase >= 2,
     revealed: curPhase >= 2,
+    showCalcTags: curPhase >= 3 || solOpen,
     flipped: state.flip,
     animateAux: animateAuxOnce,
     interactive: curPhase === 1,
@@ -1398,7 +1405,7 @@ function renderActionArea(prob){
   const solBtn = document.createElement("button");
   solBtn.className = "hint-toggle";
   solBtn.textContent = solOpen ? "풀이 닫기" : "💡 3줄 풀이";
-  solBtn.onclick = ()=>{ solOpen = !solOpen; renderActionArea(prob); };
+  solBtn.onclick = ()=>{ solOpen = !solOpen; renderAll(); };
   hd.appendChild(solBtn);
   area.appendChild(hd);
 
@@ -1686,8 +1693,8 @@ document.getElementById("btnRules").onclick = ()=>openModal("rulesModal");
 document.getElementById("btnOpenReport").onclick = openReportModal;
 document.getElementById("btnCompare").onclick = ()=>{
   openModal("cmpModal");
-  renderGeoSVG(document.getElementById("cmpSvg1"), PROBLEMS[0], {stage:2,auxShown:true,revealed:true,flipped:false});
-  renderGeoSVG(document.getElementById("cmpSvg2"), PROBLEMS[1], {stage:2,auxShown:true,revealed:true,flipped:false});
+  renderGeoSVG(document.getElementById("cmpSvg1"), PROBLEMS[0], {stage:2,auxShown:true,revealed:true,showCalcTags:true,flipped:false});
+  renderGeoSVG(document.getElementById("cmpSvg2"), PROBLEMS[1], {stage:2,auxShown:true,revealed:true,showCalcTags:true,flipped:false});
 };
 document.getElementById("btnResetProb").onclick = ()=>selectProblem(state.curId);
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
