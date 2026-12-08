@@ -113,6 +113,22 @@ button:disabled{opacity:.45;cursor:default}
 .p-chip .dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1}
 .p-chip.ok .dot{background:var(--green)}
 .p-chip.warn .dot{background:#f59e0b}
+.sub-filter{display:none;gap:5px;padding:0 0 7px;flex-wrap:wrap}
+.sub-filter.show{display:flex}
+.sf-btn{
+  min-height:28px;padding:0 10px;border-radius:999px;
+  background:#e8eefc;color:var(--mut);font-size:11.5px;font-weight:700;
+}
+.sf-btn.on{background:var(--ink);color:#fff}
+.rules-seg{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:4px;
+  background:#e4eaf8;padding:3px;border-radius:11px;margin-bottom:10px;
+}
+.rules-seg button{min-height:34px;border-radius:8px;font-size:12.5px;font-weight:900;color:var(--mut)}
+.rules-seg button.on{background:var(--blue);color:#fff}
+.rules-pane{display:none;gap:8px;font-size:13.2px;line-height:1.5}
+.rules-pane.on{display:grid}
+.sb-sec{grid-column:1 / -1;font-size:11px;font-weight:900;color:var(--mut);padding:3px 2px 1px;text-align:left}
 
 /* Main Card — fits in 1 screen! */
 .card{
@@ -315,12 +331,12 @@ svg#geo, svg.sp-svg{
   box-shadow:0 -4px 16px rgba(20,27,52,.06);
 }
 .botnav-in{
-  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);
-  padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));gap:6px;
+  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:5px;
 }
 .nav-btn{
   min-height:48px;border-radius:11px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:700;color:var(--mut);
+  align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:700;color:var(--mut);
 }
 .nav-btn .ico{font-size:17px;line-height:1}
 .nav-btn.on{background:var(--blue-soft);color:var(--blue)}
@@ -422,6 +438,7 @@ svg#geo, svg.sp-svg{
       <span class="m-cnt" id="missionCnt">0/7</span>
     </div>
   </div>
+  <div class="sub-filter" id="subFilter"></div>
   <div class="p-strip" id="pStrip"></div>
 
   <section class="card">
@@ -473,33 +490,52 @@ svg#geo, svg.sp-svg{
 <nav class="botnav">
   <div class="botnav-in">
     <button class="nav-btn on" data-tab="today"><span class="ico">🎯</span><span id="todayTabLbl">오늘 7</span></button>
-    <button class="nav-btn" data-tab="all"><span class="ico">📚</span><span id="allTabLbl">전체 28</span></button>
+    <button class="nav-btn" data-tab="sim"><span class="ico">📐</span><span id="simTabLbl">닮음 20</span></button>
+    <button class="nav-btn" data-tab="pyth"><span class="ico">🔺</span><span id="pythTabLbl">피타 8</span></button>
     <button class="nav-btn rep" id="btnOpenReport"><span class="ico">📊</span><span>제출</span></button>
   </div>
 </nav>
 
-<!-- Rules Modal -->
+<!-- Rules Modal (Separated: 닮음 보조선 vs 피타·증명 핵심) -->
 <div class="modal-bg" id="rulesModal">
   <div class="modal">
     <div class="modal-hd">
-      <h2 class="dh">보조선 긋기 핵심 규칙</h2>
+      <h2 class="dh">핵심 규칙 · 증명 공식</h2>
       <button class="close-x" data-close="rulesModal">✕</button>
     </div>
-    <div style="display:grid;gap:8px;font-size:13.5px;line-height:1.5">
-      <div style="background:var(--blue-soft);padding:11px;border-radius:12px">
-        <b style="color:var(--blue)">① 중점 2개 보이면</b> → <b>점 + 점 터치</b> (둘을 잇기!)
+    <div class="rules-seg" role="tablist">
+      <button type="button" class="on" data-rtab="sim">📐 닮음 보조선</button>
+      <button type="button" data-rtab="pyth">🔺 피타·증명 핵심</button>
+    </div>
+    <div class="rules-pane on" id="rulesPaneSim">
+      <div style="background:var(--blue-soft);padding:10px 11px;border-radius:12px">
+        <b style="color:var(--blue)">① 중점 2개 보이면</b> → <b>점 + 점 터치</b> (중점연결정리!)
       </div>
-      <div style="background:var(--red-soft);padding:11px;border-radius:12px">
+      <div style="background:var(--red-soft);padding:10px 11px;border-radius:12px">
         <b style="color:var(--red)">② 중점 1개 + 비율 보이면</b> → <b>중점 + 변 터치</b> (평행선!)
       </div>
-      <div style="background:#f5f3ff;padding:11px;border-radius:12px">
+      <div style="background:#f5f3ff;padding:10px 11px;border-radius:12px">
         <b style="color:var(--purple)">③ 3등분·대각선·중선 보이면</b> → <b>꼭짓점 잇기</b> (숨은 무게중심!)
       </div>
-      <div style="background:var(--gold-soft);padding:11px;border-radius:12px">
+      <div style="background:var(--gold-soft);padding:10px 11px;border-radius:12px">
         <b style="color:#b45309">④ 내각·외각 이등분선 증명</b> → 둘 다 <b>점 C + 변 AD 터치</b> (평행선 → 이등변!)
       </div>
-      <div style="background:var(--green-soft);padding:11px;border-radius:12px">
-        <b style="color:var(--green)">⑤ 유클리드·피타고라스 증명</b> → 합동·같은 넓이 도형은 <b>꼭짓점 3~4개 터치!</b> 직각·평행 보조선은 <b>점 + 변 터치!</b>
+      <div style="background:var(--green-soft);padding:10px 11px;border-radius:12px">
+        <b style="color:var(--green)">⑤ 평행사변형·사각형 중점</b> → <b>대각선 긋기!</b> (넓이비 1:4 · 대각선 3등분 · 둘레 = AC + BD)
+      </div>
+    </div>
+    <div class="rules-pane" id="rulesPanePyth">
+      <div style="background:var(--red-soft);padding:10px 11px;border-radius:12px">
+        <b style="color:var(--red)">① 유클리드 증명 (∠C=90°)</b> → 평행선 등적 → <b>SAS 합동</b>(△ABE≡△AFC, △ABH≡△GBC) → 평행선 등적 ⇒ <b>□ACDE=□AFML, □BHIC=□LMGB</b>
+      </div>
+      <div style="background:var(--blue-soft);padding:10px 11px;border-radius:12px">
+        <b style="color:var(--blue)">② 피타고라스 · 바스카라</b> → (a+b)² = c² + 2ab / c² = 2ab + (b-a)² ⇒ <b>a² + b² = c²</b>
+      </div>
+      <div style="background:var(--gold-soft);padding:10px 11px;border-radius:12px">
+        <b style="color:#b45309">③ 도형 성질 3종</b> → 내부선분 <b>DE²+BC²=BE²+CD²</b> · 직사각형 점 P <b>AP²+CP²=BP²+DP²</b>(평행선) · 등변사다리꼴 양쪽 수선(<b>÷2 주의!</b>)
+      </div>
+      <div style="background:var(--green-soft);padding:10px 11px;border-radius:12px">
+        <b style="color:var(--green)">④ 빗변 수선 소공식 &amp; 히포크라테스</b> → <b>c²=ax, b²=ay, h²=xy, ah=bc</b> · 두 초승달 합 = <b>△ABC = ½ab</b> (π 계산 금지!)
       </div>
     </div>
   </div>
@@ -914,7 +950,7 @@ const PROBLEMS = [
     sol:["① C와 F 연결 → P는 △AFC의 무게중심","② △AFC = 6 × △PEF (6등분 조각)","③ AB:AF = 3:2 → △ABC = 6 × 3/2 = 9배"]
   },
   {
-    id:"b5", tab:"boss", short:"유형12", sheetTag:"유형12(30·27·33번)", title:"유형 12 · 직사각형 속 무게중심",
+    id:"b5", tab:"boss", subGroup:"quad", short:"유형12", sheetTag:"유형12(30·27·33번)", title:"유형 12 · 직사각형 속 무게중심",
     conds:["직사각형","BM = MC","BC=9, CD=6"], ask:"□BMPO = ?",
     pts:{A:[72,54],D:[288,54],C:[288,198],B:[72,198],O:[180,126],M:[180,198],P:[216,150]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["D","M"]],
@@ -1028,7 +1064,7 @@ const PROBLEMS = [
     sol:["① 중점삼각형 △DEF → I는 BE 중점 (BI = 3)","② G는 무게중심 (GE = 2) → 남은 IG = 1","③ BI : IG : GE = 3 : 1 : 2 → BI : IG = 3 : 1"]
   },
   {
-    id:"b9", tab:"boss", short:"유형16", sheetTag:"유형16(36번)", title:"유형 16 · 직사각형 쌍둥이 무게중심",
+    id:"b9", tab:"boss", subGroup:"quad", short:"유형16", sheetTag:"유형16(36번)", title:"유형 16 · 직사각형 쌍둥이 무게중심",
     conds:["직사각형","BM = MC","9 × 8"], ask:"△OPQ = ?",
     pts:{A:[78,44],D:[282,44],C:[282,206],B:[78,206],O:[180,125],M:[180,206],P:[146,152],Q:[214,152]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["A","M"],["D","M"]],
@@ -1056,7 +1092,7 @@ const PROBLEMS = [
     sol:["① P, Q는 △ABC, △DBC의 무게중심 → OP : OB = 1 : 3","② △OPQ ∽ △OBC 넓이비 = 1² : 3² = 1 : 9","③ △OBC = ¼×72 = 18 → △OPQ = 18 ÷ 9 = 2 cm²"]
   },
   {
-    id:"b10", tab:"boss", short:"유형17", sheetTag:"유형17(46번)", title:"유형 17 · 평행사변형 중점 3개",
+    id:"b10", tab:"boss", subGroup:"quad", short:"유형17", sheetTag:"유형17(46번)", title:"유형 17 · 평행사변형 중점 3개",
     noAux:true,
     conds:["□ABCD = 104","중점 E, F, P"], ask:"△PQR = ?",
     pts:{A:[102,52],D:[302,52],C:[258,204],B:[58,204],E:[80,128],F:[280,128],P:[202,52],Q:[130,128],R:[230,128]},
@@ -1086,9 +1122,94 @@ const PROBLEMS = [
     ansOk:"13 cm²",
     sol:["① E, F 중점 → Q, R은 PB, PC 중점 (1 : 2 닮음)","② △PQR = ¼△PBC = ¼ × (½□ABCD) = ⅛□ABCD","③ 104 ÷ 8 = 13 cm²"]
   },
-  /* ---------- 추가 핵심: 유클리드 꼭짓점 찍기(2) + 사각형 중점 연결(3) + 피타고라스 공식·증명(6) ---------- */
+  /* ---------- 사각형·평행사변형 중점 연결 3종 (닮음·사각형 영역: 유형 18~20) ---------- */
   {
-    id:"e1", tab:"boss", short:"유형18", sheetTag:"유형18(유클리드-합동꼭짓점)", title:"유형 18 · 유클리드 합동 삼각형 찾기",
+    id:"m1", tab:"boss", subGroup:"quad", short:"유형18", sheetTag:"유형18(평행사변형-중점삼각형3/8)", title:"유형 18 · 평행사변형 중점 삼각형 넓이",
+    conds:["□ABCD = 48","중점 M, N"], ask:"△AMN = ?",
+    pts:{A:[96,48],D:[296,48],C:[256,204],B:[56,204],M:[156,204],N:[276,126]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","M"],["A","N"],["M","N"]],
+    tapPts:["A","B","C","D","M","N"],
+    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
+    redDots:["B","D"],
+    touchPairs:[["B","D"]],
+    hint1:"△MCN의 비율을 한눈에 보려면 대각선 BD를 그으세요! (B + D 터치)",
+    auxLines:[["B","D"]],
+    auxTag:"대각선 BD → △MCN ∽ △BCD (1 : 2)!",
+    ticks:[
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
+      {type:"tick",a:"D",b:"N",n:2},{type:"tick",a:"N",b:"C",n:2}
+    ],
+    givenPolys:[{pts:["A","M","N"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}],
+    revealPolys:[
+      {pts:["A","M","N"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
+      {pts:["M","C","N"],fill:"rgba(225,29,72,.22)",stroke:"#e11d48"}
+    ],
+    revealTags:[{x:108,y:166,txt:"¼"},{x:220,y:80,txt:"¼"},{x:224,y:178,txt:"⅛"}],
+    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],M:[0,16],N:[14,2]},
+    auxLabels:[],
+    ansQ:"△AMN의 넓이는?",
+    ansOpts:["12 cm²","15 cm²","18 cm²","24 cm²"],
+    ansOk:"18 cm²",
+    sol:["① 대각선 BD → △BCD = ½, M·N 중점이므로 △MCN = ¼×½ = ⅛","② △ABM = ¼, △ADN = ¼ → 바깥 3조각 합 = ¼+¼+⅛ = ⅝","③ △AMN = ⅜ × 48 = 18 cm²"]
+  },
+  {
+    id:"m2", tab:"boss", subGroup:"quad", short:"유형19", sheetTag:"유형19(평행사변형-대각선3등분)", title:"유형 19 · 평행사변형 중점과 대각선 3등분",
+    conds:["평행사변형","중점 M, N","BD = 18"], ask:"PQ = ?",
+    pts:{A:[96,48],D:[296,48],C:[256,204],B:[56,204],M:[156,204],N:[276,126],P:[136,152],Q:[216,100],O:[176,126]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["B","D"],["A","M"],["A","N"]],
+    tapPts:["A","B","C","D","M","N","P","Q"],
+    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
+    redDots:["A","C"],
+    touchPairs:[["A","C"]],
+    hint1:"대각선 AC를 그어 양쪽 무게중심 P, Q를 깨우세요! (A + C 터치)",
+    auxLines:[["A","C"]],
+    auxTag:"대각선 AC → P, Q는 양쪽 삼각형의 무게중심!",
+    ticks:[
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
+      {type:"tick",a:"D",b:"N",n:2},{type:"tick",a:"N",b:"C",n:2}
+    ],
+    revealPolys:[
+      {pts:["A","B","C"],fill:"rgba(251,191,36,.22)",stroke:"#d97706"},
+      {pts:["A","C","D"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}
+    ],
+    revealTags:[{x:176,y:106,txt:"⅓ × 18"}],
+    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],M:[0,16],N:[14,2],P:[-12,-6],Q:[-4,-14],O:[0,16]},
+    auxLabels:["O"],
+    ansQ:"PQ의 길이는?",
+    ansOpts:["4 cm","6 cm","8 cm","9 cm"],
+    ansOk:"6 cm",
+    sol:["① 대각선 AC 긋기 → 교점 O는 BD·AC의 중점","② P, Q는 △ABC, △ACD의 무게중심 → BP = PQ = QD (3등분)","③ PQ = ⅓ × 18 = 6 cm"]
+  },
+  {
+    id:"m3", tab:"boss", subGroup:"quad", short:"유형20", sheetTag:"유형20(42번-사각형네중점)", title:"유형 20 · 사각형 네 중점 연결 둘레",
+    conds:["네 변 중점 P,Q,R,S","□PQRS 둘레 = 32","AC = 14"], ask:"BD = ?",
+    pts:{A:[124,42],D:[272,56],C:[292,208],B:[68,198],P:[96,120],Q:[180,203],R:[282,132],S:[198,49]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["P","Q"],["Q","R"],["R","S"],["S","P"],["A","C"]],
+    tapPts:["A","B","C","D","P","Q","R","S"],
+    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
+    redDots:["B","D"],
+    touchPairs:[["B","D"]],
+    hint1:"PS와 QR 길이를 알기 위해 나머지 대각선 BD를 그으세요! (B + D 터치)",
+    auxLines:[["B","D"]],
+    auxTag:"대각선 BD → 네 변을 중점연결정리로 연결해 보세요!",
+    ticks:[
+      {type:"tick",a:"A",b:"P",n:1},{type:"tick",a:"P",b:"B",n:1},
+      {type:"tick",a:"B",b:"Q",n:2},{type:"tick",a:"Q",b:"C",n:2},
+      {type:"tick",a:"C",b:"R",n:1},{type:"tick",a:"R",b:"D",n:1},
+      {type:"tick",a:"D",b:"S",n:2},{type:"tick",a:"S",b:"A",n:2}
+    ],
+    revealPolys:[{pts:["P","Q","R","S"],fill:"rgba(251,191,36,.28)",stroke:"#d97706"}],
+    revealTags:[{x:186,y:126,txt:"AC+BD=32"}],
+    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],P:[-14,0],Q:[0,15],R:[14,2],S:[0,-14]},
+    auxLabels:[],
+    ansQ:"BD의 길이는?",
+    ansOpts:["16 cm","17 cm","18 cm","20 cm"],
+    ansOk:"18 cm",
+    sol:["① PQ = RS = ½AC = 7cm (중점연결정리)","② 대각선 BD 긋기 → PS = QR = ½BD","③ 둘레 = AC + BD = 32 → BD = 32 - 14 = 18 cm"]
+  },
+  /* ---------- 피타고라스·유클리드 공식 & 증명 8종 (피타·증명 영역: 유형 21~28) ---------- */
+  {
+    id:"e1", tab:"boss", domain:"pyth", short:"유형21", sheetTag:"유형21(유클리드-합동꼭짓점)", title:"유형 21 · 유클리드 합동 삼각형 찾기",
     conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABE와 합동인 삼각형?", ask:"합동 조건은?",
     pts:{
       A:[132.5,132], B:[227.5,132], L:[193.3,132], C:[193.3,86.4],
@@ -1139,7 +1260,7 @@ const PROBLEMS = [
     sol:["① AE = AC (□ACDE 정사각형), AB = AF (□AFGB 정사각형)","② 끼인각 ∠EAB = 90° + ∠BAC = ∠CAF","③ 두 변과 끼인각이 같으므로 △ABE ≡ △AFC (SAS 합동)"]
   },
   {
-    id:"e2", tab:"boss", short:"유형19", sheetTag:"유형19(유클리드-넓이체인)", title:"유형 19 · 유클리드 넓이 변환 4단계",
+    id:"e2", tab:"boss", domain:"pyth", short:"유형22", sheetTag:"유형22(유클리드-넓이체인)", title:"유형 22 · 유클리드 넓이 변환 4단계",
     conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"□ACDE 넓이 변환 4단계!", ask:"□ACDE와 넓이 같은 사각형?",
     pts:{
       A:[132.5,132], B:[227.5,132], L:[193.3,132], C:[193.3,86.4],
@@ -1230,92 +1351,7 @@ const PROBLEMS = [
     sol:["① △ACE = △ABE (AE∥CB) ≡ △AFC (SAS) = △AFL (AF∥CM)","② □ACDE = 2△ACE = 2△AFL = □AFML","③ 따라서 AC² = □AFML (반대쪽은 BC² = □LMGB)"]
   },
   {
-    id:"m1", tab:"boss", short:"유형20", sheetTag:"유형20(평행사변형-중점삼각형3/8)", title:"유형 20 · 평행사변형 중점 삼각형 넓이",
-    conds:["□ABCD = 48","중점 M, N"], ask:"△AMN = ?",
-    pts:{A:[96,48],D:[296,48],C:[256,204],B:[56,204],M:[156,204],N:[276,126]},
-    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","M"],["A","N"],["M","N"]],
-    tapPts:["A","B","C","D","M","N"],
-    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
-    redDots:["B","D"],
-    touchPairs:[["B","D"]],
-    hint1:"△MCN의 비율을 한눈에 보려면 대각선 BD를 그으세요! (B + D 터치)",
-    auxLines:[["B","D"]],
-    auxTag:"대각선 BD → △MCN ∽ △BCD (1 : 2)!",
-    ticks:[
-      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
-      {type:"tick",a:"D",b:"N",n:2},{type:"tick",a:"N",b:"C",n:2}
-    ],
-    givenPolys:[{pts:["A","M","N"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}],
-    revealPolys:[
-      {pts:["A","M","N"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
-      {pts:["M","C","N"],fill:"rgba(225,29,72,.22)",stroke:"#e11d48"}
-    ],
-    revealTags:[{x:108,y:166,txt:"¼"},{x:220,y:80,txt:"¼"},{x:224,y:178,txt:"⅛"}],
-    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],M:[0,16],N:[14,2]},
-    auxLabels:[],
-    ansQ:"△AMN의 넓이는?",
-    ansOpts:["12 cm²","15 cm²","18 cm²","24 cm²"],
-    ansOk:"18 cm²",
-    sol:["① 대각선 BD → △BCD = ½, M·N 중점이므로 △MCN = ¼×½ = ⅛","② △ABM = ¼, △ADN = ¼ → 바깥 3조각 합 = ¼+¼+⅛ = ⅝","③ △AMN = ⅜ × 48 = 18 cm²"]
-  },
-  {
-    id:"m2", tab:"boss", short:"유형21", sheetTag:"유형21(평행사변형-대각선3등분)", title:"유형 21 · 평행사변형 중점과 대각선 3등분",
-    conds:["평행사변형","중점 M, N","BD = 18"], ask:"PQ = ?",
-    pts:{A:[96,48],D:[296,48],C:[256,204],B:[56,204],M:[156,204],N:[276,126],P:[136,152],Q:[216,100],O:[176,126]},
-    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["B","D"],["A","M"],["A","N"]],
-    tapPts:["A","B","C","D","M","N","P","Q"],
-    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
-    redDots:["A","C"],
-    touchPairs:[["A","C"]],
-    hint1:"대각선 AC를 그어 양쪽 무게중심 P, Q를 깨우세요! (A + C 터치)",
-    auxLines:[["A","C"]],
-    auxTag:"대각선 AC → P, Q는 양쪽 삼각형의 무게중심!",
-    ticks:[
-      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
-      {type:"tick",a:"D",b:"N",n:2},{type:"tick",a:"N",b:"C",n:2}
-    ],
-    revealPolys:[
-      {pts:["A","B","C"],fill:"rgba(251,191,36,.22)",stroke:"#d97706"},
-      {pts:["A","C","D"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}
-    ],
-    revealTags:[{x:176,y:106,txt:"⅓ × 18"}],
-    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],M:[0,16],N:[14,2],P:[-12,-6],Q:[-4,-14],O:[0,16]},
-    auxLabels:["O"],
-    ansQ:"PQ의 길이는?",
-    ansOpts:["4 cm","6 cm","8 cm","9 cm"],
-    ansOk:"6 cm",
-    sol:["① 대각선 AC 긋기 → 교점 O는 BD·AC의 중점","② P, Q는 △ABC, △ACD의 무게중심 → BP = PQ = QD (3등분)","③ PQ = ⅓ × 18 = 6 cm"]
-  },
-  {
-    id:"m3", tab:"boss", short:"유형22", sheetTag:"유형22(42번-사각형네중점)", title:"유형 22 · 사각형 네 중점 연결 둘레",
-    conds:["네 변 중점 P,Q,R,S","□PQRS 둘레 = 32","AC = 14"], ask:"BD = ?",
-    pts:{A:[124,42],D:[272,56],C:[292,208],B:[68,198],P:[96,120],Q:[180,203],R:[282,132],S:[198,49]},
-    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["P","Q"],["Q","R"],["R","S"],["S","P"],["A","C"]],
-    tapPts:["A","B","C","D","P","Q","R","S"],
-    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
-    redDots:["B","D"],
-    touchPairs:[["B","D"]],
-    hint1:"PS와 QR 길이를 알기 위해 나머지 대각선 BD를 그으세요! (B + D 터치)",
-    auxLines:[["B","D"]],
-    auxTag:"대각선 BD → 네 변을 중점연결정리로 연결해 보세요!",
-    ticks:[
-      {type:"tick",a:"A",b:"P",n:1},{type:"tick",a:"P",b:"B",n:1},
-      {type:"tick",a:"B",b:"Q",n:2},{type:"tick",a:"Q",b:"C",n:2},
-      {type:"tick",a:"C",b:"R",n:1},{type:"tick",a:"R",b:"D",n:1},
-      {type:"tick",a:"D",b:"S",n:2},{type:"tick",a:"S",b:"A",n:2}
-    ],
-    revealPolys:[{pts:["P","Q","R","S"],fill:"rgba(251,191,36,.28)",stroke:"#d97706"}],
-    revealTags:[{x:186,y:126,txt:"AC+BD=32"}],
-    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],P:[-14,0],Q:[0,15],R:[14,2],S:[0,-14]},
-    auxLabels:[],
-    ansQ:"BD의 길이는?",
-    ansOpts:["16 cm","17 cm","18 cm","20 cm"],
-    ansOk:"18 cm",
-    sol:["① PQ = RS = ½AC = 7cm (중점연결정리)","② 대각선 BD 긋기 → PS = QR = ½BD","③ 둘레 = AC + BD = 32 → BD = 32 - 14 = 18 cm"]
-  },
-  /* ---------- 피타고라스 핵심 공식 & 증명 6종 (학습지 연동!) ---------- */
-  {
-    id:"py1", tab:"boss", short:"유형23", sheetTag:"유형23(피타·바스카라증명)", title:"유형 23 · 피타고라스·바스카라 넓이 증명",
+    id:"py1", tab:"boss", domain:"pyth", short:"유형23", sheetTag:"유형23(피타·바스카라증명)", title:"유형 23 · 피타고라스·바스카라 넓이 증명",
     conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], ask:"(a+b)² = a² + [ ? ] + b²",
     pts:{
       E:[90,35], D:[270,35], C:[270,215], F:[90,215],
@@ -1364,7 +1400,7 @@ const PROBLEMS = [
     sol:["① 전체 넓이 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(4×½ab = 2ab)","② (a+b)² = a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 a² + b² = c²!"]
   },
   {
-    id:"py2", tab:"boss", short:"유형24", sheetTag:"유형24(피타-내부선분성질)", title:"유형 24 · 직각삼각형 내부 선분 성질",
+    id:"py2", tab:"boss", domain:"pyth", short:"유형24", sheetTag:"유형24(피타-내부선분성질)", title:"유형 24 · 직각삼각형 내부 선분 성질",
     conds:["∠A = 90°","D∈AB, E∈AC"], ask:"DE² + BC² = ?",
     pts:{A:[146.4,90.8], B:[60,206], C:[300,206], D:[104.9,146.1], E:[215.5,142.6]},
     baseLines:[["A","B"],["B","C"],["C","A"],["D","E"]],
@@ -1389,7 +1425,7 @@ const PROBLEMS = [
     sol:["① DE² + BC² = (AD² + AE²) + (AB² + AC²)","② 짝을 바꾸면 (AE² + AB²) + (AD² + AC²)","③ △ABE, △ADC에서 BE² + CD²과 항상 같아요!"]
   },
   {
-    id:"py3", tab:"boss", short:"유형25", sheetTag:"유형25(피타-직사각형점P)", title:"유형 25 · 직사각형 내부 한 점 P 증명",
+    id:"py3", tab:"boss", domain:"pyth", short:"유형25", sheetTag:"유형25(피타-직사각형점P)", title:"유형 25 · 직사각형 내부 한 점 P 증명",
     conds:["직사각형 ABCD","내부 한 점 P"], ask:"AP² + CP² = ?",
     pts:{A:[72,46], D:[288,46], C:[288,204], B:[72,204], P:[146,112], H:[146,46], F:[146,204], E:[72,112], G:[288,112]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["P","A"],["P","B"],["P","C"],["P","D"]],
@@ -1422,7 +1458,7 @@ const PROBLEMS = [
     sol:["① 점 P를 지나 변에 평행한 HF, EG 긋기","② AP² + CP² = (AH² + HP²) + (PG² + GC²)","③ AH=BF, HP=DG, GC=PF이므로 BP² + DP²과 같아요!"]
   },
   {
-    id:"py4", tab:"boss", short:"유형26", sheetTag:"유형26(피타-빗변수선소공식)", title:"유형 26 · 빗변에 내린 수선 (소공식)",
+    id:"py4", tab:"boss", domain:"pyth", short:"유형26", sheetTag:"유형26(피타-빗변수선소공식)", title:"유형 26 · 빗변에 내린 수선 (소공식)",
     conds:["∠A = 90°","AB=c, AC=b, BC=a"], ask:"c² = ? (△ABC ∽ △HBA)",
     pts:{B:[60,202], C:[300,202], H:[146.4,202], A:[146.4,86.8]},
     baseLines:[["A","B"],["B","C"],["C","A"]],
@@ -1460,7 +1496,7 @@ const PROBLEMS = [
     sol:["① 수선 AH ⊥ BC → △ABC ∽ △HBA (AA 닮음)","② 대응변 비 c : x = a : c","③ 외항의 곱 = 내항의 곱 → c² = ax!"]
   },
   {
-    id:"py5", tab:"boss", short:"유형27", sheetTag:"유형27(히포크라테스원)", title:"유형 27 · 히포크라테스의 원 넓이",
+    id:"py5", tab:"boss", domain:"pyth", short:"유형27", sheetTag:"유형27(히포크라테스원)", title:"유형 27 · 히포크라테스의 원 넓이",
     conds:["∠C = 90°","세 반원 S₁, S₂, S₃"], ask:"색칠한 두 초승달 넓이의 합?",
     pts:{
       B:[95,198], A:[265,198], C:[156.2,116.4],
@@ -1505,7 +1541,7 @@ const PROBLEMS = [
     sol:["① 세 반원에서 S₁ + S₂ = ⅛π(a²+b²) = ⅛πc² = S₃","② 초승달 합 = (S₁ + S₂) + △ABC - S₃","③ S₁+S₂와 S₃가 소거되어 항상 △ABC = ½ab!"]
   },
   {
-    id:"py6", tab:"boss", short:"유형28", sheetTag:"유형28(피타-등변사다리꼴)", title:"유형 28 · 등변사다리꼴 양쪽 수선",
+    id:"py6", tab:"boss", domain:"pyth", short:"유형28", sheetTag:"유형28(피타-등변사다리꼴)", title:"유형 28 · 등변사다리꼴 양쪽 수선",
     conds:["AD ∥ BC","AB = DC = 15","AD = 7, BC = 25"], ask:"□ABCD = ?",
     pts:{A:[124,62], D:[236,62], B:[58,200], C:[302,200], H:[124,200], K:[236,200]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"]],
@@ -2296,7 +2332,7 @@ function loadState(){
     if(!s.days) s.days = {};
     if(!s.prog) s.prog = {};
     if(s.tab === "proof" || s.tab === "clinic") s.tab = "today";
-    else if(s.tab !== "today" && s.tab !== "all") s.tab = "all";
+    else if(s.tab === "all" || (s.tab !== "today" && s.tab !== "sim" && s.tab !== "pyth")) s.tab = "sim";
     // Daytime auto-advance to today if missionDate is older than yesterday (or yesterday during daytime >= 05:00)
     const t = todayStr(), y = yesterdayStr();
     if(!isLateNight() && s.missionDate !== t){
@@ -2352,6 +2388,7 @@ let polyStepIdx = 0; // active step index for prob.polySteps
 let polySel = []; // selected vertices for current polyStep
 let wrongFlash = null; // {type:'pair'|'edge'|'poly', a, b, pts}
 let wrongFlashTimer = null;
+let simFilter = "all"; // "all" | "aux" | "quad" (sub-filter inside 닮음 tab)
 let wrongTriedKeys = new Set(); // prevent double-counting same mistake
 let curRunMistakes = 0;
 let probStartTs = Date.now();
@@ -2801,11 +2838,20 @@ function renderGeoSVG(svgEl, prob, opts){
 /* =====================================================================
    Main Problem Interaction
    ===================================================================== */
+function probDomain(p){
+  return p && p.domain === "pyth" ? "pyth" : "sim";
+}
 function getTabProblems(){
   if(state.tab === "today"){
     return TODAY_CORE_IDS.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
   }
-  return PROBLEMS;
+  if(state.tab === "pyth"){
+    return PROBLEMS.filter(p => probDomain(p) === "pyth");
+  }
+  const simAll = PROBLEMS.filter(p => probDomain(p) === "sim");
+  if(simFilter === "quad") return simAll.filter(p => p.subGroup === "quad");
+  if(simFilter === "aux") return simAll.filter(p => p.subGroup !== "quad");
+  return simAll;
 }
 function getCurrentProblem(){
   const base = PROBLEMS.find(p => p.id === state.curId) || PROBLEMS[0];
@@ -2832,9 +2878,13 @@ function fireConfetti(){
 
 function updateNavLabels(){
   const tEl = document.getElementById("todayTabLbl");
-  const aEl = document.getElementById("allTabLbl");
+  const sEl = document.getElementById("simTabLbl");
+  const pEl = document.getElementById("pythTabLbl");
+  const simCnt = PROBLEMS.filter(p => probDomain(p) === "sim").length;
+  const pythCnt = PROBLEMS.filter(p => probDomain(p) === "pyth").length;
   if(tEl) tEl.textContent = `오늘 ${TODAY_CORE_IDS.length}`;
-  if(aEl) aEl.textContent = `전체 ${PROBLEMS.length}`;
+  if(sEl) sEl.textContent = `닮음 ${simCnt}`;
+  if(pEl) pEl.textContent = `피타 ${pythCnt}`;
 }
 
 function renderStrip(){
@@ -2872,8 +2922,39 @@ function renderStrip(){
     mCnt.textContent = `${mp.doneCnt}/${mp.total}`;
   }
 
+  // Sub-filter pills inside 닮음 tab (전체 / 닮음 보조선 / 사각형 중점 집중)
+  const sfBox = document.getElementById("subFilter");
+  if(sfBox){
+    if(state.tab === "sim"){
+      const simAll = PROBLEMS.filter(p => probDomain(p) === "sim");
+      const quadCnt = simAll.filter(p => p.subGroup === "quad").length;
+      const auxCnt = simAll.length - quadCnt;
+      sfBox.className = "sub-filter show";
+      sfBox.innerHTML = "";
+      [
+        {k:"all", lbl:`전체 ${simAll.length}`},
+        {k:"aux", lbl:`닮음 보조선 ${auxCnt}`},
+        {k:"quad", lbl:`사각형 중점 ${quadCnt}`}
+      ].forEach(item=>{
+        const fb = document.createElement("button");
+        fb.className = "sf-btn" + (simFilter === item.k ? " on" : "");
+        fb.textContent = item.lbl;
+        fb.onclick = ()=>{
+          simFilter = item.k;
+          const nextList = getTabProblems();
+          const target = nextList.find(p => !day.done[p.id]) || nextList[0];
+          if(target) selectProblem(target.id);
+        };
+        sfBox.appendChild(fb);
+      });
+    } else {
+      sfBox.className = "sub-filter";
+      sfBox.innerHTML = "";
+    }
+  }
+
   const list = getTabProblems();
-  if(!list.some(p => p.id === state.curId)) state.curId = list[0].id;
+  if(list.length && !list.some(p => p.id === state.curId)) state.curId = list[0].id;
   const strip = document.getElementById("pStrip");
   strip.innerHTML = "";
   list.forEach(p=>{
@@ -3309,7 +3390,8 @@ function goNextProblem(){
     // All types cleared — keep rolling fresh random-number problems endlessly!
     const pool = PROBLEMS.filter(p => VARIANT_BUILDERS[p.id] && p.id !== state.curId);
     const pick = pool[Math.floor(Math.random() * pool.length)] || PROBLEMS[0];
-    state.tab = "all";
+    state.tab = probDomain(pick);
+    if(state.tab === "sim") simFilter = "all";
     selectProblem(pick.id);
     showToast("🎲 새 숫자 보너스 문제! 계속 도전해요!");
     return;
@@ -3325,15 +3407,24 @@ function goNextProblem(){
     }
     const nextUnsolved = PROBLEMS.find(p => !day.done[p.id]);
     if(nextUnsolved){
-      state.tab = "all";
+      state.tab = probDomain(nextUnsolved);
+      if(state.tab === "sim") simFilter = "all";
       selectProblem(nextUnsolved.id);
-      showToast(`📚 전체 ${PROBLEMS.length} 탭 · 추가 문제 도전!`);
+      showToast(state.tab === "pyth" ? "🔺 피타·증명 탭으로 이동했어요!" : "📐 닮음·사각형 추가 문제 도전!");
     }
   } else {
+    const nextInTab = list.find(p => !day.done[p.id]);
+    if(nextInTab){
+      selectProblem(nextInTab.id);
+      showToast("🏆 이 영역의 남은 문제로 이동했어요!");
+      return;
+    }
     const nextUnsolved = PROBLEMS.find(p => !day.done[p.id]);
     if(nextUnsolved){
+      state.tab = probDomain(nextUnsolved);
+      if(state.tab === "sim") simFilter = "all";
       selectProblem(nextUnsolved.id);
-      showToast("🏆 아직 안 푼 문제로 바로 이동했어요!");
+      showToast(state.tab === "pyth" ? "🔺 피타·증명 영역으로 이어서 도전해요!" : "📐 닮음·사각형 영역으로 이어서 도전해요!");
     } else {
       state.tab = "today";
       selectProblem(TODAY_CORE_IDS[0]);
@@ -3449,18 +3540,20 @@ function buildReportData(dateKey = state.missionDate){
   const mins = Math.floor(day.sec / 60), secs = day.sec % 60;
   const timeStr = mins > 0 ? `${mins}분 ${secs}초` : `${secs}초`;
 
+  const fmtGroup = (arr) => arr.map(p=>{
+    const tag = p.sheetTag || p.short;
+    if(!day.done[p.id]) return `${tag}:-`;
+    const m = day.mistakes[p.id] || 0;
+    return m === 0 ? `${tag}:O` : `${tag}:△${m}`;
+  }).join(" / ");
   const byTab = (t) => {
     const arr = PROBLEMS.filter(p => p.tab === t);
     const done = arr.filter(p => day.done[p.id]).length;
-    const detail = arr.map(p=>{
-      const tag = p.sheetTag || p.short;
-      if(!day.done[p.id]) return `${tag}:-`;
-      const m = day.mistakes[p.id] || 0;
-      return m === 0 ? `${tag}:O` : `${tag}:△${m}`;
-    }).join(" / ");
-    return {done, total:arr.length, detail};
+    return {done, total:arr.length, detail:fmtGroup(arr)};
   };
   const rProof = byTab("proof"), rClinic = byTab("clinic"), rBoss = byTab("boss");
+  const rSimExtra = fmtGroup(PROBLEMS.filter(p => p.tab === "boss" && probDomain(p) === "sim"));
+  const rPyth = fmtGroup(PROBLEMS.filter(p => probDomain(p) === "pyth"));
 
   const weakSorted = PROBLEMS
     .filter(p => (day.mistakes[p.id] || 0) > 0)
@@ -3482,7 +3575,8 @@ function buildReportData(dateKey = state.missionDate){
 ⏱ ${timeStr} | 백지 ${stage3Cnt}/${PROBLEMS.length}${state.flip?" (반전ON)":""} | 달성: ${solvedLabel} (1트 ${acc}%)
 [오늘-증명] ${rProof.detail}
 [오늘-핵심] ${rClinic.detail}
-[추가심화] ${rBoss.detail}
+[닮음·사각형] ${rSimExtra}
+[피타·증명] ${rPyth}
 👉 복습: ${weakSheet.length ? weakSheet.join(", ") : "없음 (완벽!)"}`;
 
   return {
@@ -3511,22 +3605,33 @@ function openReportModal(){
     `🎯 ${d.mLbl} 오늘${d.missionTotal} <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/${PROBLEMS.length}</b> (총 <b>${d.solveCount}회</b> · 백지 <b>${d.stage3Cnt}/${PROBLEMS.length}</b>)<br>` +
     `👉 실수한 유형: <b>${d.weakStudent}</b>`;
 
-  // 28-stamp collection board (tapping any cell jumps straight to that problem!)
+  // 28-stamp collection board grouped by 닮음·사각형 vs 피타·증명!
   const board = document.getElementById("stampBoard");
   board.innerHTML = "";
-  PROBLEMS.forEach(p=>{
-    const done = !!day.done[p.id];
-    const m = day.mistakes[p.id] || 0;
-    const cell = document.createElement("button");
-    cell.className = "sb-cell" + (done ? (m === 0 ? " ok" : " warn") : "");
-    cell.textContent = (done ? (m === 0 ? "✓ " : "△ ") : "") + p.short;
-    cell.onclick = ()=>{
-      closeModal("reportModal");
-      state.tab = TODAY_CORE_IDS.includes(p.id) ? "today" : "all";
-      selectProblem(p.id);
-    };
-    board.appendChild(cell);
-  });
+  const appendSection = (label, arr) => {
+    const hd = document.createElement("div");
+    hd.className = "sb-sec";
+    hd.textContent = label;
+    board.appendChild(hd);
+    arr.forEach(p=>{
+      const done = !!day.done[p.id];
+      const m = day.mistakes[p.id] || 0;
+      const cell = document.createElement("button");
+      cell.className = "sb-cell" + (done ? (m === 0 ? " ok" : " warn") : "");
+      cell.textContent = (done ? (m === 0 ? "✓ " : "△ ") : "") + p.short;
+      cell.onclick = ()=>{
+        closeModal("reportModal");
+        state.tab = TODAY_CORE_IDS.includes(p.id) ? "today" : probDomain(p);
+        if(state.tab === "sim") simFilter = "all";
+        selectProblem(p.id);
+      };
+      board.appendChild(cell);
+    });
+  };
+  const simProbs = PROBLEMS.filter(p => probDomain(p) === "sim");
+  const pythProbs = PROBLEMS.filter(p => probDomain(p) === "pyth");
+  appendSection(`📐 닮음·사각형 (${simProbs.filter(p=>day.done[p.id]).length}/${simProbs.length})`, simProbs);
+  appendSection(`🔺 피타·증명 (${pythProbs.filter(p=>day.done[p.id]).length}/${pythProbs.length})`, pythProbs);
 
   document.getElementById("sheetStatus").textContent = day.submitted
     ? "✅ 이미 제출한 미션입니다 (추가로 풀고 다시 제출해도 업데이트돼요!)"
@@ -3603,7 +3708,19 @@ document.getElementById("btnFlip").onclick = ()=>{
   showToast(state.flip ? "🔄 좌우 반전 ON" : "원래 방향");
 };
 document.getElementById("btnSpeed").onclick = openSpeedQuiz;
-document.getElementById("btnRules").onclick = ()=>openModal("rulesModal");
+function setRulesTab(tab){
+  const t = tab === "pyth" ? "pyth" : "sim";
+  document.querySelectorAll(".rules-seg button").forEach(b=>b.classList.toggle("on", b.dataset.rtab === t));
+  document.getElementById("rulesPaneSim").classList.toggle("on", t === "sim");
+  document.getElementById("rulesPanePyth").classList.toggle("on", t === "pyth");
+}
+document.querySelectorAll(".rules-seg button").forEach(b=>{
+  b.onclick = ()=>setRulesTab(b.dataset.rtab);
+});
+document.getElementById("btnRules").onclick = ()=>{
+  setRulesTab(probDomain(getCurrentProblem()));
+  openModal("rulesModal");
+};
 document.getElementById("btnOpenReport").onclick = openReportModal;
 document.getElementById("missionDateBtn").onclick = ()=>openNightModal("manual");
 document.getElementById("btnCompare").onclick = ()=>{
@@ -3784,9 +3901,9 @@ document.getElementById("btnResetProb").onclick = ()=>{
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   b.onclick = ()=>{
     state.tab = b.dataset.tab;
+    if(state.tab === "sim") simFilter = "all";
     const day = getDay();
     const list = getTabProblems();
-    // Auto-focus first unsolved problem (e.g. jumps right to #8 when opening 전체 after 오늘 7!)
     const target = list.find(p => !day.done[p.id]) || list[0];
     if(target) selectProblem(target.id);
   };
@@ -3812,6 +3929,7 @@ async function loadExtraProblems(){
       if(PROBLEMS.some(p => p.id === item.id)) return;
       const num = PROBLEMS.length + 1;
       item.tab = (item.tab === "proof" || item.tab === "clinic" || item.tab === "boss") ? item.tab : "boss";
+      item.domain = item.domain === "pyth" ? "pyth" : "sim";
       item.short = item.short || `유형${num}`;
       item.sheetTag = item.sheetTag || `${item.short}(추가)`;
       item.title = item.title || `유형 ${num} · 추가 문제`;
