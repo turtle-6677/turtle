@@ -1002,7 +1002,7 @@ let state = loadState();
 function defaultState(){
   return {
     name:"민지", tab:"today", stage:1, flip:false, curId:"p1",
-    missionDate:todayStr(), nightPromptedFor:"", prog:{}, days:{}
+    missionDate:todayStr(), nightPromptedFor:"", unsubRemindedFor:"", prog:{}, days:{}
   };
 }
 function loadState(){
@@ -1105,17 +1105,26 @@ function checkClockAndNightPrompt(){
   const t = todayStr(), y = yesterdayStr();
   updateDday();
   updateDateBadge();
+  if(state.missionDate !== t && state.missionDate !== y){
+    state.missionDate = t;
+    saveState();
+    renderAll();
+  }
   if(isLateNight()){
     // Never wipe yesterday's progress at midnight! Ask Minji to choose instead.
     if(state.nightPromptedFor !== t){
       state.nightPromptedFor = t;
       saveState();
-      openNightModal(true);
+      openNightModal("night");
     }
-  } else if(state.missionDate !== t){
-    state.missionDate = t;
-    saveState();
-    renderAll();
+  } else {
+    // Daytime (>= 05:00): if yesterday has solved-but-unsubmitted homework, remind once!
+    const yProg = getMissionProgress(y);
+    if(yProg.totalDone > 0 && !yProg.submitted && state.unsubRemindedFor !== t){
+      state.unsubRemindedFor = t;
+      saveState();
+      openNightModal("unsubmitted");
+    }
   }
 }
 
@@ -1149,7 +1158,8 @@ function updateDateBadge(){
   btn.textContent = (night || isYest ? "🌙 " : "📅 ") + shortDateLabel(state.missionDate) + " ▾";
 }
 
-function openNightModal(autoTriggered){
+function openNightModal(mode){
+  // mode: "night" (00:00~04:59 auto), "unsubmitted" (daytime unsubmitted reminder), "manual" (button click)
   const now = new Date();
   const hh = String(now.getHours()).padStart(2,"0"), mm = String(now.getMinutes()).padStart(2,"0");
   const y = yesterdayStr(), t = todayStr();
@@ -1157,12 +1167,19 @@ function openNightModal(autoTriggered){
   const tProg = getMissionProgress(t);
   const yLbl = shortDateLabel(y), tLbl = shortDateLabel(t);
 
-  document.getElementById("nightTitle").textContent =
-    autoTriggered ? `🌙 새벽 ${hh}:${mm} · 어느 날 숙제로 할까요?` : "📅 미션 날짜 선택";
-  document.getElementById("nightDesc").innerHTML =
-    autoTriggered
-      ? `자정이 지나 <b>${tLbl}</b>이 되었어요! <b>${yLbl}</b>에 풀던 기록은 그대로 안전하게 저장되어 있어요.`
-      : `어제(<b>${yLbl}</b>) 숙제를 이어서 풀거나 제출하고, 오늘(<b>${tLbl}</b>) 새 미션으로 전환할 수 있어요.`;
+  if(mode === "night"){
+    document.getElementById("nightTitle").textContent = `🌙 새벽 ${hh}:${mm} · 어느 날 숙제로 할까요?`;
+    document.getElementById("nightDesc").innerHTML =
+      `자정이 지나 <b>${tLbl}</b>이 되었어요! <b>${yLbl}</b>에 풀던 기록은 그대로 안전하게 저장되어 있어요.`;
+  } else if(mode === "unsubmitted"){
+    document.getElementById("nightTitle").textContent = `📌 어제(${yLbl}) 미제출 숙제가 있어요!`;
+    document.getElementById("nightDesc").innerHTML =
+      `어제 <b>${yProg.totalDone}문제</b>를 풀고 아직 제출하지 않았어요! 먼저 제출하거나 이어서 풀까요?`;
+  } else {
+    document.getElementById("nightTitle").textContent = "📅 미션 날짜 선택";
+    document.getElementById("nightDesc").innerHTML =
+      `어제(<b>${yLbl}</b>) 숙제를 이어서 풀거나 제출하고, 오늘(<b>${tLbl}</b>) 새 미션으로 전환할 수 있어요.`;
+  }
 
   const box = document.getElementById("nightOpts");
   box.innerHTML = "";
@@ -1176,12 +1193,18 @@ function openNightModal(autoTriggered){
   };
 
   if(yProg.totalDone > 0){
+    if(mode === "unsubmitted" && !yProg.submitted){
+      addOpt("submit", `☁️ ${yLbl} 숙제 지금 바로 제출하기`,
+        `어제 푼 ${yProg.totalDone}문제 기록을 선생님 시트로 전송`,
+        "바로 제출",
+        ()=>{ switchMissionDate(y); closeModal("nightModal"); openReportModal(); });
+    }
     addOpt("primary", `✏️ ${yLbl} 숙제 이어서 하기`,
       yProg.doneCnt >= 7 ? "어제 미션 7/7 완료! 더 풀거나 확인하기" : `남은 ${7 - yProg.doneCnt}문제 마저 풀기`,
       `${yProg.doneCnt}/7`,
       ()=>{ switchMissionDate(y); closeModal("nightModal"); });
 
-    if(!yProg.submitted){
+    if(mode !== "unsubmitted" && !yProg.submitted){
       addOpt("submit", `☁️ ${yLbl} 숙제 지금 바로 제출하기`,
         `어제 푼 ${yProg.totalDone}문제 기록을 선생님 시트로 전송`,
         "바로 제출",
@@ -1952,7 +1975,7 @@ document.getElementById("btnSpeed").onclick = openSpeedQuiz;
 document.getElementById("btnRules").onclick = ()=>openModal("rulesModal");
 document.getElementById("btnOpenReport").onclick = openReportModal;
 document.getElementById("btnQuickSubmit").onclick = openReportModal;
-document.getElementById("missionDateBtn").onclick = ()=>openNightModal(false);
+document.getElementById("missionDateBtn").onclick = ()=>openNightModal("manual");
 document.getElementById("btnCompare").onclick = ()=>{
   openModal("cmpModal");
   renderGeoSVG(document.getElementById("cmpSvg1"), PROBLEMS[0], {stage:2,auxShown:true,revealed:true,showCalcTags:true,flipped:false});
