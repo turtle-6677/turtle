@@ -331,7 +331,6 @@ svg#geo, svg.sp-svg{
       <div class="m-track"><div class="m-fill" id="missionFill"></div></div>
       <span class="m-cnt" id="missionCnt">0/7</span>
     </div>
-    <button class="mini-btn" id="btnQuickSubmit" style="display:none;background:var(--green);color:#fff">제출하기</button>
   </div>
   <div class="p-strip" id="pStrip"></div>
 
@@ -460,8 +459,6 @@ svg#geo, svg.sp-svg{
     </div>
     <div class="rep-acts">
       <button class="big-btn btn-sheet" id="btnSendSheet">☁️ 선생님 구글 시트에 자동 제출하기</button>
-      <button class="big-btn btn-kakao" id="btnCopyKakao">💬 카톡 보고용 텍스트 복사하기</button>
-      <button class="big-btn btn-ghost" id="btnResetToday" style="font-size:12.5px;min-height:38px">오늘 기록 초기화</button>
     </div>
     <div class="sheet-status" id="sheetStatus"></div>
   </div>
@@ -1192,35 +1189,33 @@ function openNightModal(mode){
     box.appendChild(b);
   };
 
-  if(yProg.totalDone > 0){
-    if(mode === "unsubmitted" && !yProg.submitted){
-      addOpt("submit", `☁️ ${yLbl} 숙제 지금 바로 제출하기`,
-        `어제 푼 ${yProg.totalDone}문제 기록을 선생님 시트로 전송`,
-        "바로 제출",
-        ()=>{ switchMissionDate(y); closeModal("nightModal"); openReportModal(); });
-    }
+  if(yProg.totalDone > 0 && !yProg.submitted){
+    addOpt("submit", `☁️ ${yLbl} 제출하고 → ${tLbl} 숙제 시작`,
+      `어제 푼 ${yProg.totalDone}문제를 시트로 보내고 오늘 새 7문제 시작`,
+      "제출+다음날",
+      async (ev)=>{
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.querySelector(".pill").textContent = "제출중...";
+        const ok = await submitDateToGoogleSheet(y);
+        closeModal("nightModal");
+        switchMissionDate(t);
+        if(ok) showToast(`☁️ ${yLbl} 제출 완료! ${tLbl} 숙제 시작해요`);
+      });
     addOpt("primary", `✏️ ${yLbl} 숙제 이어서 하기`,
-      yProg.doneCnt >= 7 ? "어제 미션 7/7 완료! 더 풀거나 확인하기" : `남은 ${7 - yProg.doneCnt}문제 마저 풀기`,
+      yProg.doneCnt >= 7 ? `어제 ${yProg.totalDone}문제 완료 · 더 풀고 나중에 제출하기` : `어제 ${yProg.doneCnt}/7 진행중 · 마저 풀기`,
       `${yProg.doneCnt}/7`,
       ()=>{ switchMissionDate(y); closeModal("nightModal"); });
-
-    if(mode !== "unsubmitted" && !yProg.submitted){
-      addOpt("submit", `☁️ ${yLbl} 숙제 지금 바로 제출하기`,
-        `어제 푼 ${yProg.totalDone}문제 기록을 선생님 시트로 전송`,
-        "바로 제출",
-        ()=>{ switchMissionDate(y); closeModal("nightModal"); openReportModal(); });
-    }
   } else {
-    addOpt("primary", `🌙 ${yLbl} 숙제로 풀기`,
-      "어제 못 한 숙제를 지금 채워서 제출하기",
+    addOpt("primary", `🌙 ${yLbl} 숙제 ${yProg.totalDone > 0 ? "이어서 하기" : "풀기"}`,
+      yProg.submitted ? "어제 숙제 이미 제출됨 · 복습 가능" : "어제 못 한 숙제를 지금 채워서 풀기",
       `${yProg.doneCnt}/7`,
       ()=>{ switchMissionDate(y); closeModal("nightModal"); });
+    addOpt("", `🌅 ${tLbl} 숙제 시작하기`,
+      tProg.submitted ? "오늘 숙제 이미 제출됨 · 복습 가능" : "오늘 배정된 새 7문제로 시작하기",
+      `${tProg.doneCnt}/7`,
+      ()=>{ switchMissionDate(t); closeModal("nightModal"); });
   }
-
-  addOpt("", `🌅 ${tLbl} 새 미션 시작하기`,
-    tProg.submitted ? "오늘 미션 이미 제출됨 · 복습 가능" : "오늘 배정된 새 7문제로 시작하기",
-    `${tProg.doneCnt}/7`,
-    ()=>{ switchMissionDate(t); closeModal("nightModal"); });
 
   openModal("nightModal");
 }
@@ -1457,7 +1452,6 @@ function renderStrip(){
   const mCnt = document.getElementById("missionCnt");
   mCnt.textContent = mp.doneCnt >= mp.total ? `${mp.doneCnt}/${mp.total} 완료!` : `${mp.doneCnt}/${mp.total}`;
   mCnt.className = "m-cnt" + (mp.doneCnt >= mp.total ? " done" : "");
-  document.getElementById("btnQuickSubmit").style.display = mp.doneCnt >= mp.total ? "inline-block" : "none";
 
   const list = getTabProblems();
   if(!list.some(p => p.id === state.curId)) state.curId = list[0].id;
@@ -1700,7 +1694,8 @@ function renderActionArea(prob){
     const bar = document.createElement("div");
     bar.className = "done-bar show";
     const upLabel = state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전"));
-    const isLastToday = state.tab === "today" && getMissionProgress().doneCnt >= 7;
+    const listNow = getTabProblems();
+    const isEndOfToday = state.tab === "today" && listNow.findIndex(p=>p.id===state.curId) === listNow.length - 1;
     bar.innerHTML = `
       <div class="done-row">
         <b>${curRunMistakes === 0 ? "🎉 1트 통과!" : `👏 완료 (실수 ${curRunMistakes}회)`}</b>
@@ -1708,7 +1703,7 @@ function renderActionArea(prob){
       </div>
       <div class="done-acts">
         <button class="btn-up" id="dynUp">${upLabel}</button>
-        <button class="btn-next" id="dynNext">${isLastToday ? "📊 7/7 제출하기!" : "다음 문제 →"}</button>
+        <button class="btn-next" id="dynNext">${isEndOfToday ? "🔥 안 푼 문제 더 풀기 →" : "다음 문제 →"}</button>
       </div>`;
     area.appendChild(bar);
     bar.querySelector("#dynUp").onclick = ()=>{
@@ -1732,7 +1727,7 @@ function finishProblem(prob){
   renderAll();
   const afterDone = getMissionProgress().doneCnt;
   if(prevDone < 7 && afterDone === 7){
-    showToast(`🎉 ${shortDateLabel(state.missionDate)} 미션 7/7 완료! 제출해 보세요!`);
+    showToast(`🎉 ${shortDateLabel(state.missionDate)} 7문제 완료! 더 풀어도 되고 쉬어도 돼요!`);
   }
 }
 
@@ -1742,13 +1737,24 @@ function goNextProblem(){
   if(idx >= 0 && idx < list.length - 1){
     selectProblem(list[idx+1].id);
   } else if(state.tab === "today"){
-    openReportModal();
+    const day = getDay();
+    const nextUnsolved = PROBLEMS.find(p => !day.done[p.id]);
+    if(nextUnsolved){
+      state.tab = nextUnsolved.tab;
+      selectProblem(nextUnsolved.id);
+      showToast("🔥 안 푼 추가 문제로 이동했어요!");
+    } else {
+      showToast("🏆 오늘 17문제를 전부 다 풀었어요! 대단해요!");
+    }
   } else if(state.tab === "proof"){
     state.tab = "clinic"; selectProblem("c1"); showToast("증명 끝! 클리닉 4문제로 이동해요");
   } else if(state.tab === "clinic"){
     state.tab = "boss"; selectProblem("b1"); showToast("클리닉 끝! 오답 10문제로 이동해요");
   } else {
-    openReportModal();
+    state.tab = "today";
+    const first = getTabProblems()[0];
+    if(first) selectProblem(first.id);
+    showToast("🎉 모든 문제 끝! 오늘 7문제로 돌아왔어요");
   }
 }
 
@@ -1844,13 +1850,13 @@ function renderSpeedQ(){
 /* =====================================================================
    Report, KakaoTalk Copy & Google Sheets Submission
    ===================================================================== */
-function buildReportData(){
+function buildReportData(dateKey = state.missionDate){
   const now = new Date();
   const clockStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-  const mLbl = shortDateLabel(state.missionDate);
+  const mLbl = shortDateLabel(dateKey);
   const dateFull = `${clockStr} [${mLbl} 미션]`;
-  const day = getDay();
-  const mp = getMissionProgress();
+  const day = getDay(dateKey);
+  const mp = getMissionProgress(dateKey);
   const solvedAll = PROBLEMS.filter(p => day.done[p.id]);
   const firstTryOk = solvedAll.filter(p => !(day.mistakes[p.id] > 0));
   const acc = solvedAll.length ? Math.round((firstTryOk.length / solvedAll.length) * 100) : 0;
@@ -1919,11 +1925,8 @@ function openReportModal(){
   openModal("reportModal");
 }
 
-async function submitToGoogleSheet(){
-  const st = document.getElementById("sheetStatus");
-  const d = buildReportData();
-  const btn = document.getElementById("btnSendSheet");
-  btn.disabled = true; btn.textContent = "전송 중...";
+async function submitDateToGoogleSheet(dateKey = state.missionDate){
+  const d = buildReportData(dateKey);
   try{
     await fetch(GOOGLE_SHEET_URL, {
       method:"POST", mode:"no-cors",
@@ -1934,15 +1937,27 @@ async function submitToGoogleSheet(){
         weak:d.weak, detail:d.kakaoText
       })
     });
-    getDay().submitted = true;
+    getDay(dateKey).submitted = true;
     saveState();
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+async function submitToGoogleSheet(){
+  const st = document.getElementById("sheetStatus");
+  const d = buildReportData(state.missionDate);
+  const btn = document.getElementById("btnSendSheet");
+  btn.disabled = true; btn.textContent = "전송 중...";
+  const ok = await submitDateToGoogleSheet(state.missionDate);
+  if(ok){
     st.textContent = `✅ ${d.mLbl} 미션 제출 완료! (${d.clockStr})`;
     showToast(`☁️ ${d.mLbl} 미션 선생님 시트에 기록 완료!`);
-  }catch(e){
-    st.textContent = "⚠️ 전송 실패 — 카톡 복사를 이용해 주세요.";
-  }finally{
-    btn.disabled = false; btn.textContent = "☁️ 선생님 구글 시트에 자동 제출하기";
+  }else{
+    st.textContent = "⚠️ 전송 실패 — 인터넷 연결을 확인 후 다시 눌러주세요.";
   }
+  btn.disabled = false; btn.textContent = "☁️ 선생님 구글 시트에 자동 제출하기";
 }
 
 /* =====================================================================
@@ -1974,7 +1989,6 @@ document.getElementById("btnFlip").onclick = ()=>{
 document.getElementById("btnSpeed").onclick = openSpeedQuiz;
 document.getElementById("btnRules").onclick = ()=>openModal("rulesModal");
 document.getElementById("btnOpenReport").onclick = openReportModal;
-document.getElementById("btnQuickSubmit").onclick = openReportModal;
 document.getElementById("missionDateBtn").onclick = ()=>openNightModal("manual");
 document.getElementById("btnCompare").onclick = ()=>{
   openModal("cmpModal");
@@ -1993,19 +2007,7 @@ document.getElementById("btnName").onclick = ()=>{
   const next = prompt("학생 이름:", state.name);
   if(next && next.trim()){ state.name = next.trim().slice(0,12); saveState(); updateNameUI(); }
 };
-document.getElementById("btnCopyKakao").onclick = async ()=>{
-  const d = buildReportData();
-  try{ await navigator.clipboard.writeText(d.kakaoText); showToast("💬 복사 완료! 카톡에 붙여넣기 하세요"); }
-  catch(e){ prompt("복사:", d.kakaoText); }
-};
 document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
-document.getElementById("btnResetToday").onclick = ()=>{
-  const lbl = shortDateLabel(state.missionDate);
-  if(!confirm(`${lbl} 미션 기록만 초기화할까요?`)) return;
-  const day = getDay();
-  day.done = {}; day.mistakes = {}; day.sec = 0; day.submitted = false;
-  saveState(); closeModal("reportModal"); renderAll(); showToast(`${lbl} 기록 초기화 완료`);
-};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
 document.querySelectorAll(".modal-bg").forEach(bg=>bg.onclick=(e)=>{ if(e.target===bg) closeModal(bg.id); });
 
