@@ -157,7 +157,7 @@ button:disabled{opacity:.45;cursor:default}
   border-bottom:1px solid var(--line);
 }
 .stage-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
   padding:0 6px 4px;
 }
 .touch-status{
@@ -168,10 +168,10 @@ button:disabled{opacity:.45;cursor:default}
 .touch-status.red{background:var(--red-soft);color:var(--red)}
 .touch-status.ok{background:var(--green-soft);color:var(--green)}
 .touch-status.err{background:#fee2e2;color:#b91c1c}
-.mini-tools{display:flex;gap:4px}
+.mini-tools{display:flex;gap:4px;flex-shrink:0}
 .mini-btn{
   font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:7px;
-  background:#eef2ff;color:var(--blue);
+  background:#eef2ff;color:var(--blue);white-space:nowrap;flex-shrink:0;
 }
 .mini-btn.gray{background:#f1f5f9;color:var(--mut)}
 .mini-btn.pad-on{background:#1e293b;color:#fde047}
@@ -184,22 +184,23 @@ button:disabled{opacity:.45;cursor:default}
 }
 .pad-wrap.open{display:block}
 .pad-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:6px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  padding:6px 9px;
   background:#f8fafc;
   border-bottom:1px solid var(--line);
 }
-.pad-colors{display:flex;align-items:center;gap:6px}
+.pad-colors{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .pad-dot{
-  width:24px;height:24px;border-radius:50%;
+  width:22px;height:22px;border-radius:50%;flex-shrink:0;
   border:2px solid #fff;box-shadow:0 0 0 1.5px #cbd5e1;
 }
 .pad-dot.on{box-shadow:0 0 0 2.5px var(--blue);transform:scale(1.1)}
-.pad-tools{display:flex;align-items:center;gap:4px}
+.pad-tools{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .pad-tbtn{
-  min-height:28px;padding:0 8px;border-radius:7px;
+  min-height:28px;padding:0 7px;border-radius:7px;
   background:#fff;border:1px solid var(--line);
   font-size:11.5px;font-weight:700;color:var(--ink);
+  white-space:nowrap;flex-shrink:0;
 }
 .pad-tbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .pad-canvas-box{
@@ -210,7 +211,6 @@ button:disabled{opacity:.45;cursor:default}
     linear-gradient(to right, rgba(148,163,184,.16) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148,163,184,.16) 1px, transparent 1px);
   background-size:18px 18px;
-  transition:height .18s;
 }
 .pad-canvas-box.tall{height:256px}
 canvas#scratchPad{
@@ -435,12 +435,12 @@ svg#geo, svg.sp-svg{
           <button class="pad-dot on" data-col="#1e293b" style="background:#1e293b" aria-label="검정 펜"></button>
           <button class="pad-dot" data-col="#2563eb" style="background:#2563eb" aria-label="파랑 펜"></button>
           <button class="pad-dot" data-col="#e11d48" style="background:#e11d48" aria-label="빨강 펜"></button>
-          <button class="pad-tbtn" id="padEraser" aria-pressed="false">🧹 지우개</button>
+          <button class="pad-tbtn" id="padEraser" aria-pressed="false" title="지우개">🧹</button>
         </div>
         <div class="pad-tools">
           <button class="pad-tbtn" id="padUndo" title="되돌리기">↩</button>
           <button class="pad-tbtn" id="padTall" title="연습장 높이 조절">↕ 넓게</button>
-          <button class="pad-tbtn" id="padClear" title="전체 지우기">🗑️ 지우기</button>
+          <button class="pad-tbtn" id="padClear" title="전체 지우기">지우기</button>
           <button class="pad-tbtn" id="padClose" title="연습장 닫기" aria-label="연습장 닫기">✕</button>
         </div>
       </div>
@@ -1624,6 +1624,12 @@ function openNightModal(mode){
       yProg.doneCnt >= 7 ? `어제 ${yProg.totalDone}문제 완료 · 더 풀고 나중에 제출하기` : `어제 ${yProg.doneCnt}/7 진행중 · 마저 풀기`,
       `${yProg.doneCnt}/7`,
       ()=>{ manualYesterdayFor = todayStr(); switchMissionDate(y); closeModal("nightModal"); });
+    if(mode === "manual"){
+      addOpt("", `🌅 ${tLbl} 숙제로 돌아가기 (제출 보류)`,
+        `어제 기록은 그대로 보관하고 오늘 새 미션 보기`,
+        `${tProg.doneCnt}/7`,
+        ()=>{ manualYesterdayFor = ""; switchMissionDate(t); closeModal("nightModal"); });
+    }
   } else {
     addOpt("primary", `🌙 ${yLbl} 숙제 ${yProg.totalDone > 0 ? "이어서 하기" : "풀기"}`,
       yProg.submitted ? "어제 숙제 이미 제출됨 · 복습 가능" : "어제 못 한 숙제를 지금 채워서 풀기",
@@ -1936,8 +1942,16 @@ function renderStrip(){
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === state.tab));
 }
 
-function selectProblem(id){
+function getRecommendedStage(id){
+  const pr = getP(id);
+  if(!pr.s1) return 1;
+  if(!pr.s2) return 2;
+  return 3;
+}
+
+function selectProblem(id, overrideStage){
   state.curId = id;
+  state.stage = overrideStage || getRecommendedStage(id);
   const base = PROBLEMS.find(p => p.id === id) || PROBLEMS[0];
   activeProb = makeVariant(base);
   curPhase = 1;
@@ -2178,8 +2192,12 @@ function renderActionArea(prob){
       </div>`;
     area.appendChild(bar);
     bar.querySelector("#dynUp").onclick = ()=>{
-      if(state.stage < 3) state.stage += 1; else state.flip = !state.flip;
-      selectProblem(state.curId);
+      if(state.stage < 3){
+        selectProblem(state.curId, state.stage + 1);
+      } else {
+        state.flip = !state.flip;
+        selectProblem(state.curId, 3);
+      }
     };
     bar.querySelector("#dynNext").onclick = goNextProblem;
   }
@@ -2189,9 +2207,9 @@ function finishProblem(prob){
   curPhase = 3;
   solvedElapsed = Math.max(1, Math.round((Date.now() - probStartTs)/1000));
   const pr = getP(prob.id);
-  if(state.stage === 1) pr.s1 = true;
-  if(state.stage === 2) pr.s2 = true;
-  if(state.stage === 3) pr.s3 = true;
+  if(state.stage >= 1) pr.s1 = true;
+  if(state.stage >= 2) pr.s2 = true;
+  if(state.stage >= 3) pr.s3 = true;
   const day = getDay();
   const prevMp = getMissionProgress();
   day.done[prob.id] = true;
@@ -2396,18 +2414,18 @@ function buildReportData(dateKey = state.missionDate){
 
   const kakaoText =
 `[${state.name} ${mLbl} ${isAllClear ? "👑 올클리어" : "미션"}] (제출 ${clockStr})
-⏱ ${timeStr} | ${state.stage}단계${state.flip?" (반전ON)":""}
-🎯 달성: ${solvedLabel} (1트 ${acc}%) | 백지통과 ${stage3Cnt}개
+⏱ ${timeStr} | 백지 ${stage3Cnt}/${PROBLEMS.length}${state.flip?" (반전ON)":""}
+🎯 달성: ${solvedLabel} (1트 ${acc}%)
 · 미션: ${missionDetail}
 📐 증명(${rProof.done}/${rProof.total}) · ✏️ 클리닉(${rClinic.done}/${rClinic.total}) · 🔥 오답(${rBoss.done}/${rBoss.total})
 👉 복습: ${weakList.length ? weakList.join(", ") : "없음 (완벽!)"}`;
 
   return {
-    dateFull, clockStr, mLbl, name:state.name, stage:`${state.stage}단계`, flip:state.flip?"ON":"OFF",
+    dateFull, clockStr, mLbl, name:state.name, stage:`백지 ${stage3Cnt}/${PROBLEMS.length}`, flip:state.flip?"ON":"OFF",
     timeStr, solvedCount:solvedLabel, missionText:`${mp.doneCnt}/${mp.total}`, acc:`${acc}%`,
     proof:`${rProof.done}/${rProof.total}`, clinic:`${rClinic.done}/${rClinic.total}`, boss:`${rBoss.done}/${rBoss.total}`,
     weak:weakList.length ? weakList.join(", ") : "없음", kakaoText,
-    missionDone:mp.doneCnt, solvedNum:solvedAll.length, solveCount:mp.solveCount, isAllClear
+    missionDone:mp.doneCnt, solvedNum:solvedAll.length, solveCount:mp.solveCount, stage3Cnt, isAllClear
   };
 }
 
@@ -2423,7 +2441,7 @@ function openReportModal(){
   document.getElementById("repAcc").textContent = d.acc;
   document.getElementById("repTime").textContent = d.timeStr;
   document.getElementById("repSummary").innerHTML =
-    `🎯 ${d.mLbl} 미션 <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/17</b> (총 <b>${d.solveCount}회</b> 풀이)<br>` +
+    `🎯 ${d.mLbl} 미션 <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/17</b> (총 <b>${d.solveCount}회</b> · 백지 <b>${d.stage3Cnt}/17</b>)<br>` +
     `📐 증명 <b>${d.proof}</b> · ✏️ 클리닉 <b>${d.clinic}</b> · 🔥 오답 <b>${d.boss}</b><br>👉 실수: <b>${d.weak}</b>`;
 
   // 17-stamp collection board (tapping any cell jumps straight to that problem!)
@@ -2504,8 +2522,10 @@ document.querySelectorAll(".stage-seg button").forEach(b=>{
   b.onclick = ()=>{
     const nextSt = Number(b.dataset.st);
     if(state.stage === nextSt) return;
-    state.stage = nextSt;
-    selectProblem(state.curId);
+    const rec = getRecommendedStage(state.curId);
+    selectProblem(state.curId, nextSt);
+    if(nextSt < rec) showToast(`💡 이번 문제만 ${nextSt}단계로 내려서 연습해요`);
+    else if(nextSt > rec) showToast(`🔥 ${nextSt}단계 바로 도전!`);
   };
 });
 document.getElementById("btnFlip").onclick = ()=>{
@@ -2528,6 +2548,7 @@ const padCanvas = document.getElementById("scratchPad");
 const padCtx = padCanvas.getContext("2d");
 let padStrokes = [];
 let padActiveStroke = null;
+let padActivePointerId = null;
 let padColor = "#1e293b";
 let padEraseMode = false;
 
@@ -2543,23 +2564,30 @@ function resizePadCanvas(){
   redrawPad();
 }
 
+function applyStrokeStyle(st){
+  padCtx.lineCap = "round";
+  padCtx.lineJoin = "round";
+  if(st.erase){
+    padCtx.globalCompositeOperation = "destination-out";
+    padCtx.lineWidth = 18;
+    padCtx.strokeStyle = "rgba(0,0,0,1)";
+  } else {
+    padCtx.globalCompositeOperation = "source-over";
+    padCtx.lineWidth = 2.6;
+    padCtx.strokeStyle = st.col;
+  }
+}
+
 function redrawPad(){
-  const w = padCanvas.clientWidth, h = padCanvas.clientHeight;
-  padCtx.clearRect(0, 0, w, h);
+  // Always clear full backing bitmap (prevents 1-frame ghost flash after display:none!)
+  padCtx.save();
+  padCtx.setTransform(1, 0, 0, 1, 0, 0);
+  padCtx.clearRect(0, 0, padCanvas.width, padCanvas.height);
+  padCtx.restore();
   for(const st of padStrokes){
     if(st.pts.length < 1) continue;
     padCtx.save();
-    padCtx.lineCap = "round";
-    padCtx.lineJoin = "round";
-    if(st.erase){
-      padCtx.globalCompositeOperation = "destination-out";
-      padCtx.lineWidth = 18;
-      padCtx.strokeStyle = "rgba(0,0,0,1)";
-    } else {
-      padCtx.globalCompositeOperation = "source-over";
-      padCtx.lineWidth = 2.6;
-      padCtx.strokeStyle = st.col;
-    }
+    applyStrokeStyle(st);
     padCtx.beginPath();
     padCtx.moveTo(st.pts[0][0], st.pts[0][1]);
     if(st.pts.length === 1){
@@ -2582,6 +2610,7 @@ function redrawPad(){
 function clearPad(){
   padStrokes = [];
   padActiveStroke = null;
+  padActivePointerId = null;
   redrawPad();
 }
 
@@ -2591,23 +2620,49 @@ function padPos(e){
 }
 
 padCanvas.addEventListener("pointerdown", (e)=>{
+  if(padActivePointerId !== null || (e.isPrimary === false)) return;
+  if(padEraseMode && padStrokes.length === 0) return;
   e.preventDefault();
-  if(padCanvas.setPointerCapture) padCanvas.setPointerCapture(e.pointerId);
+  padActivePointerId = e.pointerId;
+  try{ padCanvas.setPointerCapture(e.pointerId); }catch(_){}
   const pt = padPos(e);
   padActiveStroke = {col:padColor, erase:padEraseMode, pts:[pt]};
   padStrokes.push(padActiveStroke);
-  redrawPad();
+  padCtx.save();
+  applyStrokeStyle(padActiveStroke);
+  padCtx.beginPath();
+  padCtx.moveTo(pt[0], pt[1]);
+  padCtx.lineTo(pt[0] + 0.1, pt[1] + 0.1);
+  padCtx.stroke();
+  padCtx.restore();
+  const hint = document.getElementById("padHint");
+  if(hint) hint.style.display = "none";
 });
 padCanvas.addEventListener("pointermove", (e)=>{
-  if(!padActiveStroke) return;
+  if(!padActiveStroke || e.pointerId !== padActivePointerId) return;
   e.preventDefault();
   const pt = padPos(e);
-  const last = padActiveStroke.pts[padActiveStroke.pts.length - 1];
+  const pts = padActiveStroke.pts;
+  const last = pts[pts.length - 1];
   if(Math.hypot(pt[0]-last[0], pt[1]-last[1]) < 1.5) return;
-  padActiveStroke.pts.push(pt);
-  redrawPad();
+  const prev = pts.length >= 2 ? pts[pts.length - 2] : last;
+  pts.push(pt);
+  // Incremental smooth segment draw (60-120Hz silky smooth on mobile!)
+  padCtx.save();
+  applyStrokeStyle(padActiveStroke);
+  padCtx.beginPath();
+  const m1x = (prev[0]+last[0])/2, m1y = (prev[1]+last[1])/2;
+  const m2x = (last[0]+pt[0])/2, m2y = (last[1]+pt[1])/2;
+  padCtx.moveTo(m1x, m1y);
+  padCtx.quadraticCurveTo(last[0], last[1], m2x, m2y);
+  padCtx.stroke();
+  padCtx.restore();
 });
-const endPadStroke = ()=>{ padActiveStroke = null; };
+const endPadStroke = (e)=>{
+  if(e.pointerId !== padActivePointerId) return;
+  padActiveStroke = null;
+  padActivePointerId = null;
+};
 padCanvas.addEventListener("pointerup", endPadStroke);
 padCanvas.addEventListener("pointercancel", endPadStroke);
 
@@ -2647,13 +2702,15 @@ document.getElementById("padTall").onclick = ()=>{
   const box = document.getElementById("padBox");
   const tall = box.classList.toggle("tall");
   document.getElementById("padTall").textContent = tall ? "↕ 작게" : "↕ 넓게";
-  setTimeout(resizePadCanvas, 190);
+  resizePadCanvas();
 };
 window.addEventListener("resize", ()=>{
   if(document.getElementById("padWrap").classList.contains("open")) resizePadCanvas();
 });
 
-document.getElementById("btnResetProb").onclick = ()=>selectProblem(state.curId);
+document.getElementById("btnResetProb").onclick = ()=>{
+  selectProblem(state.curId, curPhase === 3 ? null : state.stage);
+};
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   b.onclick = ()=>{
     state.tab = b.dataset.tab;
@@ -2671,6 +2728,9 @@ document.querySelectorAll(".modal-bg").forEach(bg=>bg.onclick=(e)=>{ if(e.target
 
 updateDday();
 updateNameUI();
+const initList = getTabProblems();
+if(!initList.some(p => p.id === state.curId) && initList.length) state.curId = initList[0].id;
+state.stage = getRecommendedStage(state.curId);
 renderAll();
 checkClockAndNightPrompt();
 </script>
