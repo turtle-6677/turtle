@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>민지의 보조선 3단계 클리닉 · 중2 도형의 닮음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fc;
+  --paper:#ffffff;
+  --ink:#141b34;
+  --mut:#5b6484;
+  --line:#dfe5f5;
+  --blue:#2563eb;
+  --blue-soft:#eff4ff;
+  --red:#e11d48;
+  --red-soft:#fff1f4;
+  --gold:#f59e0b;
+  --gold-soft:#fffbeb;
+  --green:#059669;
+  --green-soft:#ecfdf5;
+  --purple:#7c3aed;
+  --purple-soft:#f5f3ff;
+  --radius:18px;
+  --shadow:0 8px 24px rgba(20,27,52,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;
+  padding-bottom:84px;
+}
+h1,h2,h3,.dh{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+button{
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  border:none;
+  background:none;
+  padding:0;
+}
+button:disabled{opacity:.45;cursor:default}
+
+/* Top Header */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  background:rgba(244,246,252,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:560px;
+  margin:0 auto;
+  padding:10px 14px 8px;
+}
+.brand-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.brand-left{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-title{font-size:21px;line-height:1.1;margin:0;white-space:nowrap}
+.dday{
+  background:var(--red);
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+  padding:3px 8px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.name-btn{
+  background:var(--paper);
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--mut);
+  white-space:nowrap;
+}
+.name-btn b{color:var(--ink)}
+
+/* Stage Pills & Quick Tools */
+.ctrl-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.stage-seg{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+  background:#e6ebf8;
+  padding:3px;
+  border-radius:12px;
+}
+.stage-seg button{
+  min-height:34px;
+  border-radius:9px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--mut);
+  transition:.18s;
+}
+.stage-seg button.on[data-st="1"]{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.28)}
+.stage-seg button.on[data-st="2"]{background:var(--red);color:#fff;box-shadow:0 2px 6px rgba(225,29,72,.28)}
+.stage-seg button.on[data-st="3"]{background:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(20,27,52,.28)}
+
+.icon-btn{
+  min-height:38px;
+  padding:0 10px;
+  border-radius:11px;
+  background:var(--paper);
+  border:1.5px solid var(--line);
+  font-size:12.5px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+}
+.icon-btn.on{background:var(--purple);border-color:var(--purple);color:#fff}
+
+/* Main Container */
+.wrap{
+  max-width:560px;
+  margin:0 auto;
+  padding:10px 14px 20px;
+}
+
+/* Rule Reminder Banner */
+.rule-bar{
+  background:var(--paper);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:9px 12px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12.5px;
+}
+.rule-bar .rb-txt{color:var(--mut)}
+.rule-bar b{color:var(--ink)}
+.mini-act{
+  background:var(--blue-soft);
+  color:var(--blue);
+  font-weight:700;
+  font-size:12px;
+  padding:6px 10px;
+  border-radius:9px;
+  white-space:nowrap;
+}
+
+/* Problem Selector Strip */
+.p-strip-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:6px;
+}
+.p-strip-head .cnt{font-size:12.5px;font-weight:700;color:var(--mut)}
+.filter-btn{
+  font-size:12px;
+  font-weight:700;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--paper);
+  border:1.5px solid var(--line);
+  color:var(--mut);
+}
+.filter-btn.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.p-strip{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:2px 0 8px;
+  scrollbar-width:none;
+}
+.p-strip::-webkit-scrollbar{display:none}
+.p-chip{
+  flex:0 0 auto;
+  min-height:38px;
+  padding:0 12px;
+  border-radius:12px;
+  background:var(--paper);
+  border:1.5px solid var(--line);
+  font-size:13px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.15s;
+}
+.p-chip.cur{
+  border-color:var(--blue);
+  background:var(--blue-soft);
+  color:var(--blue);
+  box-shadow:0 3px 10px rgba(37,99,235,.14);
+}
+.p-chip .dot{
+  width:8px;height:8px;border-radius:50%;background:#cbd5e1;
+}
+.p-chip.ok .dot{background:var(--green)}
+.p-chip.warn .dot{background:var(--gold)}
+
+/* Main Card */
+.card{
+  background:var(--paper);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:1px solid var(--line);
+  overflow:hidden;
+}
+.card-head{
+  padding:14px 16px 10px;
+  border-bottom:1px solid var(--line);
+}
+.tag-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:6px;
+  flex-wrap:wrap;
+}
+.badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.badge{
+  font-size:11.5px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:7px;
+}
+.b-proof{background:var(--purple-soft);color:var(--purple)}
+.b-clinic{background:var(--blue-soft);color:var(--blue)}
+.b-boss{background:var(--red-soft);color:var(--red)}
+.b-src{background:#f1f5f9;color:var(--mut)}
+.st-dots{display:inline-flex;gap:4px;align-items:center;font-size:11px;color:var(--mut)}
+.st-dots i{
+  width:18px;height:18px;border-radius:50%;
+  display:inline-grid;place-items:center;
+  font-style:normal;font-weight:900;font-size:10px;
+  background:#e2e8f0;color:#94a3b8;
+}
+.st-dots i.s1{background:var(--blue);color:#fff}
+.st-dots i.s2{background:var(--red);color:#fff}
+.st-dots i.s3{background:var(--green);color:#fff}
+
+.p-title{margin:0 0 4px;font-size:18px;font-weight:900;line-height:1.3}
+.p-desc{margin:0;font-size:13.5px;color:#334155;line-height:1.5}
+.p-desc .hl{font-weight:700;color:var(--blue)}
+
+/* SVG Stage */
+.stage-wrap{
+  position:relative;
+  background:#fbfcff;
+  border-bottom:1px solid var(--line);
+  padding:8px 8px 4px;
+}
+.stage-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 6px 4px;
+  font-size:12px;
+  color:var(--mut);
+}
+.stage-pill{
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11.5px;
+}
+.sp-1{background:var(--blue-soft);color:var(--blue)}
+.sp-2{background:var(--red-soft);color:var(--red)}
+.sp-3{background:#e2e8f0;color:var(--ink)}
+
+svg#geo{
+  width:100%;
+  height:auto;
+  max-height:275px;
+  display:block;
+  user-select:none;
+  touch-action:manipulation;
+}
+.svg-hit{cursor:pointer}
+.aux-draw{
+  stroke-dasharray:600;
+  stroke-dashoffset:600;
+  animation:drawLine .55s ease-out forwards;
+}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:.95}
+  50%{transform:scale(1.45);opacity:.45}
+}
+.pulse-ring{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:pulseDot 1.3s ease-in-out infinite;
+}
+
+/* Interactive Steps Area */
+.steps-area{
+  padding:14px 16px 16px;
+  display:grid;
+  gap:12px;
+}
+.step-box{
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:12px 13px;
+  background:#fff;
+  transition:.2s;
+}
+.step-box.active{border-color:var(--blue);box-shadow:0 4px 14px rgba(37,99,235,.09)}
+.step-box.done{border-color:#a7f3d0;background:var(--green-soft)}
+.step-box.locked{opacity:.48;pointer-events:none;background:#f8fafc}
+.step-hd{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.step-num{
+  font-size:12px;
+  font-weight:900;
+  color:var(--blue);
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.step-box.done .step-num{color:var(--green)}
+.step-q{
+  margin:0 0 10px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.45;
+  color:var(--ink);
+}
+.choices{
+  display:grid;
+  gap:7px;
+}
+.choices.cols2{grid-template-columns:repeat(2,1fr)}
+.choices.cols3{grid-template-columns:repeat(3,1fr)}
+.aux-pill{
+  display:none;
+  margin:2px 6px 4px;
+  padding:5px 10px;
+  border-radius:9px;
+  background:var(--blue-soft);
+  border:1px solid #bfdbfe;
+  color:#1d4ed8;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.35;
+}
+.aux-pill.show{display:block}
+.ch-btn{
+  min-height:44px;
+  padding:9px 12px;
+  border-radius:11px;
+  border:1.5px solid var(--line);
+  background:#f8faff;
+  font-size:13.5px;
+  font-weight:700;
+  text-align:left;
+  line-height:1.35;
+  transition:.15s;
+}
+.ch-btn:active{transform:scale(.98)}
+.ch-btn.center{text-align:center}
+.ch-btn.wrong{
+  border-color:var(--red);
+  background:var(--red-soft);
+  color:var(--red);
+  animation:shake .28s;
+}
+.ch-btn.right{
+  border-color:var(--green);
+  background:var(--green);
+  color:#fff;
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  75%{transform:translateX(5px)}
+}
+
+/* Primary Action Button inside Step */
+.trace-btn{
+  width:100%;
+  min-height:46px;
+  border-radius:12px;
+  background:var(--blue);
+  color:#fff;
+  font-size:14.5px;
+  font-weight:900;
+  box-shadow:0 4px 12px rgba(37,99,235,.28);
+}
+.trace-btn:active{transform:scale(.98)}
+
+.fb-box{
+  margin-top:8px;
+  padding:9px 11px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.45;
+  display:none;
+}
+.fb-box.show{display:block}
+.fb-box.err{background:var(--red-soft);color:#9f1239;border:1px solid #fecdd3}
+.fb-box.ok{background:var(--green-soft);color:#065f46;border:1px solid #a7f3d0}
+.fb-box.info{background:var(--gold-soft);color:#92400e;border:1px solid #fde68a}
+
+/* Blank Fill sentence */
+.blank-line{
+  background:#f8fafc;
+  border:1.5px dashed #cbd5e1;
+  border-radius:11px;
+  padding:10px 12px;
+  font-size:14px;
+  line-height:1.65;
+  margin-bottom:9px;
+}
+.slot{
+  display:inline-block;
+  min-width:54px;
+  padding:1px 8px;
+  margin:0 2px;
+  border-radius:7px;
+  border:1.5px solid var(--blue);
+  background:#fff;
+  color:var(--blue);
+  font-weight:900;
+  text-align:center;
+}
+.slot.filled{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Complete Banner inside Card */
+.done-banner{
+  background:linear-gradient(135deg,#059669,#10b981);
+  color:#fff;
+  padding:14px 16px;
+  display:none;
+  gap:10px;
+}
+.done-banner.show{display:grid}
+.done-banner h3{margin:0;font-size:21px}
+.done-banner p{margin:0;font-size:13px;opacity:.95}
+.done-acts{display:flex;gap:8px;flex-wrap:wrap}
+.done-acts button{
+  flex:1;
+  min-height:42px;
+  border-radius:11px;
+  font-weight:900;
+  font-size:13.5px;
+  padding:0 12px;
+}
+.btn-next{background:#fff;color:#065f46}
+.btn-up{background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+
+/* Compare button */
+.cmp-btn{
+  background:var(--purple-soft);
+  color:var(--purple);
+  font-weight:700;
+  font-size:12px;
+  padding:5px 10px;
+  border-radius:8px;
+}
+
+/* Bottom Fixed Nav */
+.botnav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:35;
+  background:#fff;
+  border-top:1px solid var(--line);
+  box-shadow:0 -4px 16px rgba(20,27,52,.06);
+}
+.botnav-in{
+  max-width:560px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  gap:4px;
+}
+.nav-btn{
+  min-height:52px;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--mut);
+}
+.nav-btn .ico{font-size:18px;line-height:1}
+.nav-btn.on{background:var(--blue-soft);color:var(--blue)}
+.nav-btn.rep{background:var(--ink);color:#fff}
+
+/* Modals */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:rgba(15,23,42,.58);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  padding:12px;
+}
+.modal-bg.open{display:flex}
+@media(min-width:600px){.modal-bg{align-items:center}}
+.modal{
+  width:100%;
+  max-width:520px;
+  max-height:88vh;
+  overflow-y:auto;
+  background:#fff;
+  border-radius:22px;
+  padding:18px 18px 20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+.modal-hd{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.modal-hd h2{margin:0;font-size:23px}
+.close-x{
+  width:36px;height:36px;border-radius:50%;
+  background:#f1f5f9;font-size:18px;font-weight:900;color:var(--mut);
+}
+
+/* Report Stamp Card */
+.stamp-card{
+  background:linear-gradient(155deg,#1e3a8a 0%,#2563eb 60%,#4f46e5 100%);
+  color:#fff;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+}
+.stamp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.stamp-title{font-family:"Do Hyeon",sans-serif;font-size:22px;line-height:1.15}
+.stamp-seal{
+  border:2.5px solid #fde047;
+  color:#fde047;
+  border-radius:12px;
+  padding:4px 9px;
+  font-family:"Do Hyeon",sans-serif;
+  font-size:15px;
+  transform:rotate(-6deg);
+  white-space:nowrap;
+}
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:12px 0;
+}
+.stat-cell{
+  background:rgba(255,255,255,.14);
+  border-radius:12px;
+  padding:8px;
+  text-align:center;
+}
+.stat-cell b{display:block;font-family:"Do Hyeon",sans-serif;font-size:22px;line-height:1.1}
+.stat-cell span{font-size:11px;opacity:.9}
+.weak-box{
+  background:rgba(255,255,255,.12);
+  border-radius:11px;
+  padding:9px 11px;
+  font-size:12.5px;
+  line-height:1.45;
+}
+.rep-acts{display:grid;gap:8px;margin-top:10px}
+.big-btn{
+  width:100%;
+  min-height:48px;
+  border-radius:13px;
+  font-size:14.5px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.btn-kakao{background:#fee500;color:#191919}
+.btn-sheet{background:var(--green);color:#fff}
+.btn-ghost{background:#f1f5f9;color:var(--ink)}
+.sheet-status{
+  font-size:12.5px;
+  text-align:center;
+  margin-top:6px;
+  color:var(--mut);
+  min-height:18px;
+}
+
+/* Speed Quiz */
+.speed-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+.timer-bar{
+  height:8px;
+  background:#e2e8f0;
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.timer-fill{
+  height:100%;
+  background:var(--red);
+  width:100%;
+  transition:width .1s linear;
+}
+.cmp-grid{display:grid;gap:10px}
+.cmp-item{border:1.5px solid var(--line);border-radius:14px;padding:10px;background:#fbfcff}
+.cmp-item h4{margin:0 0 6px;font-size:14px;color:var(--blue)}
+
+/* Toast */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:78px;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--ink);
+  color:#fff;
+  padding:10px 16px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:700;
+  opacity:0;
+  pointer-events:none;
+  transition:.22s;
+  z-index:90;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand-row">
+      <div class="brand-left">
+        <h1 class="brand-title dh"><span id="hdrName">민지</span>의 보조선 클리닉</h1>
+        <span class="dday" id="ddayBadge">D-7</span>
+      </div>
+      <button class="name-btn" id="btnName" title="학생 이름 변경">이름: <b id="nameDisp">민지</b> ✎</button>
+    </div>
+    <div class="ctrl-row">
+      <div class="stage-seg" role="group" aria-label="클리닉 단계">
+        <button data-st="1" class="on">1단계 점선</button>
+        <button data-st="2">2단계 빨간점</button>
+        <button data-st="3">3단계 백지</button>
+      </div>
+      <button class="icon-btn" id="btnFlip" aria-pressed="false" title="도형 좌우 반전 (모양 암기 방지)">🔄 반전</button>
+      <button class="icon-btn" id="btnSpeed" title="10초 보조선 스피드 퀴즈">⚡ 10초</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="rule-bar">
+    <div class="rb-txt" id="ruleBannerText"><b>규칙 1</b> 중점 2개→잇기 · <b>규칙 2</b> 중점 1개→평행선 · <b>규칙 3</b> 숨은 무게중심</div>
+    <button class="mini-act" id="btnRules">규칙 보기</button>
+  </div>
+
+  <div class="p-strip-head">
+    <span class="cnt" id="stripCnt">공식 증명 0/3 완료</span>
+    <button class="filter-btn" id="btnWrongOnly">❗ 실수한 문제만</button>
+  </div>
+  <div class="p-strip" id="pStrip"></div>
+
+  <section class="card" id="mainCard">
+    <div class="card-head">
+      <div class="tag-row">
+        <div class="badges" id="cardBadges"></div>
+        <div class="st-dots" id="stDots"></div>
+      </div>
+      <h2 class="p-title" id="pTitle"></h2>
+      <p class="p-desc" id="pDesc"></p>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage-bar">
+        <span class="stage-pill sp-1" id="stageGuidePill">1단계: 파란 점선을 따라 그어보세요</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="cmp-btn" id="btnCompare" style="display:none">🔍 내각 vs 외각 비교</button>
+          <button class="cmp-btn" id="btnResetProb" style="background:#f1f5f9;color:var(--mut)">↺ 다시</button>
+        </div>
+      </div>
+      <div class="aux-pill" id="auxPill"></div>
+      <svg id="geo" viewBox="0 0 360 250" aria-label="도형 보조선 문제 그림"></svg>
+    </div>
+
+    <div class="steps-area" id="stepsArea"></div>
+
+    <div class="done-banner" id="doneBanner">
+      <div>
+        <h3 class="dh" id="doneHeading">통과! 보조선이 눈에 들어왔어요!</h3>
+        <p id="doneSub"></p>
+      </div>
+      <div class="done-acts">
+        <button class="btn-up" id="btnStageUp">다음 단계(빨간점) 도전</button>
+        <button class="btn-next" id="btnNextProb">다음 문제 →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="botnav">
+  <div class="botnav-in">
+    <button class="nav-btn on" data-tab="proof"><span class="ico">📐</span><span>증명 3</span></button>
+    <button class="nav-btn" data-tab="clinic"><span class="ico">✏️</span><span>클리닉 4</span></button>
+    <button class="nav-btn" data-tab="boss"><span class="ico">🔥</span><span>오답 10</span></button>
+    <button class="nav-btn rep" id="btnOpenReport"><span class="ico">📊</span><span>결과·제출</span></button>
+  </div>
+</nav>
+
+<!-- Rules Modal -->
+<div class="modal-bg" id="rulesModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 class="dh">보조선 긋기 절대 규칙 3가지</h2>
+      <button class="close-x" data-close="rulesModal">✕</button>
+    </div>
+    <div style="display:grid;gap:10px;font-size:13.5px;line-height:1.55">
+      <div style="background:var(--blue-soft);padding:12px;border-radius:13px">
+        <b style="color:var(--blue)">규칙 1 · 중점이 2개 보이면?</b><br>
+        고민하지 말고 <b>두 중점을 그냥 잇는다!</b><br>
+        → 중점연결정리(평행 &amp; 절반) + 모래시계 닮음/합동 완성!<br>
+        <span style="color:var(--mut);font-size:12px">예: 무게중심 2:1 증명, 클리닉 3번(39번), 오답 43번</span>
+      </div>
+      <div style="background:var(--red-soft);padding:12px;border-radius:13px">
+        <b style="color:var(--red)">규칙 2 · 중점이 1개(또는 한쪽만 쓸 때) + 비율이 보이면?</b><br>
+        그 중점에서 출발해 <b>모래시계(X자)나 피라미드(A자)가 만들어지는 변과 평행선</b>을 긋는다!<br>
+        <span style="color:var(--mut);font-size:12px">예: 클리닉 1번, 2번(38번), 4번(37번), 오답 41번</span>
+      </div>
+      <div style="background:var(--purple-soft);padding:12px;border-radius:13px">
+        <b style="color:var(--purple)">규칙 3 · 중선이 2개 모이거나 3등분점·대각선 교점이 보이면?</b><br>
+        꼭짓점을 이어 <b>숨은 무게중심(2:1, 넓이 6등분)</b>을 깨운다!<br>
+        <span style="color:var(--mut);font-size:12px">예: 오답 01번, 28번, 29·31번, 30번, 36번, 45번</span>
+      </div>
+      <div style="background:var(--gold-soft);padding:12px;border-radius:13px">
+        <b style="color:#b45309">보너스 · 내각/외각 이등분선 공식 증명</b><br>
+        둘 다 완전히 똑같다! <b>점 C에서 이등분선 AD와 평행선 → 동위각·엇각으로 이등변삼각형 △ACE 만들기!</b>
+      </div>
+      <div style="background:#f8fafc;padding:11px;border-radius:12px;border:1px solid var(--line);font-size:12.5px">
+        <b>📅 시험(다음 주 화요일)까지 7일 루틴 추천</b><br>
+        · <b>수·목</b>: 1단계(점선) → 2단계(빨간점) 익히기<br>
+        · <b>금·토</b>: 2단계 → 3단계(백지) + 🔄 좌우반전 켜기<br>
+        · <b>일·월</b>: 3단계 백지 + ⚡ 10초 스피드 퀴즈 100% 통과!
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Compare Interior vs Exterior Bisector Modal -->
+<div class="modal-bg" id="cmpModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 class="dh">내각 vs 외각 — 사실 똑같은 1개 원리!</h2>
+      <button class="close-x" data-close="cmpModal">✕</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--mut)">둘 다 <b>빨간 점 C에서 AD와 평행선</b>을 그어 노란 <b>이등변삼각형 △ACE (AC = AE)</b>를 만드는 똑같은 증명이에요!</p>
+    <div class="cmp-grid">
+      <div class="cmp-item">
+        <h4>① 내각의 이등분선 (바깥쪽으로 연장해 E 만나기)</h4>
+        <svg id="cmpSvg1" viewBox="0 0 360 250" style="width:100%;height:auto;display:block"></svg>
+        <div style="font-size:12.5px;margin-top:4px">AD ∥ EC → AC = AE → <b>AB : AC = BD : DC</b></div>
+      </div>
+      <div class="cmp-item">
+        <h4>② 외각의 이등분선 (안쪽 변 AB 위에서 E 만나기)</h4>
+        <svg id="cmpSvg2" viewBox="0 0 360 250" style="width:100%;height:auto;display:block"></svg>
+        <div style="font-size:12.5px;margin-top:4px">EC ∥ AD → AC = AE → <b>AB : AC = BD : CD</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Speed Quiz Modal -->
+<div class="modal-bg" id="speedModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 class="dh">⚡ 10초 보조선 반사신경 퀴즈</h2>
+      <button class="close-x" data-close="speedModal">✕</button>
+    </div>
+    <div id="speedBody"></div>
+  </div>
+</div>
+
+<!-- Report & Submit Modal -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 class="dh">📊 오늘의 훈련 리포트</h2>
+      <button class="close-x" data-close="reportModal">✕</button>
+    </div>
+    <div class="stamp-card" id="stampCard">
+      <div class="stamp-top">
+        <div>
+          <div style="font-size:12px;opacity:.88" id="repDateLine"></div>
+          <div class="stamp-title" id="repHeadline">민지의 보조선 훈련</div>
+        </div>
+        <div class="stamp-seal" id="repSeal">연습중</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell"><b id="repSolved">0/17</b><span>오늘 완료</span></div>
+        <div class="stat-cell"><b id="repAcc">0%</b><span>1트 성공률</span></div>
+        <div class="stat-cell"><b id="repTime">0분</b><span>총 풀이시간</span></div>
+      </div>
+      <div class="weak-box" id="repSummary"></div>
+    </div>
+    <div class="rep-acts">
+      <button class="big-btn btn-sheet" id="btnSendSheet">☁️ 선생님 구글 시트에 자동 제출하기</button>
+      <button class="big-btn btn-kakao" id="btnCopyKakao">💬 카톡 보고용 텍스트 복사하기</button>
+      <button class="big-btn btn-ghost" id="btnResetToday" style="font-size:13px;min-height:40px">오늘 기록만 초기화</button>
+    </div>
+    <div class="sheet-status" id="sheetStatus"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   [선생님 설정 영역]
+   구글 시트 Apps Script 웹앱 배포 후 받은 URL을 아래 따옴표 안에 붙여넣으세요.
+   비워두면 카톡 복사 모드로 동작하며, URL을 넣는 순간 구글 시트 자동 제출이 활성화됩니다!
+   ===================================================================== */
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxK8DFdrKuPpltb-VeH2OmR9qmFXUtmlWSKpdO6RMSnfMMMhRApXvDdOdZ9NurkQ2o7/exec";
+const EXAM_DATE = "2026-12-15"; // 다음 주 화요일 시험일 (D-day 계산용)
+
+/* =====================================================================
+   17개 핵심 문항 데이터 (증명 3 + 클리닉 4 + 오답 보스전 10)
+   모든 SVG 좌표는 중점·평행선·교점·비율이 기하학적으로 정확하게 계산됨
+   ===================================================================== */
+const PROBLEMS = [
+  /* ---------- TAB 1: 공식 증명 3종 ---------- */
+  {
+    id:"p1", tab:"proof", short:"내각 증명", source:"클리닉 증명 1",
+    title:"삼각형의 내각의 이등분선 성질",
+    desc:"∠BAD = ∠CAD일 때, <span class='hl'>AB : AC = BD : DC</span>임을 보조선으로 증명해 보세요.",
+    ruleKey:"bisector",
+    pts:{A:[158,122],B:[58,222],C:[238,222],D:[152.5,222],E:[248.5,31.5]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["A","D"]],
+    redDots:["C"],
+    auxLines:[["C","E"],["A","E",true]],
+    auxLabel:"AD ∥ EC",
+    ticks:[{type:"angleDot",v:"A",p1:"B",p2:"D",r:20},{type:"angleDot",v:"A",p1:"D",p2:"C",r:20}],
+    revealTicks:[
+      {type:"angleDot",v:"C",p1:"A",p2:"E",r:22,color:"#e11d48"},
+      {type:"angleDot",v:"E",p1:"A",p2:"C",r:22,color:"#e11d48"},
+      {type:"tick",a:"A",b:"C",n:2,color:"#d97706"},
+      {type:"tick",a:"A",b:"E",n:2,color:"#d97706"}
+    ],
+    revealPolys:[{pts:["A","C","E"],fill:"rgba(251,191,36,.28)",stroke:"#d97706"}],
+    labels:{A:[0,-14],B:[-13,6],C:[13,6],D:[0,16],E:[12,-6]},
+    auxLabels:["E"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 점 C에서 AD와 평행한 선을 그어 BA의 연장선과 만나게 합니다.",
+      2:"이등변삼각형을 만들려면, 빨간 점 C에서 출발해 어느 선분과 평행선을 그을까?",
+      3:"[백지 실전] 내각의 이등분선 증명! 어떤 보조선을 먼저 그어야 할까요?"
+    },
+    step1Opts:[
+      {t:"점 C에서 선분 AD와 평행선 긋기 (BA 연장선과 교점 E)", ok:true},
+      {t:"점 C에서 선분 AB와 평행선 긋기", ok:false, hint:"AB와 평행선을 그으면 각 A의 이등분 각을 옮길 수 없어요! 이등분선 AD와 평행하게 그어야 엇각·동위각이 생겨요."},
+      {t:"점 D에서 선분 AC에 수선 내리기", ok:false, hint:"수선으로는 평행선의 비(AB:AE=BD:DC)를 쓸 수 없어요. AD와 평행한 선을 떠올려 보세요!"}
+    ],
+    step2Q:"평행선 AD ∥ EC 때문에 엇각과 동위각이 같아져요! 노란색 △ACE는 어떤 삼각형이 될까요?",
+    step2Opts:[
+      {t:"이등변삼각형 (∠ACE = ∠AEC → AC = AE)", ok:true},
+      {t:"정삼각형 (세 변이 모두 같다)", ok:false, hint:"두 밑각만 같으므로 이등변삼각형이에요!"},
+      {t:"직각삼각형 (∠CAE = 90°)", ok:false, hint:"각의 크기 조건은 없고, 엇각·동위각으로 두 각이 같아요!"}
+    ],
+    step3Text:"AD ∥ EC 이므로 AB : AE = BD : DC이고, AC = AE를 대입하면<br><b>AB : AC = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"BD : DC", ok:true},
+      {t:"BC : DC", ok:false, hint:"내각 이등분선은 밑변을 안쪽에서 나누므로 BD : DC예요!"},
+      {t:"AD : DC", ok:false, hint:"밑변 BC가 점 D로 나뉜 두 조각의 비(BD : DC)예요!"}
+    ],
+    speedQ:"내각의 이등분선 증명: 첫 보조선은?",
+    speedCorrect:"점 C에서 AD와 평행선 긋기",
+    speedDistractors:["점 C에서 AB와 평행선 긋기","두 중점 F, E 잇기"],
+    whyShort:"점 C에서 AD ∥ EC → 이등변 △ACE(AC=AE)"
+  },
+  {
+    id:"p2", tab:"proof", short:"외각 증명", source:"클리닉 증명 2",
+    title:"삼각형의 외각의 이등분선 성질",
+    desc:"∠A의 외각의 이등분선이 BC의 연장선과 D에서 만날 때, <span class='hl'>AB : AC = BD : CD</span>임을 증명해 보세요.",
+    ruleKey:"bisector",
+    pts:{A:[152,96],B:[42,206],C:[110,206],D:[322,206],E:[69,179],X:[196,52]},
+    baseLines:[["A","B"],["B","D"],["C","A"],["A","D"],["A","X"]],
+    redDots:["C"],
+    auxLines:[["C","E"]],
+    auxLabel:"EC ∥ AD",
+    ticks:[{type:"angleDot",v:"A",p1:"X",p2:"D",r:20},{type:"angleDot",v:"A",p1:"D",p2:"C",r:20}],
+    revealTicks:[
+      {type:"angleDot",v:"C",p1:"A",p2:"E",r:19,color:"#e11d48"},
+      {type:"angleDot",v:"E",p1:"A",p2:"C",r:19,color:"#e11d48"},
+      {type:"tick",a:"A",b:"C",n:2,color:"#d97706"},
+      {type:"tick",a:"A",b:"E",n:2,color:"#d97706"}
+    ],
+    revealPolys:[{pts:["A","C","E"],fill:"rgba(251,191,36,.28)",stroke:"#d97706"}],
+    labels:{A:[-14,-8],B:[-13,7],C:[0,16],D:[13,6],E:[-14,-6]},
+    auxLabels:["E"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 내각 증명과 똑같이 점 C에서 AD와 평행한 선을 긋습니다!",
+      2:"이등변삼각형을 만들려면, 빨간 점 C에서 출발해 어느 선분과 평행선을 그을까?",
+      3:"[백지 실전] 외각의 이등분선 증명! 어떤 보조선을 먼저 그어야 할까요?"
+    },
+    step1Opts:[
+      {t:"점 C에서 선분 AD와 평행선 긋기 (AB와의 교점 E)", ok:true},
+      {t:"점 B에서 선분 AC와 평행선 긋기", ok:false, hint:"이등분선은 AD예요! 내각 증명과 똑같이 점 C에서 AD와 평행선을 그어야 해요."},
+      {t:"점 A에서 변 BC에 수선 내리기", ok:false, hint:"평행선의 길이 비를 쓰려면 AD와 평행한 선이 필요해요!"}
+    ],
+    step2Q:"EC ∥ AD 때문에 엇각·동위각으로 ∠ACE = ∠AEC가 됩니다. 따라서 어떤 변이 같아질까요?",
+    step2Opts:[
+      {t:"AC = AE (△ACE는 이등변삼각형)", ok:true},
+      {t:"BE = EC (△BEC는 이등변삼각형)", ok:false, hint:"같은 각이 모여 있는 노란 삼각형 △ACE를 보세요! AC = AE예요."},
+      {t:"AB = AD (△ABD는 이등변삼각형)", ok:false, hint:"평행선 엇각·동위각은 △ACE 안에 생겨요!"}
+    ],
+    step3Text:"EC ∥ AD 이므로 AB : AE = BD : CD이고, AE 자리에 AC를 넣으면<br><b>AB : AC = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"BD : CD", ok:true},
+      {t:"BC : CD", ok:false, hint:"꼭짓점 B에서 D까지(BD), C에서 D까지(CD)의 비예요! (나이키 모양 기억!)"},
+      {t:"BD : BC", ok:false, hint:"EC ∥ AD이므로 전체(AB) : 윗조각(AE) = 전체(BD) : 오른쪽 조각(CD)이에요!"}
+    ],
+    speedQ:"외각의 이등분선 증명: 첫 보조선은?",
+    speedCorrect:"점 C에서 AD와 평행선 긋기",
+    speedDistractors:["점 D에서 AB와 평행선 긋기","중점 2개 잇기"],
+    whyShort:"내각과 동일! 점 C에서 EC ∥ AD → AC=AE"
+  },
+  {
+    id:"p3", tab:"proof", short:"무게중심 2:1", source:"클리닉 증명 3",
+    title:"삼각형의 무게중심 (2 : 1 증명)",
+    desc:"세 중선의 교점 G(무게중심)가 중선을 <span class='hl'>꼭짓점으로부터 2 : 1</span>로 나눔을 증명해 보세요.",
+    ruleKey:"r1",
+    pts:{A:[180,34],B:[54,214],C:[306,214],D:[180,214],F:[117,124],E:[243,124],G:[180,154]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["B","E"],["C","F"]],
+    redDots:["F","E"],
+    auxLines:[["F","E"]],
+    auxLabel:"FE ∥ BC (1:2)",
+    ticks:[
+      {type:"tick",a:"A",b:"F",n:1},{type:"tick",a:"F",b:"B",n:1},
+      {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2}
+    ],
+    revealPolys:[
+      {pts:["G","F","E"],fill:"rgba(251,191,36,.34)",stroke:"#d97706"},
+      {pts:["G","C","B"],fill:"rgba(37,99,235,.15)",stroke:"#2563eb"}
+    ],
+    labels:{A:[0,-13],B:[-13,7],C:[13,7],D:[0,16],F:[-14,-3],E:[14,-3],G:[13,10]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 두 중점 F와 E를 연결합니다! (규칙 1)",
+      2:"모래시계 닮음(1 : 2)을 만들려면, 빨간 점 두 개(중점 F, E)를 어떻게 할까요?",
+      3:"[백지 실전] 무게중심 2:1 증명! 중점이 2개 보일 때 가장 먼저 그을 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 1: 두 중점 F와 E를 그냥 잇는다 (선분 FE)", ok:true},
+      {t:"규칙 2: 점 G에서 BC와 평행선을 긋는다", ok:false, hint:"F, E는 이미 중점 2개예요! 중점 2개가 보이면 고민 없이 둘을 이으세요!"},
+      {t:"점 A에서 BC에 수선을 내린다", ok:false, hint:"수선이 아니라 중점연결정리를 써서 1:2 모래시계를 만들어야 해요!"}
+    ],
+    step2Q:"두 중점 F, E를 이으면 중점연결정리에 의해 FE ∥ BC이고, FE : BC는 얼마일까요?",
+    step2Opts:[
+      {t:"1 : 2 (FE는 BC의 절반)", ok:true},
+      {t:"1 : 3", ok:false, hint:"삼각형 두 변의 중점을 연결하면 밑변 길이의 딱 절반(1 : 2)이에요!"},
+      {t:"2 : 3", ok:false, hint:"중점이므로 AF : AB = 1 : 2, 따라서 FE : BC = 1 : 2예요!"}
+    ],
+    step3Text:"모래시계 닮음 <b>△GFE ∽ △GCB (AA 닮음)</b>이므로<br><b>BG : GE = CG : GF = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"2 : 1", ok:true},
+      {t:"1 : 2", ok:false, hint:"순서를 조심! 긴 쪽(BG, CG)이 먼저 나왔으므로 2 : 1이에요!"},
+      {t:"3 : 1", ok:false, hint:"모래시계 닮음비가 BC : FE = 2 : 1이므로 그대로 2 : 1이에요!"}
+    ],
+    speedQ:"무게중심 2:1 증명: 첫 보조선은?",
+    speedCorrect:"규칙 1 · 두 중점 F, E 잇기",
+    speedDistractors:["점 G에서 AB와 평행선","점 A에서 수선 내리기"],
+    whyShort:"규칙 1 · 중점 F, E 잇기 → 모래시계 1:2"
+  },
+
+  /* ---------- TAB 2: 보조선 클리닉 4종 (Gemini PART 2) ---------- */
+  {
+    id:"c1", tab:"clinic", short:"클리닉 ①", source:"학습지 2쪽 · 클리닉 1",
+    title:"연장선 중점 + 평행선 합동",
+    desc:"AB = AD이고 E는 AC의 중점이다. <span class='hl'>BF = 20cm</span>일 때, <span class='hl'>CF</span>의 길이는?",
+    ruleKey:"r2",
+    pts:{D:[206,30],A:[139,122],B:[72,214],C:[302,214],E:[220.5,168],F:[225.3,214],G:[215.7,122]},
+    baseLines:[["D","B"],["B","C"],["C","A"],["D","F"]],
+    redDots:["A"],
+    auxLines:[["A","G"]],
+    auxLabel:"AG ∥ BC",
+    ticks:[
+      {type:"tick",a:"D",b:"A",n:1},{type:"tick",a:"A",b:"B",n:1},
+      {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2},
+      {type:"len",a:"B",b:"F",txt:"20cm",dy:16}
+    ],
+    revealPolys:[
+      {pts:["A","E","G"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
+      {pts:["C","E","F"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"}
+    ],
+    labels:{D:[0,-12],A:[-14,-3],B:[-13,7],C:[13,7],E:[13,-4],F:[0,16],G:[13,-4]},
+    auxLabels:["G"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 중점 A에서 밑변 BC와 평행선 AG를 긋습니다. (규칙 2)",
+      2:"빨간 점 A(BD의 중점)에서 출발해 어느 선분과 평행선을 그어야 할까요?",
+      3:"[백지 실전] AB=AD(중점 A), AE=EC일 때 가장 먼저 그을 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 2: 중점 A에서 선분 BC(BF)와 평행선 긋기 (교점 G)", ok:true},
+      {t:"규칙 1: 두 중점 A와 E를 잇기", ok:false, hint:"A와 E를 이으면 이미 그려진 변 AC 그대로예요! 이럴 땐 중점 A에서 평행선(규칙 2)을 그어야 해요."},
+      {t:"점 E에서 선분 BD와 평행선 긋기", ok:false, hint:"BF=20cm의 절반을 바로 쓰려면 △DBF의 중점 A에서 밑변 BF(BC)와 평행하게 그으세요!"}
+    ],
+    step2Q:"△DBF에서 중점연결정리로 AG = ½BF = 10cm! 이제 노란 두 삼각형은 어떤 관계일까요?",
+    step2Opts:[
+      {t:"△AEG ≡ △CEF (ASA 합동) → CF = AG", ok:true},
+      {t:"△AEG ∽ △CEF (닮음비 1 : 2)", ok:false, hint:"E가 AC의 중점(AE = CE)이고 평행선 엇각 + 맞꼭지각이 같으니 아예 '합동(ASA)'이에요!"},
+      {t:"△DAG ≡ △DBF (합동)", ok:false, hint:"△DAG와 △DBF는 1:2 닮음이고, 노란 모래시계 △AEG와 △CEF가 합동이에요!"}
+    ],
+    step3Text:"AG = ½ × 20 = 10cm이고, △AEG ≡ △CEF 이므로<br><b>CF = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"10 cm", ok:true},
+      {t:"8 cm", ok:false, hint:"BF=20cm의 절반이 AG=10cm, 합동이라 CF=AG=10cm예요!"},
+      {t:"5 cm", ok:false, hint:"AG = ½ × 20 = 10cm이고, CF는 AG와 길이가 같아요!"}
+    ],
+    speedQ:"AB=AD, AE=EC, BF=20일 때 CF: 첫 보조선은?",
+    speedCorrect:"규칙 2 · 중점 A에서 BC와 평행선",
+    speedDistractors:["점 F에서 AC와 평행선","점 B와 E 잇기"],
+    whyShort:"규칙 2 · A에서 AG∥BC → ½BF=10, ASA 합동"
+  },
+  {
+    id:"c2", tab:"clinic", short:"클리닉 ②(38번)", source:"오답 38번 · 클리닉 2",
+    title:"중점 + 밑변 2:5 비율 → 모래시계",
+    desc:"AE = EB이고 <span class='hl'>BD : DC = 2 : 5</span>일 때, <span class='hl'>AF : FD</span>의 비를 구하세요.",
+    ruleKey:"r2",
+    pts:{A:[134,34],B:[54,214],C:[306,214],D:[126,214],E:[94,124],F:[129.3,139],G:[130,124]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["E","C"]],
+    redDots:["E"],
+    auxLines:[["E","G"]],
+    auxLabel:"EG ∥ BC",
+    ticks:[
+      {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
+      {type:"len",a:"B",b:"D",txt:"2k",dy:16},{type:"len",a:"D",b:"C",txt:"5k",dy:16}
+    ],
+    revealPolys:[
+      {pts:["E","F","G"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
+      {pts:["C","F","D"],fill:"rgba(37,99,235,.16)",stroke:"#2563eb"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[0,16],E:[-14,-2],F:[-12,10],G:[12,-4]},
+    auxLabels:["G"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 중점 E에서 밑변 BC와 평행선 EG를 긋습니다. (규칙 2)",
+      2:"중점이 E 1개뿐! 빨간 점 E에서 출발해 어느 선분과 평행선을 그어야 모래시계가 생길까요?",
+      3:"[백지 실전] AE=EB, BD:DC=2:5일 때 AF:FD를 구하려면 어떤 보조선을 그을까?"
+    },
+    step1Opts:[
+      {t:"규칙 2: 중점 E에서 선분 BC와 평행선 긋기 (AD와의 교점 G)", ok:true},
+      {t:"규칙 1: 점 E와 점 D를 잇기", ok:false, hint:"D는 중점이 아니라 2:5 지점이에요! 중점이 1개일 땐 중점 E에서 밑변 BC와 평행선을 그으세요."},
+      {t:"점 A에서 BC에 수선 내리기", ok:false, hint:"길이 비를 옮기려면 평행선으로 중점연결정리 + 모래시계 닮음을 만들어야 해요!"}
+    ],
+    step2Q:"BD=2k, DC=5k라 하면 △ABD에서 EG = ½BD = k! 모래시계 △EFG ∽ △CFD의 닮음비는?",
+    step2Opts:[
+      {t:"1 : 5 (EG : CD = k : 5k)", ok:true},
+      {t:"2 : 5 (BD : DC 그대로)", ok:false, hint:"EG는 BD(2k)의 '절반'인 k예요! 그래서 k : 5k = 1 : 5입니다."},
+      {t:"1 : 2", ok:false, hint:"EG = k이고 모래시계 반대쪽 밑변은 CD = 5k예요!"}
+    ],
+    step3Text:"GF : FD = 1 : 5이므로 GD = 1 + 5 = 6! 중점연결정리로 AG = GD = 6이므로<br><b>AF : FD = (6 + 1) : 5 = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"7 : 5", ok:true},
+      {t:"6 : 5", ok:false, hint:"AF는 AG(6)에 GF(1)까지 더해야 해요! 6 + 1 = 7!"},
+      {t:"5 : 7", ok:false, hint:"질문이 AF : FD 순서예요! 긴 쪽 7이 먼저!"}
+    ],
+    speedQ:"AE=EB, BD:DC=2:5일 때 AF:FD: 첫 보조선은?",
+    speedCorrect:"규칙 2 · 중점 E에서 BC와 평행선",
+    speedDistractors:["규칙 1 · E와 D 잇기","규칙 3 · B와 C 중점 잡기"],
+    whyShort:"규칙 2 · E에서 EG∥BC → EG=k, 모래시계 1:5"
+  },
+  {
+    id:"c3", tab:"clinic", short:"클리닉 ③(39번)", source:"오답 39번 · 클리닉 3",
+    title:"두 중점 잇기 + 모래시계 넓이",
+    desc:"D, E는 AB, AC의 중점이고 BF:FC=2:1, <span class='hl'>△EQC = 6cm²</span>일 때, <span class='hl'>□ADQE</span>의 넓이는?",
+    ruleKey:"r1",
+    pts:{A:[182,34],B:[62,214],C:[296,214],D:[122,124],E:[239,124],F:[218,214],Q:[226.4,178]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["D","C"],["E","F"]],
+    redDots:["D","E"],
+    auxLines:[["D","E"]],
+    auxLabel:"DE ∥ BC",
+    ticks:[
+      {type:"tick",a:"A",b:"D",n:1},{type:"tick",a:"D",b:"B",n:1},
+      {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2},
+      {type:"len",a:"B",b:"F",txt:"2",dy:16},{type:"len",a:"F",b:"C",txt:"1",dy:16}
+    ],
+    revealPolys:[
+      {pts:["D","E","Q"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
+      {pts:["C","F","Q"],fill:"rgba(37,99,235,.18)",stroke:"#2563eb"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[-14,-3],E:[14,-3],F:[0,16],Q:[-13,5]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 중점 D와 E가 2개 보이니 그냥 잇습니다! (규칙 1)",
+      2:"빨간 점(중점)이 D, E 두 개 보여요! 어떤 규칙으로 보조선을 그을까요?",
+      3:"[백지 실전] D, E가 각각 AB, AC의 중점일 때 가장 먼저 그을 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 1: 두 중점 D와 E를 그냥 잇는다 (선분 DE)", ok:true},
+      {t:"규칙 2: 점 F에서 AB와 평행선 긋기", ok:false, hint:"중점이 D, E 두 개나 있잖아요! 중점 2개가 보이면 고민 없이 규칙 1(둘 잇기)!"},
+      {t:"규칙 3: 점 A와 F를 잇기", ok:false, hint:"D와 E를 이으면 바로 DE ∥ BC 모래시계가 완성돼요!"}
+    ],
+    step2Q:"BC = 6이라 두면 DE = 3(절반), FC = 2(⅓)! 모래시계 △DEQ ∽ △CFQ의 닮음비 DE : CF는?",
+    step2Opts:[
+      {t:"3 : 2 (그래서 DQ : QC = 3 : 2)", ok:true},
+      {t:"2 : 1", ok:false, hint:"BC를 3등분(2:1)하고 절반(DE)과 비교해야 하니, BC=6으로 잡으면 DE=3, CF=2 → 3:2예요!"},
+      {t:"1 : 2", ok:false, hint:"DE(절반)가 CF(⅓)보다 더 길어요! ½ : ⅓ = 3 : 2!"}
+    ],
+    step3Text:"DQ:QC = 3:2이므로 △DEQ = 6 × 3/2 = 9! △ADE = △EDC = 9 + 6 = 15이므로<br><b>□ADQE = 15 + 9 = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"24 cm²", ok:true},
+      {t:"18 cm²", ok:false, hint:"△ADE(15) + △DEQ(9) = 24cm²예요!"},
+      {t:"20 cm²", ok:false, hint:"△ADE = △EDC = 15이므로, △ADE(15)에 △DEQ(9)를 더하세요!"}
+    ],
+    speedQ:"D, E 중점 + BF:FC=2:1 넓이 문제: 첫 보조선은?",
+    speedCorrect:"규칙 1 · 두 중점 D, E 잇기",
+    speedDistractors:["규칙 2 · F에서 AC와 평행선","규칙 3 · A와 F 잇기"],
+    whyShort:"규칙 1 · D, E 잇기 → DE:CF = ½:⅓ = 3:2"
+  },
+  {
+    id:"c4", tab:"clinic", short:"클리닉 ④(37번)", source:"오답 37번 · 클리닉 4",
+    title:"삼등분선 + 중점연결정리 2회",
+    desc:"M은 AB의 중점이고 <span class='hl'>AP : PC = 2 : 1</span>일 때, <span class='hl'>PQ : PB</span>의 비는?",
+    ruleKey:"r2",
+    pts:{A:[168,34],B:[60,214],C:[300,214],M:[114,124],P:[256,154],N:[212,94],Q:[207,169]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["M","C"],["B","P"]],
+    redDots:["M"],
+    auxLines:[["M","N"]],
+    auxLabel:"MN ∥ BP",
+    ticks:[
+      {type:"tick",a:"A",b:"M",n:1},{type:"tick",a:"M",b:"B",n:1}
+    ],
+    revealTicks:[
+      {type:"tick",a:"A",b:"N",n:2,color:"#d97706"},
+      {type:"tick",a:"N",b:"P",n:2,color:"#d97706"},
+      {type:"tick",a:"P",b:"C",n:2,color:"#d97706"}
+    ],
+    revealPolys:[
+      {pts:["A","M","N"],fill:"rgba(251,191,36,.32)",stroke:"#d97706"},
+      {pts:["C","P","Q"],fill:"rgba(37,99,235,.18)",stroke:"#2563eb"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],M:[-14,-3],P:[14,-2],N:[13,-5],Q:[-4,17]},
+    auxLabels:["N"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 중점 M에서 선분 BP와 평행선 MN을 긋습니다. (규칙 2)",
+      2:"중점이 M 1개뿐! 빨간 점 M에서 출발해 어느 선분과 평행선을 그어야 할까요?",
+      3:"[백지 실전] M은 AB 중점, AP:PC=2:1일 때 PQ:PB를 구할 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 2: 중점 M에서 선분 BP와 평행선 긋기 (AC와의 교점 N)", ok:true},
+      {t:"규칙 2: 중점 M에서 선분 BC와 평행선 긋기", ok:false, hint:"BC와 평행선도 가능하지만, 구하려는 선분 BP와 평행선을 그으면 AN=NP=PC가 되어 중점연결정리 2번으로 끝나요!"},
+      {t:"규칙 1: 점 M과 점 P를 잇기", ok:false, hint:"P는 중점이 아니라 2:1 지점이에요! 중점 M에서 선분 BP와 평행선(규칙 2)을 그으세요."}
+    ],
+    step2Q:"MN ∥ BP를 그으면 AN = NP = PC가 되어 P는 NC의 중점! PQ = a라 하면 MN과 BP는?",
+    step2Opts:[
+      {t:"MN = 2a, BP = 4a (중점연결정리 2번!)", ok:true},
+      {t:"MN = 2a, BP = 3a", ok:false, hint:"△CMN에서 MN=2PQ=2a, △ABP에서 BP=2MN=4a로 2배가 두 번 적용돼요!"},
+      {t:"MN = a, BP = 2a", ok:false, hint:"△CMN에서 P가 CN의 중점이므로 MN이 PQ의 2배(2a)예요!"}
+    ],
+    step3Text:"PQ = a, PB = 4a이므로<br><b>PQ : PB = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"1 : 4", ok:true},
+      {t:"1 : 3", ok:false, hint:"QB : PB가 아니라 PQ : PB = a : 4a = 1 : 4예요!"},
+      {t:"2 : 5", ok:false, hint:"2배 × 2배 = 4배! PQ : PB = 1 : 4입니다!"}
+    ],
+    speedQ:"M은 AB 중점, AP:PC=2:1일 때 PQ:PB: 첫 보조선은?",
+    speedCorrect:"규칙 2 · 중점 M에서 BP와 평행선",
+    speedDistractors:["규칙 1 · M과 P 잇기","규칙 3 · A와 Q 잇기"],
+    whyShort:"규칙 2 · M에서 MN∥BP → AN=NP=PC, 1:2:4"
+  },
+
+  /* ---------- TAB 3: 오답 보스전 10종 (46문제 오답지 완전 정복) ---------- */
+  {
+    id:"b1", tab:"boss", short:"오답 41번", source:"오답 41번 · 규칙 2",
+    title:"이중 중점 + 평행선 모래시계 합동",
+    desc:"D는 AC의 중점, E는 BD의 중점이다. AE 연장선과 BC의 교점이 F일 때 <span class='hl'>AE : AF</span>는?",
+    ruleKey:"r2",
+    pts:{A:[174,34],B:[58,214],C:[304,214],D:[239,124],E:[148.5,169],F:[140,214],G:[157,124]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["B","D"],["A","F"]],
+    redDots:["D"],
+    auxLines:[["D","G"]],
+    auxLabel:"DG ∥ BC",
+    ticks:[
+      {type:"tick",a:"A",b:"D",n:1},{type:"tick",a:"D",b:"C",n:1},
+      {type:"tick",a:"B",b:"E",n:2},{type:"tick",a:"E",b:"D",n:2}
+    ],
+    revealPolys:[
+      {pts:["G","E","D"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
+      {pts:["F","E","B"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[14,-3],E:[-14,-2],F:[0,16],G:[-13,-5]},
+    auxLabels:["G"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 중점 D에서 밑변 BC와 평행선 DG를 긋습니다. (규칙 2)",
+      2:"빨간 점 D(AC의 중점)에서 출발해 어느 변과 평행선을 그어야 모래시계 합동이 생길까요?",
+      3:"[백지 실전] D는 AC 중점, E는 BD 중점! AE : AF를 구할 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 2: 중점 D에서 선분 BC와 평행선 긋기 (AF와 교점 G)", ok:true},
+      {t:"규칙 1: 중점 D와 E를 잇기", ok:false, hint:"D와 E는 이미 선분 BD 위에 이어져 있어요! 중점 D에서 밑변 BC와 평행선을 그으세요."},
+      {t:"점 E에서 선분 AC와 평행선 긋기", ok:false, hint:"△AFC의 중점 D에서 밑변 FC(BC)와 평행선을 그으면 AG=GF와 합동이 동시에 생겨요!"}
+    ],
+    step2Q:"DG ∥ BC를 그으면 E가 BD 중점이므로 △GED ≡ △FEB (ASA 합동)! 따라서 GE와 EF는?",
+    step2Opts:[
+      {t:"GE = EF (그리고 △AFC에서 AG = GF = 2EF)", ok:true},
+      {t:"GE = 2EF", ok:false, hint:"합동(≡)이므로 대응변 GE와 EF의 길이가 완전히 같아요!"},
+      {t:"AG = EF", ok:false, hint:"G가 AF의 중점이므로 AG = GF = GE + EF = 2EF예요!"}
+    ],
+    step3Text:"EF = 1이라 두면 GE = 1, AG = 2! 따라서 AE = 3, AF = 4이므로<br><b>AE : AF = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"3 : 4", ok:true},
+      {t:"2 : 3", ok:false, hint:"AG=2, GE=1, EF=1이므로 AE = 2+1 = 3, AF = 4예요!"},
+      {t:"3 : 5", ok:false, hint:"AE = 3, EF = 1이라 전체 AF = 3 + 1 = 4예요!"}
+    ],
+    speedQ:"D는 AC 중점, E는 BD 중점일 때 AE:AF: 첫 보조선은?",
+    speedCorrect:"규칙 2 · 중점 D에서 BC와 평행선",
+    speedDistractors:["규칙 1 · D와 F 잇기","규칙 3 · C와 E 잇기"],
+    whyShort:"규칙 2 · D에서 DG∥BC → ASA 합동 + AG=GF"
+  },
+  {
+    id:"b2", tab:"boss", short:"오답 43번", source:"오답 43번 · 규칙 1",
+    title:"중점 잇기 → 모래시계 합동 넓이",
+    desc:"D, F, G는 각 변의 중점이고 <span class='hl'>△FBH = 6cm²</span>일 때, <span class='hl'>□AFHG</span>의 넓이는?",
+    ruleKey:"r1",
+    pts:{A:[182,34],B:[58,214],C:[302,214],D:[180,214],F:[120,124],G:[242,124],H:[150,169]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["F","D"],["B","G"]],
+    redDots:["F","G"],
+    auxLines:[["F","G"]],
+    auxLabel:"FG ∥ BC, FG = BD",
+    ticks:[
+      {type:"tick",a:"A",b:"F",n:1},{type:"tick",a:"F",b:"B",n:1},
+      {type:"tick",a:"A",b:"G",n:2},{type:"tick",a:"G",b:"C",n:2},
+      {type:"tick",a:"B",b:"D",n:3},{type:"tick",a:"D",b:"C",n:3}
+    ],
+    revealPolys:[
+      {pts:["H","F","G"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
+      {pts:["H","D","B"],fill:"rgba(251,191,36,.38)",stroke:"#d97706"},
+      {pts:["A","F","G"],fill:"rgba(37,99,235,.15)",stroke:"#2563eb"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[0,16],F:[-14,-3],G:[14,-3],H:[0,16]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 두 중점 F와 G를 그냥 잇습니다! (규칙 1)",
+      2:"빨간 점(중점) F, G가 2개 보여요! 고민하지 말고 무엇을 그을까요?",
+      3:"[백지 실전] F, G, D가 각 변의 중점일 때 □AFHG 넓이를 구할 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 1: 두 중점 F와 G를 그냥 잇는다 (선분 FG)", ok:true},
+      {t:"규칙 3: 점 A와 D를 잇는다", ok:false, hint:"구하려는 사각형 □AFHG를 쪼개면서 모래시계를 만들려면 두 중점 F, G를 이어야 해요!"},
+      {t:"점 H에서 BC와 평행선 긋기", ok:false, hint:"F와 G가 중점 2개! 규칙 1대로 둘을 이으면 FG = ½BC = BD가 바로 나와요!"}
+    ],
+    step2Q:"FG ∥ BD이고 FG = ½BC = BD! 따라서 모래시계 △HFG와 △HDB는 합동(ASA)이므로 BH = HG! 그럼 △FHG 넓이는?",
+    step2Opts:[
+      {t:"6 cm² (BH = HG이므로 △FBH와 밑변·높이 같음)", ok:true},
+      {t:"12 cm²", ok:false, hint:"BH = HG이므로 △FBH와 △FHG는 넓이가 딱 같아요(6cm²)!"},
+      {t:"3 cm²", ok:false, hint:"합동으로 BH = HG(1:1)이므로 △FHG = △FBH = 6cm²예요!"}
+    ],
+    step3Text:"△GFB = 6 + 6 = 12cm²이고, AF = FB이므로 △AFG = △GFB = 12cm²!<br><b>□AFHG = △AFG + △FHG = 12 + 6 = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"18 cm²", ok:true},
+      {t:"12 cm²", ok:false, hint:"△AFG(12)에 아래 조각 △FHG(6)까지 더해야 □AFHG예요!"},
+      {t:"24 cm²", ok:false, hint:"12 + 6 = 18cm²예요!"}
+    ],
+    speedQ:"중점 F, G, D + □AFHG 넓이: 첫 보조선은?",
+    speedCorrect:"규칙 1 · 두 중점 F, G 잇기",
+    speedDistractors:["규칙 2 · D에서 AB 평행선","규칙 3 · C와 F 잇기"],
+    whyShort:"규칙 1 · F, G 잇기 → FG=BD, ASA 합동"
+  },
+  {
+    id:"b3", tab:"boss", short:"오답 01번", source:"오답 01번 · 규칙 3",
+    title:"연꼴 사각형 → 대각선으로 무게중심 2개",
+    desc:"AB=BC, AD=CD이고 E, F는 AB, CD의 중점이다. <span class='hl'>BD = 15cm</span>일 때 <span class='hl'>PQ</span>의 길이는?",
+    ruleKey:"r3",
+    pts:{A:[187,50],B:[80,104],C:[117,218],D:[296,194],E:[133.5,77],F:[206.5,206],R:[152,134],P:[128,124],Q:[200,154]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["B","D"],["C","E"],["A","F"]],
+    redDots:["A","C"],
+    auxLines:[["A","C"]],
+    auxLabel:"대각선 AC (AR = CR)",
+    ticks:[
+      {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
+      {type:"tick",a:"C",b:"F",n:2},{type:"tick",a:"F",b:"D",n:2}
+    ],
+    revealPolys:[
+      {pts:["A","B","C"],fill:"rgba(251,191,36,.22)",stroke:"#d97706"},
+      {pts:["A","C","D"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}
+    ],
+    labels:{A:[0,-12],B:[-14,-2],C:[-10,14],D:[13,5],E:[-8,-12],F:[0,16],P:[-8,14],Q:[-4,16],R:[10,-8]},
+    auxLabels:["R"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 대각선 AC를 그어 이등변삼각형 2개로 나눕니다! (규칙 3)",
+      2:"숨은 무게중심 P, Q를 깨우려면 빨간 점 A와 C를 어떻게 할까요?",
+      3:"[백지 실전] 연꼴 사각형 + 중점 E, F! 숨은 무게중심을 만들 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 3: 대각선 AC를 긋는다 (교점 R → AR = CR)", ok:true},
+      {t:"규칙 1: 두 중점 E와 F를 잇는다", ok:false, hint:"E와 F를 이으면 P, Q를 지나지 않아요! 대각선 AC를 그어야 양쪽 삼각형의 무게중심 P, Q가 드러나요!"},
+      {t:"점 B에서 CD에 수선 내리기", ok:false, hint:"AB=BC, AD=CD 대칭성을 써서 대각선 AC를 이등분시켜야 해요!"}
+    ],
+    step2Q:"대각선 AC를 그으면 AR = CR! 중선 2개가 만난 P, Q는 각각 △ABC, △ACD의 무엇일까요?",
+    step2Opts:[
+      {t:"무게중심! (PR = ⅓BR, QR = ⅓DR)", ok:true},
+      {t:"외심! (PA = PB = PC)", ok:false, hint:"중선(AE=EB, AR=CR)들의 교점이므로 '무게중심'이에요!"},
+      {t:"내심! (각의 이등분선 교점)", ok:false, hint:"변의 중점을 이은 '중선'의 교점이니 무게중심이에요!"}
+    ],
+    step3Text:"PQ = PR + QR = ⅓BR + ⅓DR = ⅓(BR + DR) = ⅓ × 15<br><b>PQ = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"5 cm", ok:true},
+      {t:"7.5 cm", ok:false, hint:"무게중심은 2:1이므로 꼭짓점 반대쪽(PR, QR)은 전체의 ½이 아니라 ⅓이에요!"},
+      {t:"6 cm", ok:false, hint:"15 × ⅓ = 5cm예요!"}
+    ],
+    speedQ:"연꼴 사각형 중점 E, F + BD=15일 때 PQ: 첫 보조선은?",
+    speedCorrect:"규칙 3 · 대각선 AC 긋기 (무게중심 2개)",
+    speedDistractors:["규칙 1 · 중점 E, F 잇기","규칙 2 · E에서 BD 평행선"],
+    whyShort:"규칙 3 · AC 긋기 → P, Q 무게중심 → ⅓BD=5"
+  },
+  {
+    id:"b4", tab:"boss", short:"오답 29·31번", source:"오답 29·31번 쌍둥이 · 규칙 3",
+    title:"3등분점 + 중점 → 숨은 무게중심 (9배)",
+    desc:"AD=DC, <span class='hl'>AE=EF=FB</span>(3등분)일 때, △ABC의 넓이는 <span class='hl'>△PEF</span>의 몇 배인가? (🔄 반전하면 31번과 동일!)",
+    ruleKey:"r3",
+    pts:{A:[190,34],B:[60,214],C:[304,214],D:[247,124],E:[146.7,94],F:[103.3,154],P:[199.1,134]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["E","C"],["D","F"]],
+    redDots:["C","F"],
+    auxLines:[["C","F"]],
+    auxLabel:"선분 CF → P는 △AFC 무게중심!",
+    ticks:[
+      {type:"tick",a:"A",b:"D",n:1},{type:"tick",a:"D",b:"C",n:1},
+      {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"F",n:2},{type:"tick",a:"F",b:"B",n:2}
+    ],
+    revealPolys:[
+      {pts:["A","F","C"],fill:"rgba(251,191,36,.25)",stroke:"#d97706"},
+      {pts:["P","E","F"],fill:"rgba(225,29,72,.28)",stroke:"#e11d48"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[14,-3],E:[-14,-4],F:[-14,-2],P:[4,16]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 점 C와 F를 이으면 △AFC 안에 중선 2개가 생깁니다! (규칙 3)",
+      2:"점 P를 '숨은 무게중심'으로 만들려면, 빨간 점 C와 F를 어떻게 할까요?",
+      3:"[백지 실전] AD=DC, AE=EF=FB! 숨은 무게중심 P를 만들 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 3: 점 C와 F를 잇는다 (선분 CF → △AFC 완성)", ok:true},
+      {t:"규칙 1: 점 E와 D를 잇는다", ok:false, hint:"E는 AB 전체의 중점이 아니라 AF의 중점이에요! C와 F를 이어 △AFC를 만들면 P가 무게중심이 돼요!"},
+      {t:"규칙 2: 점 F에서 BC와 평행선 긋기", ok:false, hint:"C와 F를 딱 한 줄만 이으면 △AFC에서 P가 무게중심(넓이 6등분)이라 3초 만에 풀려요!"}
+    ],
+    step2Q:"선분 CF를 그으면 AE=EF, AD=DC이므로 P는 △AFC의 무게중심! 그럼 △AFC는 △PEF의 몇 배?",
+    step2Opts:[
+      {t:"6배 (무게중심 넓이 6등분 조각 중 1개!)", ok:true},
+      {t:"3배", ok:false, hint:"무게중심과 중선이 나누는 작은 조각 △PEF는 전체 △AFC의 ⅙(6배)이에요!"},
+      {t:"4배", ok:false, hint:"세 중선은 삼각형 넓이를 6등분해요! △AFC = 6 × △PEF!"}
+    ],
+    step3Text:"△ABC : △AFC = AB : AF = 3 : 2이므로 △ABC = (3/2) × 6△PEF<br><b>△ABC는 △PEF의 <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"9배", ok:true},
+      {t:"6배", ok:false, hint:"△AFC가 6배이고, △ABC는 밑변이 3:2라 거기에 3/2을 곱해 9배예요!"},
+      {t:"12배", ok:false, hint:"6 × (3/2) = 9배예요! (29번과 31번 둘 다 정답 9배!)"}
+    ],
+    speedQ:"AD=DC, AE=EF=FB(3등분) 넓이 비: 첫 보조선은?",
+    speedCorrect:"규칙 3 · C와 F 잇기 (△AFC 무게중심)",
+    speedDistractors:["규칙 1 · E와 D 잇기","규칙 2 · D에서 AB 평행선"],
+    whyShort:"규칙 3 · CF 긋기 → P 무게중심(6배) × 3/2 = 9배"
+  },
+  {
+    id:"b5", tab:"boss", short:"오답 30번", source:"오답 30번 (27·33번 연계)",
+    title:"직사각형·평행사변형 속 무게중심",
+    desc:"직사각형 ABCD에서 M은 BC 중점, O는 대각선 교점. <span class='hl'>BC=9, CD=6</span>일 때 <span class='hl'>□BMPO</span>의 넓이는?",
+    ruleKey:"r3",
+    pts:{A:[72,54],D:[288,54],C:[288,198],B:[72,198],O:[180,126],M:[180,198],P:[216,150]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["D","M"]],
+    redDots:["B","P"],
+    auxLines:[["B","P"]],
+    auxLabel:"선분 BP (P는 △BCD 무게중심)",
+    ticks:[
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
+      {type:"len",a:"A",b:"D",txt:"9",dy:-10},{type:"len",a:"C",b:"D",txt:"6",dx:14}
+    ],
+    revealPolys:[
+      {pts:["B","M","P"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
+      {pts:["B","P","O"],fill:"rgba(37,99,235,.22)",stroke:"#2563eb"}
+    ],
+    labels:{A:[-12,-8],D:[12,-8],C:[12,10],B:[-12,10],O:[0,-13],M:[0,16],P:[14,-6]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 점 P가 △BCD의 무게중심이니 선분 BP를 그어 넓이를 쪼갭니다!",
+      2:"대각선 교점 O가 BD의 중점! P가 △BCD의 무게중심일 때 빨간 점 B와 P를 이으면?",
+      3:"[백지 실전] 직사각형(평행사변형)에서 □BMPO 넓이를 쉽게 구할 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 3: 선분 BP를 긋기 (□BMPO를 무게중심 ⅙조각 2개로 분할!)", ok:true},
+      {t:"규칙 1: 점 O와 M을 잇기", ok:false, hint:"OM을 그어도 되지만, BP를 그으면 △BMP(⅙) + △BPO(⅙) = ⅓△BCD로 바로 암산돼요!"},
+      {t:"점 A와 M을 잇기", ok:false, hint:"□BMPO는 △BCD 안에 있어요! P가 △BCD의 무게중심임을 이용하세요!"}
+    ],
+    step2Q:"P는 △BCD의 무게중심이므로 △BMP = ⅙△BCD, △BPO = ⅙△BCD! 합치면 □BMPO는 △BCD의 얼마?",
+    step2Opts:[
+      {t:"⅓ (⅙ + ⅙ = ⅓, 전체 직사각형의 ⅙)", ok:true},
+      {t:"½", ok:false, hint:"6등분 조각 중 2개이므로 2/6 = ⅓이에요! (27번도 똑같이 ⅙□ABCD!)"},
+      {t:"⅙", ok:false, hint:"△BMP(⅙)와 △BPO(⅙) 두 조각을 합쳤으니 2/6 = ⅓이에요!"}
+    ],
+    step3Text:"△BCD = ½ × 9 × 6 = 27이고, □BMPO = ⅓△BCD이므로<br><b>□BMPO = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"9", ok:true},
+      {t:"6", ok:false, hint:"27 × ⅓ = 9예요! (전체 54의 ⅙도 9!)"},
+      {t:"12", ok:false, hint:"직사각형 전체 넓이가 9×6=54, 그 ⅙이므로 9예요!"}
+    ],
+    speedQ:"직사각형·평행사변형 대각선 교점 O + 중점 M: P의 정체와 보조선?",
+    speedCorrect:"규칙 3 · P는 무게중심, BP 긋기 (⅓)",
+    speedDistractors:["규칙 1 · A와 M 잇기","규칙 2 · P에서 BC 평행선"],
+    whyShort:"규칙 3 · O는 중점 → P 무게중심 → ⅙+⅙=⅓△BCD"
+  },
+  {
+    id:"b6", tab:"boss", short:"오답 45번", source:"오답 45번 · 규칙 3",
+    title:"직각삼각형 무게중심 → 중선 연장",
+    desc:"∠B=90°인 △ABC의 무게중심 G에서 BC에 내린 수선의 발이 D. <span class='hl'>△GBD = 2</span>일 때 <span class='hl'>△ABC</span> 넓이는?",
+    ruleKey:"r3",
+    pts:{A:[84,34],B:[84,214],C:[282,214],G:[150,154],D:[150,214],M:[84,124]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["G","B"],["G","D"],["G","C"]],
+    redDots:["C","G"],
+    auxLines:[["C","M"]],
+    auxLabel:"중선 CM 연장 (CG : GM = 2 : 1)",
+    ticks:[
+      {type:"rightAngle",v:"B",p1:"A",p2:"C",s:13},
+      {type:"rightAngle",v:"D",p1:"G",p2:"B",s:11}
+    ],
+    revealPolys:[
+      {pts:["C","G","D"],fill:"rgba(251,191,36,.34)",stroke:"#d97706"},
+      {pts:["C","M","B"],fill:"rgba(37,99,235,.13)",stroke:"#2563eb"}
+    ],
+    labels:{A:[-12,-6],B:[-13,7],C:[13,7],G:[6,-11],D:[0,16],M:[-15,2]},
+    auxLabels:["M"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 꼭짓점 C와 무게중심 G를 지나는 중선 CM을 연장합니다! (규칙 3)",
+      2:"무게중심 2:1을 쓰려면, 빨간 점 C와 G를 지나 변 AB까지 어떻게 연장할까요?",
+      3:"[백지 실전] 무게중심 G에서 수선 GD를 내렸을 때, BD:DC를 알기 위한 첫 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 3: 선분 CG를 AB까지 연장해 중선 CM 긋기", ok:true},
+      {t:"규칙 2: 점 G에서 BC와 평행선 긋기", ok:false, hint:"GD ∥ AB(둘 다 90°)가 이미 있어요! CG를 연장해 중선 CM을 만들면 바로 2:3 닮음이 보여요!"},
+      {t:"점 A와 D를 잇기", ok:false, hint:"무게중심이 나오면 꼭짓점과 G를 이어 2:1 중선을 완성하는 게 정석이에요!"}
+    ],
+    step2Q:"CG : GM = 2 : 1이고 GD ∥ MB이므로 △CGD ∽ △CMB (닮음비 2:3)! 따라서 BD : DC는?",
+    step2Opts:[
+      {t:"1 : 2 (그래서 △CGD = 2 × △GBD = 4)", ok:true},
+      {t:"2 : 3", ok:false, hint:"CD : CB = 2 : 3이므로 나머지 조각 BD : DC = 1 : 2예요!"},
+      {t:"1 : 1", ok:false, hint:"CG : GM = 2 : 1이 그대로 CD : DB = 2 : 1로 내려와요!"}
+    ],
+    step3Text:"△BCG = 2 + 4 = 6! 무게중심 G는 △ABC를 3등분(△ABG=△BCG=△CAG)하므로<br><b>△ABC = 6 × 3 = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"18", ok:true},
+      {t:"12", ok:false, hint:"△BCG = 6이 전체의 ⅓이므로 6 × 3 = 18이에요!"},
+      {t:"16", ok:false, hint:"△GBD(2) + △CGD(4) = △BCG(6), 여기에 × 3 = 18!"}
+    ],
+    speedQ:"직각삼각형 무게중심 G + 수선 GD: 첫 보조선은?",
+    speedCorrect:"규칙 3 · CG 연장해 중선 CM 긋기",
+    speedDistractors:["규칙 1 · A와 D 잇기","규칙 2 · D에서 AC 평행선"],
+    whyShort:"규칙 3 · 중선 CM 연장 → CD:DB=2:1 → △BCG×3=18"
+  },
+  {
+    id:"b7", tab:"boss", short:"추가·28번", source:"오답 28번 · 추천 추가!",
+    title:"삼각형 쪼개기 → 쌍둥이 무게중심",
+    desc:"E, F, M, N이 각각 AB, AC, BD, DC의 중점이고 <span class='hl'>△ABC = 105cm²</span>일 때 <span class='hl'>□AGDH</span>의 넓이는?",
+    ruleKey:"r3",
+    pts:{A:[176,32],B:[54,214],C:[306,214],D:[156,214],E:[115,123],F:[241,123],M:[105,214],N:[231,214],G:[128.7,153.3],H:[212.7,153.3]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["E","D"],["A","M"],["F","D"],["A","N"]],
+    redDots:["A","D"],
+    auxLines:[["A","D"]],
+    auxLabel:"AD → 무게중심 G, H!",
+    ticks:[
+      {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
+      {type:"tick",a:"A",b:"F",n:2},{type:"tick",a:"F",b:"C",n:2},
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"D",n:1},
+      {type:"tick",a:"D",b:"N",n:2},{type:"tick",a:"N",b:"C",n:2}
+    ],
+    revealPolys:[
+      {pts:["A","G","D"],fill:"rgba(251,191,36,.36)",stroke:"#d97706"},
+      {pts:["A","D","H"],fill:"rgba(225,29,72,.24)",stroke:"#e11d48"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[0,16],E:[-14,-3],F:[14,-3],M:[0,16],N:[0,16],G:[-13,4],H:[13,4]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 선분 AD를 그어 왼쪽 △ABD와 오른쪽 △ADC로 나눕니다!",
+      2:"G와 H가 각각 무게중심임을 한눈에 보려면 빨간 점 A와 D를 어떻게 할까요?",
+      3:"[백지 실전] E, F, M, N이 모두 중점일 때 □AGDH 넓이를 구할 핵심 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 3: 선분 AD를 그어 △ABD와 △ADC로 나누기", ok:true},
+      {t:"규칙 1: 점 E와 F를 잇기", ok:false, hint:"AD를 딱 한 줄 그으면 G는 △ABD의 무게중심, H는 △ADC의 무게중심이 바로 보여요!"},
+      {t:"점 G와 H를 잇기", ok:false, hint:"먼저 AD로 두 삼각형을 갈라야 G, H가 각각 무게중심(넓이 ⅓)임이 드러나요!"}
+    ],
+    step2Q:"AD를 그으면 G는 △ABD의 무게중심, H는 △ADC의 무게중심! 그럼 △AGD는 △ABD의 얼마?",
+    step2Opts:[
+      {t:"⅓ (마찬가지로 △ADH = ⅓△ADC)", ok:true},
+      {t:"⅙", ok:false, hint:"△AGD는 꼭짓점 A, D와 무게중심 G로 만든 삼각형이라 ⅓이에요! (AG:GM = 2:1 → ⅔ × ½ = ⅓)"},
+      {t:"½", ok:false, hint:"△AMD가 ½이고, 그중 AG:GM = 2:1이라 ⅔ × ½ = ⅓이에요!"}
+    ],
+    step3Text:"□AGDH = ⅓△ABD + ⅓△ADC = ⅓(△ABD + △ADC) = ⅓ × 105<br><b>□AGDH = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"35 cm²", ok:true},
+      {t:"30 cm²", ok:false, hint:"105 ÷ 3 = 35cm²예요!"},
+      {t:"52.5 cm²", ok:false, hint:"절반(½)이 아니라 무게중심 비율 ⅓이에요! 105 ÷ 3 = 35!"}
+    ],
+    speedQ:"중점 E, F, M, N + □AGDH 넓이: 핵심 보조선은?",
+    speedCorrect:"규칙 3 · 선분 AD 그어 무게중심 2개 만들기",
+    speedDistractors:["규칙 1 · E와 F 잇기","규칙 2 · G에서 BC 평행선"],
+    whyShort:"규칙 3 · AD 긋기 → G, H 무게중심 → ⅓×105=35"
+  },
+  {
+    id:"b8", tab:"boss", short:"추가·40/44번", source:"오답 40·44번 · 추천 추가!",
+    title:"중점삼각형 + 무게중심 (황금비 3:1:2)",
+    desc:"G는 △ABC의 무게중심, D·E·F는 각 변의 중점이다. <span class='hl'>BI : IG</span>와 <span class='hl'>HG : GD</span>의 비를 정복하세요!",
+    ruleKey:"r1",
+    pts:{A:[180,32],B:[54,214],C:[306,214],D:[180,214],E:[243,123],F:[117,123],G:[180,153.3],H:[180,123],I:[148.5,168.5],J:[211.5,168.5]},
+    baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["B","E"],["C","F"]],
+    redDots:["F","E","D"],
+    auxLines:[["F","E"],["E","D"],["D","F"]],
+    auxLabel:"중점삼각형 △DEF → 3 : 1 : 2!",
+    ticks:[
+      {type:"tick",a:"A",b:"F",n:1},{type:"tick",a:"F",b:"B",n:1},
+      {type:"tick",a:"A",b:"E",n:2},{type:"tick",a:"E",b:"C",n:2},
+      {type:"tick",a:"B",b:"D",n:3},{type:"tick",a:"D",b:"C",n:3}
+    ],
+    revealPolys:[
+      {pts:["D","E","F"],fill:"rgba(251,191,36,.26)",stroke:"#d97706"}
+    ],
+    labels:{A:[0,-12],B:[-13,7],C:[13,7],D:[0,16],E:[14,-3],F:[-14,-3],G:[13,12],H:[-12,-6],I:[-9,13],J:[11,13]},
+    auxLabels:["H","I","J"],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? 세 중점 D, E, F를 이어 중점삼각형 △DEF를 완성합니다! (규칙 1)",
+      2:"중선 위의 비율(AH : HG : GD)을 찾으려면 빨간 중점 D, E, F를 어떻게 할까요?",
+      3:"[백지 실전] 40번·44번 단골 기출! 중선 위의 비율을 찾으려면 가장 먼저 그을 보조선은?"
+    },
+    step1Opts:[
+      {t:"규칙 1: 세 중점 D, E, F를 모두 잇는다 (△DEF 완성)", ok:true},
+      {t:"규칙 2: G에서 각 변에 수선을 내린다", ok:false, hint:"세 중점을 연결해 중점연결정리(중선 이등분)와 무게중심 2:1을 합쳐야 해요!"},
+      {t:"점 B와 D의 중점을 잡는다", ok:false, hint:"이미 중점 D, E, F가 3개나 있어요! 세 중점을 이어 △DEF를 만드세요!"}
+    ],
+    step2Q:"중점연결정리로 H는 AD의 중점(AH = HD = 3), G는 AD를 2:1로 나눔(AG = 4, GD = 2)! 그럼 AH : HG : GD는?",
+    step2Opts:[
+      {t:"3 : 1 : 2 (꼭 외워둘 황금비!)", ok:true},
+      {t:"2 : 1 : 2", ok:false, hint:"전체 AD를 6으로 잡으면 절반 AH=3, GD=2(⅓), 남은 가운데 HG = 6-3-2 = 1 → 3:1:2!"},
+      {t:"2 : 1 : 1", ok:false, hint:"AH가 절반(3), GD가 ⅓(2), 가운데 HG가 1 → 3 : 1 : 2예요!"}
+    ],
+    step3Text:"같은 원리로 중선 BE도 <b>BI : IG : GE = 3 : 1 : 2</b>! 따라서 40번 함정 선지인<br><b>BI : IG = <span class='slot' data-slot='0'>?</span></b> (2:1이 아님 주의!)",
+    step3Opts:[
+      {t:"3 : 1", ok:true},
+      {t:"2 : 1", ok:false, hint:"바로 이게 40번 오답 함정! BG:GE가 2:1이고, BI:IG는 3:1이에요!"},
+      {t:"4 : 1", ok:false, hint:"BG : IG가 4 : 1이고, BI : IG는 3 : 1이에요!"}
+    ],
+    speedQ:"중점삼각형 △DEF + 무게중심 G: 중선 분할 황금비는?",
+    speedCorrect:"3 : 1 : 2 (그래서 BI : IG = 3 : 1)",
+    speedDistractors:["2 : 1 : 2 (BI : IG = 2 : 1)","1 : 1 : 1 (모두 같다)"],
+    whyShort:"규칙 1 · △DEF → 중선 6등분 = 3 : 1 : 2"
+  },
+  {
+    id:"b9", tab:"boss", short:"추가·36번", source:"오답 36번 · 추천 추가!",
+    title:"직사각형 쌍둥이 무게중심 + 넓이비 1:9",
+    desc:"직사각형 ABCD에서 M은 BC 중점, <span class='hl'>BC=9cm, DC=8cm</span>일 때 두 무게중심 사이의 <span class='hl'>△OPQ</span> 넓이는?",
+    ruleKey:"r3",
+    pts:{A:[78,44],D:[282,44],C:[282,206],B:[78,206],O:[180,125],M:[180,206],P:[146,152],Q:[214,152]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["A","M"],["D","M"]],
+    redDots:["P","Q"],
+    auxLines:[["P","Q"]],
+    auxLabel:"PQ ∥ BC (OP:OB = 1:3)",
+    ticks:[
+      {type:"tick",a:"B",b:"M",n:1},{type:"tick",a:"M",b:"C",n:1},
+      {type:"len",a:"A",b:"D",txt:"9cm",dy:-10},{type:"len",a:"C",b:"D",txt:"8cm",dx:18}
+    ],
+    revealPolys:[
+      {pts:["O","P","Q"],fill:"rgba(251,191,36,.42)",stroke:"#d97706"},
+      {pts:["O","B","C"],fill:"rgba(37,99,235,.14)",stroke:"#2563eb"}
+    ],
+    labels:{A:[-12,-8],D:[12,-8],C:[12,10],B:[-12,10],O:[0,-13],M:[0,16],P:[-14,3],Q:[14,3]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 따라 그어볼까요? P, Q가 각각 △ABC, △DBC의 무게중심! 선분 PQ를 긋습니다.",
+      2:"P, Q는 각각 △ABC, △DBC의 무게중심! △OPQ ∽ △OBC를 보려면 빨간 점 P, Q를?",
+      3:"[백지 실전] 직사각형 대각선 + 중점 M! △OPQ 넓이를 구할 첫 핵심은?"
+    },
+    step1Opts:[
+      {t:"규칙 3: P, Q가 무게중심임을 포착 + 선분 PQ 긋기", ok:true},
+      {t:"규칙 2: 점 O에서 BC에 수선 내리기", ok:false, hint:"P, Q가 각각 △ABC, △DBC의 무게중심이라 OP:OB = OQ:OC = 1:3 닮음을 쓰면 10초 컷이에요!"},
+      {t:"점 P에서 AB에 수선 내리기", ok:false, hint:"수선 대신 무게중심 2:1 → 닮음비 1:3 → 넓이비 1:9를 쓰세요!"}
+    ],
+    step2Q:"BP : PO = 2 : 1이므로 OP : OB = 1 : 3! 그럼 △OPQ와 △OBC의 '넓이비'는?",
+    step2Opts:[
+      {t:"1 : 9 (닮음비 1 : 3의 제곱!)", ok:true},
+      {t:"1 : 3", ok:false, hint:"길이비(닮음비)가 1 : 3이면, 넓이비는 제곱해서 1² : 3² = 1 : 9예요!"},
+      {t:"1 : 6", ok:false, hint:"닮은 도형의 넓이비는 닮음비의 제곱! 3² = 9!"}
+    ],
+    step3Text:"△OBC = ¼ × (9 × 8) = 18cm²이고, △OPQ : △OBC = 1 : 9이므로<br><b>△OPQ = 18 ÷ 9 = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"2 cm²", ok:true},
+      {t:"3 cm²", ok:false, hint:"△OBC = 18cm²이고 넓이비가 1:9이므로 18 ÷ 9 = 2cm²예요!"},
+      {t:"6 cm²", ok:false, hint:"1:3으로 나누면 안 되고 제곱(1:9)으로 나눠야 해요! 18 ÷ 9 = 2!"}
+    ],
+    speedQ:"직사각형 두 무게중심 P, Q → △OPQ : △OBC 넓이비는?",
+    speedCorrect:"1 : 9 (OP:OB = 1:3의 제곱)",
+    speedDistractors:["1 : 3 (닮음비 그대로)","1 : 4 (1:2의 제곱)"],
+    whyShort:"규칙 3 · P, Q 무게중심 → 닮음비 1:3 → 넓이비 1:9"
+  },
+  {
+    id:"b10", tab:"boss", short:"추가·46번", source:"오답 46번 · 추천 추가!",
+    title:"평행사변형 중점 3개 + 중점연결정리",
+    desc:"평행사변형 ABCD 넓이가 <span class='hl'>104cm²</span>이고 E, F, P가 각 변의 중점일 때 <span class='hl'>△PQR</span>의 넓이는?",
+    ruleKey:"r1",
+    pts:{A:[102,52],D:[302,52],C:[258,204],B:[58,204],E:[80,128],F:[280,128],P:[202,52],Q:[130,128],R:[230,128]},
+    baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["E","F"],["B","P"],["C","P"]],
+    redDots:["Q","R"],
+    auxLines:[["Q","R"]],
+    auxLabel:"QR = ½BC, 높이 = ½h",
+    ticks:[
+      {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
+      {type:"tick",a:"D",b:"F",n:1},{type:"tick",a:"F",b:"C",n:1},
+      {type:"tick",a:"A",b:"P",n:2},{type:"tick",a:"P",b:"D",n:2}
+    ],
+    revealPolys:[
+      {pts:["P","Q","R"],fill:"rgba(251,191,36,.42)",stroke:"#d97706"},
+      {pts:["P","B","C"],fill:"rgba(37,99,235,.13)",stroke:"#2563eb"}
+    ],
+    labels:{A:[-10,-10],D:[12,-10],C:[12,10],B:[-12,10],E:[-14,2],F:[14,2],P:[0,-13],Q:[-8,16],R:[-9,15]},
+    auxLabels:[],
+    step1Q:{
+      1:"파란 점선을 확인해 보세요! EF ∥ BC이고 E, F가 중점이니 Q, R은 △PBC 두 변의 중점입니다!",
+      2:"빨간 점 Q, R은 △PBC에서 어떤 점일까요? △PQR과 △PBC의 관계를 고르세요!",
+      3:"[백지 실전] 평행사변형 중점 E, F, P! 선분 QR과 △PBC의 핵심 관계는?"
+    },
+    step1Opts:[
+      {t:"규칙 1: Q, R은 PB, PC의 중점 → QR = ½BC (1:2 닮음)", ok:true},
+      {t:"Q, R은 무게중심 → 1:3 닮음", ok:false, hint:"E, F가 AB, DC의 중점이라 EF가 정가운데를 지나요! 그래서 Q, R은 PB, PC의 딱 중점(1:2)!"},
+      {t:"QR = ⅓BC", ok:false, hint:"EF ∥ AD ∥ BC이고 E가 AB의 중점이므로 △BEQ ∽ △BAP (1:2) → Q는 BP 중점이에요!"}
+    ],
+    step2Q:"△PBC는 평행사변형 넓이의 절반(½)! 그리고 △PQR ∽ △PBC (닮음비 1:2)이므로 넓이비는?",
+    step2Opts:[
+      {t:"1 : 4 (따라서 △PQR = ¼ × ½□ABCD = ⅛□ABCD)", ok:true},
+      {t:"1 : 2 (따라서 ¼□ABCD)", ok:false, hint:"밑변이 ½, 높이도 ½이므로 넓이는 ½ × ½ = ¼배예요!"},
+      {t:"1 : 9", ok:false, hint:"닮음비가 1 : 2이므로 넓이비는 1² : 2² = 1 : 4예요!"}
+    ],
+    step3Text:"평행사변형 넓이 104cm²의 ⅛이므로<br><b>△PQR = 104 ÷ 8 = <span class='slot' data-slot='0'>?</span></b>",
+    step3Opts:[
+      {t:"13 cm²", ok:true},
+      {t:"15 cm²", ok:false, hint:"104 ÷ 8 = 13cm²예요! (8 × 13 = 104)"},
+      {t:"26 cm²", ok:false, hint:"26은 ¼이에요! △PBC(52)의 ¼이므로 52 ÷ 4 = 13cm²!"}
+    ],
+    speedQ:"평행사변형 중점 E, F, P → △PQR은 전체의 얼마?",
+    speedCorrect:"⅛ (△PBC=½의 ¼배)",
+    speedDistractors:["¼ (전체의 ¼배)","⅙ (무게중심 ⅙배)"],
+    whyShort:"규칙 1 · Q, R 중점 → ½(△PBC) × ¼ = ⅛×104=13"
+  }
+];
+
+/* =====================================================================
+   State & Storage
+   ===================================================================== */
+const STORE_KEY = "minji_aux_clinic_v1";
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+
+let state = loadState();
+function defaultState(){
+  return {
+    name:"민지",
+    tab:"proof",
+    stage:1,
+    flip:false,
+    wrongOnly:false,
+    curId:"p1",
+    today:todayStr(),
+    totalSec:0,
+    // per problem: { s1:bool, s2:bool, s3:bool, mistakes:number, todayDone:bool, todayMistakes:number, lastStage:number }
+    prog:{}
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return defaultState();
+    const s = Object.assign(defaultState(), JSON.parse(raw));
+    if(s.today !== todayStr()){
+      s.today = todayStr();
+      s.totalSec = 0;
+      for(const k in s.prog){
+        s.prog[k].todayDone = false;
+        s.prog[k].todayMistakes = 0;
+      }
+    }
+    return s;
+  }catch(e){return defaultState();}
+}
+function saveState(){
+  try{localStorage.setItem(STORE_KEY, JSON.stringify(state));}catch(e){}
+}
+function getP(id){
+  if(!state.prog[id]) state.prog[id] = {s1:false,s2:false,s3:false,mistakes:0,todayDone:false,todayMistakes:0,lastStage:0};
+  return state.prog[id];
+}
+
+// Per-problem transient step state
+let curStep = 1; // 1, 2, 3, 4(done)
+let curRunMistakes = 0;
+let probStartTs = Date.now();
+let animateAuxOnce = false;
+function checkDateRollover(){
+  const t = todayStr();
+  if(state.today !== t){
+    state.today = t;
+    state.totalSec = 0;
+    for(const k in state.prog){
+      state.prog[k].todayDone = false;
+      state.prog[k].todayMistakes = 0;
+    }
+    saveState();
+    updateDday();
+    renderStrip();
+  }
+}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "visible"){
+    checkDateRollover();
+    updateDday();
+  }
+});
+let sessionTick = setInterval(()=>{
+  if(document.visibilityState === "visible"){
+    state.totalSec += 1;
+    if(state.totalSec % 10 === 0) saveState();
+  }
+}, 1000);
+
+/* =====================================================================
+   D-day & Header Setup
+   ===================================================================== */
+function updateDday(){
+  const now = new Date();
+  const exam = new Date(EXAM_DATE + "T00:00:00");
+  const diff = Math.ceil((exam - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  const el = document.getElementById("ddayBadge");
+  if(diff > 0) el.textContent = `시험 D-${diff}`;
+  else if(diff === 0) el.textContent = `오늘 시험!`;
+  else el.textContent = `복습 모드`;
+}
+function updateNameUI(){
+  document.getElementById("hdrName").textContent = state.name;
+  document.getElementById("nameDisp").textContent = state.name;
+}
+
+/* =====================================================================
+   SVG Renderer (supports crisp horizontal flip without flipping text!)
+   ===================================================================== */
+function tx(x, flipped){ return flipped ? (360 - x) : x; }
+
+function renderGeoSVG(svgEl, prob, opts){
+  // opts: { stage, auxShown, revealed, flipped }
+  const {stage, auxShown, revealed, flipped} = opts;
+  const P = {};
+  for(const k in prob.pts){
+    P[k] = [tx(prob.pts[k][0], flipped), prob.pts[k][1]];
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  svgEl.innerHTML = "";
+  const add = (tag, attrs, text) => {
+    const el = document.createElementNS(ns, tag);
+    for(const k in attrs) el.setAttribute(k, attrs[k]);
+    if(text !== undefined) el.textContent = text;
+    svgEl.appendChild(el);
+    return el;
+  };
+
+  // Subtle grid background
+  add("rect",{x:6,y:6,width:348,height:238,rx:14,fill:"#ffffff",stroke:"#e6ecf8","stroke-width":1.2});
+
+  // 1. Highlight polygons (shown after Step 1 / Step 2 reveal)
+  if(revealed && prob.revealPolys){
+    prob.revealPolys.forEach(poly=>{
+      const d = poly.pts.map(k => P[k].join(",")).join(" ");
+      add("polygon",{points:d,fill:poly.fill,stroke:poly.stroke,"stroke-width":2,"stroke-linejoin":"round"});
+    });
+  }
+
+  // 2. Base lines
+  prob.baseLines.forEach(([a,b])=>{
+    add("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:"#1e293b","stroke-width":2.3,"stroke-linecap":"round"});
+  });
+
+  // 3. Auxiliary lines:
+  // Stage 1 before drawn -> blue dashed clickable guide!
+  // After drawn (any stage) -> solid vibrant royal blue animated line!
+  if(stage === 1 && !auxShown){
+    prob.auxLines.forEach(([a,b,isExt])=>{
+      add("line",{
+        x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],
+        stroke:isExt ? "#93c5fd" : "#2563eb",
+        "stroke-width":isExt ? 2.2 : 3.2,
+        "stroke-dasharray":"7 5",
+        "stroke-linecap":"round"
+      });
+      // Wide invisible tap target on dashed line!
+      const hit = add("line",{
+        x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],
+        stroke:"transparent","stroke-width":26,class:"svg-hit"
+      });
+      hit.addEventListener("click", ()=>{
+        if(curStep === 1 && state.stage === 1) completeStep1(true);
+      });
+    });
+  } else if(auxShown){
+    prob.auxLines.forEach(([a,b,isExt])=>{
+      add("line",{
+        x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],
+        stroke:isExt ? "#60a5fa" : "#2563eb",
+        "stroke-width":isExt ? 2.2 : 3.4,
+        "stroke-dasharray":isExt ? "5 4" : "",
+        "stroke-linecap":"round",
+        class:(!isExt && opts.animateAux) ? "aux-draw" : ""
+      });
+    });
+  }
+
+  // 4. Ticks, length labels, right angles, angle dots
+  const drawDecor = (arr) => {
+    if(!arr) return;
+    arr.forEach(item=>{
+      if(item.type === "tick"){
+        const [x1,y1] = P[item.a], [x2,y2] = P[item.b];
+        const mx=(x1+x2)/2, my=(y1+y2)/2;
+        const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1;
+        const nx=-dy/len, ny=dx/len, ux=dx/len, uy=dy/len;
+        const n = item.n || 1;
+        const col = item.color || "#64748b";
+        for(let i=0;i<n;i++){
+          const off = (i - (n-1)/2) * 4.5;
+          add("line",{
+            x1:mx+ux*off-nx*5, y1:my+uy*off-ny*5,
+            x2:mx+ux*off+nx*5, y2:my+uy*off+ny*5,
+            stroke:col,"stroke-width":1.8,"stroke-linecap":"round"
+          });
+        }
+      } else if(item.type === "len"){
+        const [x1,y1] = P[item.a], [x2,y2] = P[item.b];
+        const mx=(x1+x2)/2 + (item.dx ? (flipped ? -item.dx : item.dx) : 0);
+        const my=(y1+y2)/2 + (item.dy || 0);
+        add("text",{x:mx,y:my,fill:"#0f172a","font-size":12,"font-weight":700,"text-anchor":"middle"}, item.txt);
+      } else if(item.type === "angleDot"){
+        const [vx,vy]=P[item.v], [x1,y1]=P[item.p1], [x2,y2]=P[item.p2];
+        const a1=Math.atan2(y1-vy,x1-vx), a2=Math.atan2(y2-vy,x2-vx);
+        let diff = a2 - a1;
+        while(diff > Math.PI) diff -= 2*Math.PI;
+        while(diff < -Math.PI) diff += 2*Math.PI;
+        const mid = a1 + diff/2;
+        const r = item.r || 18;
+        add("circle",{cx:vx+Math.cos(mid)*r, cy:vy+Math.sin(mid)*r, r:3.2, fill:item.color || "#1e293b"});
+      } else if(item.type === "rightAngle"){
+        const [vx,vy]=P[item.v], [x1,y1]=P[item.p1], [x2,y2]=P[item.p2];
+        const l1=Math.hypot(x1-vx,y1-vy)||1, l2=Math.hypot(x2-vx,y2-vy)||1;
+        const s=item.s||12;
+        const u1x=(x1-vx)/l1*s, u1y=(y1-vy)/l1*s;
+        const u2x=(x2-vx)/l2*s, u2y=(y2-vy)/l2*s;
+        const d=`M ${vx+u1x} ${vy+u1y} L ${vx+u1x+u2x} ${vy+u1y+u2y} L ${vx+u2x} ${vy+u2y}`;
+        add("path",{d,fill:"none",stroke:"#334155","stroke-width":1.6});
+      }
+    });
+  };
+  drawDecor(prob.ticks);
+  if(revealed) drawDecor(prob.revealTicks);
+
+  // 5. Red starting dots (Stage 1 & Stage 2 ONLY! Hidden in Stage 3 Blank!)
+  if(stage <= 2 && prob.redDots){
+    prob.redDots.forEach(k=>{
+      const [x,y] = P[k];
+      if(!auxShown){
+        add("circle",{cx:x,cy:y,r:10,fill:"rgba(225,29,72,.22)",class:"pulse-ring"});
+      }
+      add("circle",{cx:x,cy:y,r:5.2,fill:"#e11d48",stroke:"#fff","stroke-width":1.8});
+    });
+  }
+
+  // 6. Vertex labels (keep upright even when flipped!)
+  for(const k in prob.labels){
+    const isAuxLbl = (prob.auxLabels || []).includes(k);
+    if(isAuxLbl && !auxShown && stage !== 1) continue;
+    const [dx,dy] = prob.labels[k];
+    const [x,y] = P[k];
+    const lx = x + (flipped ? -dx : dx);
+    const ly = y + dy;
+    const isRed = stage <= 2 && (prob.redDots || []).includes(k);
+    add("text",{
+      x:lx, y:ly,
+      fill: isAuxLbl ? "#2563eb" : (isRed ? "#e11d48" : "#0f172a"),
+      "font-size":14, "font-weight":900,
+      "text-anchor":"middle", "dominant-baseline":"central",
+      "font-family":"Noto Sans KR,sans-serif"
+    }, k);
+  }
+}
+
+/* =====================================================================
+   Problem List & Main Render
+   ===================================================================== */
+function getTabProblems(){
+  let list = PROBLEMS.filter(p => p.tab === state.tab);
+  if(state.wrongOnly){
+    const filtered = list.filter(p => getP(p.id).mistakes > 0);
+    if(filtered.length) list = filtered;
+  }
+  return list;
+}
+
+function renderStrip(){
+  const allTab = PROBLEMS.filter(p => p.tab === state.tab);
+  const doneCnt = allTab.filter(p => getP(p.id).todayDone).length;
+  const tabName = state.tab === "proof" ? "공식 증명" : (state.tab === "clinic" ? "보조선 클리닉" : "오답 보스전");
+  document.getElementById("stripCnt").textContent = `${tabName} 오늘 ${doneCnt}/${allTab.length} 완료`;
+
+  const list = getTabProblems();
+  if(!list.some(p => p.id === state.curId)) state.curId = list[0].id;
+
+  const strip = document.getElementById("pStrip");
+  strip.innerHTML = "";
+  list.forEach(p=>{
+    const pr = getP(p.id);
+    const btn = document.createElement("button");
+    let cls = "p-chip";
+    if(p.id === state.curId) cls += " cur";
+    if(pr.todayDone) cls += (pr.todayMistakes === 0 ? " ok" : " warn");
+    btn.className = cls;
+    btn.innerHTML = `<span class="dot"></span><span>${p.short}</span>`;
+    btn.onclick = ()=>{ selectProblem(p.id); };
+    strip.appendChild(btn);
+  });
+  const curChip = strip.querySelector(".p-chip.cur");
+  if(curChip && curChip.scrollIntoView){
+    curChip.scrollIntoView({inline:"center", block:"nearest"});
+  }
+
+  // Update bottom nav active state
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
+    b.classList.toggle("on", b.dataset.tab === state.tab);
+  });
+  document.getElementById("btnWrongOnly").classList.toggle("on", state.wrongOnly);
+}
+
+function selectProblem(id){
+  state.curId = id;
+  curStep = 1;
+  curRunMistakes = 0;
+  probStartTs = Date.now();
+  saveState();
+  renderAll();
+}
+
+function getCurrentProblem(){
+  return PROBLEMS.find(p => p.id === state.curId) || PROBLEMS[0];
+}
+
+function renderAll(){
+  renderStrip();
+  const prob = getCurrentProblem();
+  const pr = getP(prob.id);
+
+  // Stage seg & flip button
+  document.querySelectorAll(".stage-seg button").forEach(b=>{
+    b.classList.toggle("on", Number(b.dataset.st) === state.stage);
+  });
+  const flipBtn = document.getElementById("btnFlip");
+  flipBtn.classList.toggle("on", state.flip);
+  flipBtn.setAttribute("aria-pressed", String(state.flip));
+
+  // Badges & Stage completion dots
+  const bCls = prob.tab === "proof" ? "b-proof" : (prob.tab === "clinic" ? "b-clinic" : "b-boss");
+  const bLbl = prob.tab === "proof" ? "📐 공식 증명" : (prob.tab === "clinic" ? "✏️ 클리닉" : "🔥 오답 보스");
+  document.getElementById("cardBadges").innerHTML =
+    `<span class="badge ${bCls}">${bLbl}</span><span class="badge b-src">${prob.source}</span>`;
+  document.getElementById("stDots").innerHTML =
+    `<span>단계</span><i class="${pr.s1?'s1':''}">1</i><i class="${pr.s2?'s2':''}">2</i><i class="${pr.s3?'s3':''}">3</i>`;
+
+  document.getElementById("pTitle").textContent = prob.title;
+  document.getElementById("pDesc").innerHTML = prob.desc;
+
+  // Stage guide pill
+  const pill = document.getElementById("stageGuidePill");
+  if(state.stage === 1){
+    pill.className = "stage-pill sp-1";
+    pill.textContent = "1단계 · 파란 점선을 터치해 따라 그어보세요";
+  } else if(state.stage === 2){
+    pill.className = "stage-pill sp-2";
+    pill.textContent = "2단계 · 빨간 출발점에서 보조선 선택!";
+  } else {
+    pill.className = "stage-pill sp-3";
+    pill.textContent = "3단계 · 완전 백지 실전 모드!";
+  }
+
+  // Compare button for p1, p2
+  document.getElementById("btnCompare").style.display = (prob.id === "p1" || prob.id === "p2") ? "inline-block" : "none";
+
+  // Aux label HTML pill (never overlaps SVG vertices or overflows!)
+  const auxPill = document.getElementById("auxPill");
+  if(curStep >= 2 && prob.auxLabel){
+    auxPill.textContent = "✏️ 보조선: " + prob.auxLabel;
+    auxPill.classList.add("show");
+  } else {
+    auxPill.classList.remove("show");
+  }
+
+  // SVG
+  renderGeoSVG(document.getElementById("geo"), prob, {
+    stage: state.stage,
+    auxShown: curStep >= 2,
+    revealed: curStep >= 3,
+    flipped: state.flip,
+    animateAux: animateAuxOnce
+  });
+  animateAuxOnce = false;
+
+  renderSteps(prob);
+}
+
+/* Shuffled deterministic-ish order per problem+stage so answer isn't always first! */
+function getShuffled(arr, seedStr){
+  const copy = arr.map((item, idx) => ({item, idx}));
+  let h = 0;
+  for(let i=0;i<seedStr.length;i++) h = (h*31 + seedStr.charCodeAt(i)) % 997;
+  for(let i=copy.length-1;i>0;i--){
+    h = (h*37 + 13) % 997;
+    const j = h % (i+1);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function renderSteps(prob){
+  const area = document.getElementById("stepsArea");
+  area.innerHTML = "";
+
+  // ---- STEP 1: 보조선 긋기 ----
+  const s1 = document.createElement("div");
+  s1.className = "step-box " + (curStep === 1 ? "active" : "done");
+  s1.innerHTML = `
+    <div class="step-hd">
+      <span class="step-num">${curStep > 1 ? "✅" : "1️⃣"} 1단계 · 보조선 긋기</span>
+    </div>
+    <p class="step-q">${prob.step1Q[state.stage]}</p>
+  `;
+  if(curStep === 1){
+    if(state.stage === 1){
+      const btn = document.createElement("button");
+      btn.className = "trace-btn";
+      btn.textContent = "✏️ 파란 점선 따라 보조선 긋기";
+      btn.onclick = () => completeStep1(true);
+      s1.appendChild(btn);
+    } else {
+      const ch = document.createElement("div");
+      ch.className = "choices";
+      const fb = document.createElement("div");
+      fb.className = "fb-box";
+      getShuffled(prob.step1Opts, prob.id + "s1" + state.stage).forEach(({item})=>{
+        const b = document.createElement("button");
+        b.className = "ch-btn";
+        b.textContent = item.t;
+        b.onclick = ()=>{
+          if(b.classList.contains("wrong")) return;
+          if(item.ok){
+            b.classList.add("right");
+            completeStep1(true);
+          } else {
+            b.classList.add("wrong");
+            recordMistake(prob.id);
+            fb.className = "fb-box show err";
+            fb.textContent = "💡 힌트: " + item.hint;
+          }
+        };
+        ch.appendChild(b);
+      });
+      s1.appendChild(ch);
+      s1.appendChild(fb);
+    }
+  } else {
+    const ok = document.createElement("div");
+    ok.className = "fb-box show ok";
+    ok.innerHTML = `<b>보조선 완성!</b> ${prob.whyShort}`;
+    s1.appendChild(ok);
+  }
+  area.appendChild(s1);
+
+  // ---- STEP 2: 숨은 도형 / 핵심 이유 ----
+  const s2 = document.createElement("div");
+  s2.className = "step-box " + (curStep === 2 ? "active" : (curStep > 2 ? "done" : "locked"));
+  s2.innerHTML = `
+    <div class="step-hd">
+      <span class="step-num">${curStep > 2 ? "✅" : "2️⃣"} 2단계 · 왜 그었을까? (숨은 도형 찾기)</span>
+    </div>
+    <p class="step-q">${prob.step2Q}</p>
+  `;
+  if(curStep === 2){
+    const ch = document.createElement("div");
+    ch.className = "choices";
+    const fb = document.createElement("div");
+    fb.className = "fb-box";
+    getShuffled(prob.step2Opts, prob.id + "s2").forEach(({item})=>{
+      const b = document.createElement("button");
+      b.className = "ch-btn";
+      b.textContent = item.t;
+      b.onclick = ()=>{
+        if(b.classList.contains("wrong")) return;
+        if(item.ok){
+          curStep = 3;
+          renderAll();
+        } else {
+          b.classList.add("wrong");
+          recordMistake(prob.id);
+          fb.className = "fb-box show err";
+          fb.textContent = "💡 다시 볼까요? " + item.hint;
+        }
+      };
+      ch.appendChild(b);
+    });
+    s2.appendChild(ch);
+    s2.appendChild(fb);
+  } else if(curStep > 2){
+    const ok = document.createElement("div");
+    ok.className = "fb-box show ok";
+    ok.textContent = "정확해요! " + prob.step2Opts.find(x=>x.ok).t;
+    s2.appendChild(ok);
+  }
+  area.appendChild(s2);
+
+  // ---- STEP 3: 식 & 정답 빈칸 ----
+  const s3 = document.createElement("div");
+  s3.className = "step-box " + (curStep === 3 ? "active" : (curStep > 3 ? "done" : "locked"));
+  s3.innerHTML = `
+    <div class="step-hd">
+      <span class="step-num">${curStep > 3 ? "✅" : "3️⃣"} 3단계 · 최종 빈칸 &amp; 정답 완성</span>
+    </div>
+    <div class="blank-line">${prob.step3Text}</div>
+  `;
+  if(curStep === 3){
+    const ch = document.createElement("div");
+    ch.className = "choices cols3";
+    const fb = document.createElement("div");
+    fb.className = "fb-box";
+    getShuffled(prob.step3Opts, prob.id + "s3").forEach(({item})=>{
+      const b = document.createElement("button");
+      b.className = "ch-btn center";
+      b.textContent = item.t;
+      b.onclick = ()=>{
+        if(b.classList.contains("wrong")) return;
+        if(item.ok){
+          finishProblem(prob);
+        } else {
+          b.classList.add("wrong");
+          recordMistake(prob.id);
+          fb.className = "fb-box show err";
+          fb.textContent = "💡 체크: " + item.hint;
+        }
+      };
+      ch.appendChild(b);
+    });
+    s3.appendChild(ch);
+    s3.appendChild(fb);
+  } else if(curStep > 3){
+    const slot = s3.querySelector(".slot");
+    if(slot){
+      slot.textContent = prob.step3Opts.find(x=>x.ok).t;
+      slot.classList.add("filled");
+    }
+  }
+  area.appendChild(s3);
+
+  // Done banner
+  const banner = document.getElementById("doneBanner");
+  if(curStep >= 4){
+    banner.classList.add("show");
+    const elapsed = Math.max(1, Math.round((Date.now() - probStartTs)/1000));
+    document.getElementById("doneHeading").textContent =
+      curRunMistakes === 0 ? "🎉 1트 완벽 통과!" : `👏 완료! (실수 ${curRunMistakes}회 후 성공)`;
+    document.getElementById("doneSub").textContent =
+      `${state.stage}단계 통과 (${elapsed}초) · "${prob.whyShort}"`;
+    const upBtn = document.getElementById("btnStageUp");
+    if(state.stage < 3){
+      upBtn.style.display = "inline-block";
+      upBtn.textContent = state.stage === 1 ? "2단계(빨간점) 바로 도전" : "3단계(완전 백지) 도전!";
+    } else {
+      upBtn.style.display = "inline-block";
+      upBtn.textContent = state.flip ? "원래 방향으로 다시" : "🔄 좌우반전으로 도전!";
+    }
+  } else {
+    banner.classList.remove("show");
+  }
+}
+
+function completeStep1(){
+  curStep = 2;
+  animateAuxOnce = true;
+  renderAll();
+}
+
+function recordMistake(id){
+  curRunMistakes += 1;
+  const pr = getP(id);
+  pr.mistakes += 1;
+  pr.todayMistakes += 1;
+  saveState();
+}
+
+function finishProblem(prob){
+  curStep = 4;
+  const pr = getP(prob.id);
+  if(state.stage === 1) pr.s1 = true;
+  if(state.stage === 2) pr.s2 = true;
+  if(state.stage === 3) pr.s3 = true;
+  pr.todayDone = true;
+  pr.lastStage = Math.max(pr.lastStage || 0, state.stage);
+  saveState();
+  renderAll();
+  setTimeout(()=>{
+    document.getElementById("doneBanner").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }, 80);
+}
+
+/* =====================================================================
+   Speed Quiz (10-second auxiliary line reflex drill)
+   ===================================================================== */
+let spQueue = [], spIdx = 0, spScore = 0, spTimer = null, spNextTimer = null, spLeft = 100;
+
+function openSpeedQuiz(){
+  clearInterval(spTimer);
+  clearTimeout(spNextTimer);
+  spQueue = [...PROBLEMS].sort(()=>Math.random()-0.5).slice(0, 8);
+  spIdx = 0;
+  spScore = 0;
+  openModal("speedModal");
+  renderSpeedQ();
+}
+
+function renderSpeedQ(){
+  clearInterval(spTimer);
+  clearTimeout(spNextTimer);
+  if(!document.getElementById("speedModal").classList.contains("open")) return;
+  const body = document.getElementById("speedBody");
+  if(spIdx >= spQueue.length){
+    body.innerHTML = `
+      <div style="text-align:center;padding:12px 4px">
+        <div style="font-size:42px;margin-bottom:6px">${spScore >= 7 ? "🏆" : "🔥"}</div>
+        <h3 class="dh" style="font-size:26px;margin:0 0 6px">${spScore} / ${spQueue.length} 정답!</h3>
+        <p style="color:var(--mut);font-size:13.5px;margin:0 0 14px">
+          ${spScore >= 7 ? "보조선 반사신경이 완전히 올라왔어요! 시험장 백지화 걱정 끝!" : "헷갈린 문제는 2단계 빨간점에서 한 번 더 익히고 다시 도전해봐요!"}
+        </p>
+        <button class="big-btn btn-sheet" id="spRetry">⚡ 8문제 다시 도전</button>
+      </div>`;
+    document.getElementById("spRetry").onclick = openSpeedQuiz;
+    return;
+  }
+  const prob = spQueue[spIdx];
+  const flipped = Math.random() < 0.5;
+  body.innerHTML = `
+    <div class="speed-top">
+      <b style="font-size:13.5px;color:var(--blue)">${spIdx+1} / ${spQueue.length} · ${prob.short} ${flipped ? "(🔄반전)" : ""}</b>
+      <b style="font-size:13.5px;color:var(--red)" id="spSecTxt">10.0초</b>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="spBar"></div></div>
+    <svg id="spSvg" viewBox="0 0 360 250" style="width:100%;max-height:220px;display:block;margin-bottom:8px"></svg>
+    <p style="margin:0 0 8px;font-size:14px;font-weight:900">${prob.speedQ}</p>
+    <div class="choices" id="spChoices"></div>
+    <div class="fb-box" id="spFb"></div>
+  `;
+  renderGeoSVG(document.getElementById("spSvg"), prob, {stage:3, auxShown:false, revealed:false, flipped});
+
+  const opts = [
+    {t:prob.speedCorrect, ok:true},
+    ...prob.speedDistractors.map(t=>({t, ok:false}))
+  ].sort(()=>Math.random()-0.5);
+
+  const chBox = document.getElementById("spChoices");
+  const fb = document.getElementById("spFb");
+  let locked = false;
+
+  const nextAfter = () => {
+    clearInterval(spTimer);
+    renderGeoSVG(document.getElementById("spSvg"), prob, {stage:3, auxShown:true, revealed:true, flipped, animateAux:true});
+    spNextTimer = setTimeout(()=>{ spIdx++; renderSpeedQ(); }, 1100);
+  };
+
+  opts.forEach(o=>{
+    const b = document.createElement("button");
+    b.className = "ch-btn";
+    b.textContent = o.t;
+    b.onclick = ()=>{
+      if(locked) return;
+      locked = true;
+      if(o.ok){
+        spScore++;
+        b.classList.add("right");
+        fb.className = "fb-box show ok";
+        fb.textContent = "정답! " + prob.whyShort;
+      } else {
+        b.classList.add("wrong");
+        recordMistake(prob.id);
+        fb.className = "fb-box show err";
+        fb.textContent = "정답은: " + prob.speedCorrect;
+      }
+      nextAfter();
+    };
+    chBox.appendChild(b);
+  });
+
+  spLeft = 100;
+  spTimer = setInterval(()=>{
+    spLeft -= 1;
+    const bar = document.getElementById("spBar");
+    const txt = document.getElementById("spSecTxt");
+    if(bar) bar.style.width = spLeft + "%";
+    if(txt) txt.textContent = (spLeft/10).toFixed(1) + "초";
+    if(spLeft <= 0 && !locked){
+      locked = true;
+      recordMistake(prob.id);
+      fb.className = "fb-box show err";
+      fb.textContent = "시간 초과! 정답: " + prob.speedCorrect;
+      nextAfter();
+    }
+  }, 100);
+}
+
+/* =====================================================================
+   Report, KakaoTalk Copy & Google Sheets Submission
+   ===================================================================== */
+function buildReportData(){
+  const now = new Date();
+  const dateFull = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const solvedAll = PROBLEMS.filter(p => getP(p.id).todayDone);
+  const firstTryOk = solvedAll.filter(p => getP(p.id).todayMistakes === 0);
+  const acc = solvedAll.length ? Math.round((firstTryOk.length / solvedAll.length) * 100) : 0;
+  const mins = Math.floor(state.totalSec / 60);
+  const secs = state.totalSec % 60;
+  const timeStr = mins > 0 ? `${mins}분 ${secs}초` : `${secs}초`;
+
+  const byTab = (t) => {
+    const arr = PROBLEMS.filter(p => p.tab === t);
+    const done = arr.filter(p => getP(p.id).todayDone).length;
+    const detail = arr.map(p=>{
+      const pr = getP(p.id);
+      if(!pr.todayDone) return `${p.short}(-)`;
+      return pr.todayMistakes === 0 ? `${p.short}(O)` : `${p.short}(△${pr.todayMistakes})`;
+    }).join(" ");
+    return {done, total:arr.length, detail};
+  };
+  const rProof = byTab("proof");
+  const rClinic = byTab("clinic");
+  const rBoss = byTab("boss");
+
+  const weakList = PROBLEMS
+    .filter(p => getP(p.id).todayMistakes > 0)
+    .sort((a,b) => getP(b.id).todayMistakes - getP(a.id).todayMistakes)
+    .map(p => `${p.short}(${getP(p.id).todayMistakes}회 실수)`);
+
+  const stage3Cnt = PROBLEMS.filter(p => getP(p.id).s3).length;
+
+  const kakaoText =
+`[${state.name} 보조선 클리닉 완료] ${dateFull}
+⏱ 소요시간: ${timeStr} | 현재모드: ${state.stage}단계${state.flip ? " (좌우반전 ON)" : ""}
+✅ 오늘 완료: ${solvedAll.length}/${PROBLEMS.length}문제 (1트 성공률 ${acc}%) | 3단계 백지 통과: ${stage3Cnt}개
+📐 증명(${rProof.done}/${rProof.total}): ${rProof.detail}
+✏️ 클리닉(${rClinic.done}/${rClinic.total}): ${rClinic.detail}
+🔥 오답(${rBoss.done}/${rBoss.total}): ${rBoss.detail}
+👉 복습 필요: ${weakList.length ? weakList.join(", ") : "없음 (완벽!)"}`;
+
+  return {
+    dateFull, name:state.name, stage:`${state.stage}단계`, flip:state.flip?"ON":"OFF",
+    timeStr, solvedCount:`${solvedAll.length}/${PROBLEMS.length}`, acc:`${acc}%`,
+    proof:`${rProof.done}/${rProof.total}`, clinic:`${rClinic.done}/${rClinic.total}`, boss:`${rBoss.done}/${rBoss.total}`,
+    stage3Cnt, weak:weakList.length ? weakList.join(", ") : "없음",
+    kakaoText, solvedNum:solvedAll.length
+  };
+}
+
+function openReportModal(){
+  const d = buildReportData();
+  document.getElementById("repDateLine").textContent = `${d.dateFull} · ${d.stage}${state.flip ? " · 반전ON" : ""}`;
+  document.getElementById("repHeadline").textContent = `${d.name}의 오늘 훈련 도장`;
+  document.getElementById("repSeal").textContent = d.solvedNum >= 7 ? "미션 완료!" : (d.solvedNum > 0 ? "훈련 진행중" : "시작 전");
+  document.getElementById("repSolved").textContent = d.solvedCount;
+  document.getElementById("repAcc").textContent = d.acc;
+  document.getElementById("repTime").textContent = d.timeStr;
+  document.getElementById("repSummary").innerHTML =
+    `📐 증명 <b>${d.proof}</b> · ✏️ 클리닉 <b>${d.clinic}</b> · 🔥 오답 <b>${d.boss}</b><br>` +
+    `👉 실수한 문제: <b>${d.weak}</b>`;
+  const st = document.getElementById("sheetStatus");
+  st.textContent = GOOGLE_SHEET_URL
+    ? "구글 시트 연결됨 · 버튼 한 번으로 선생님 시트에 자동 기록됩니다."
+    : "현재 카톡 복사 모드 (선생님이 구글 시트 URL을 넣으면 자동 기록도 활성화됩니다)";
+  openModal("reportModal");
+}
+
+async function submitToGoogleSheet(){
+  const st = document.getElementById("sheetStatus");
+  if(!GOOGLE_SHEET_URL){
+    showToast("구글 시트 URL이 아직 미연결 상태예요! 아래 카톡 복사를 눌러주세요.");
+    st.textContent = "💡 선생님 안내: HTML 상단의 GOOGLE_SHEET_URL에 Apps Script 주소를 넣어주세요.";
+    return;
+  }
+  const d = buildReportData();
+  const btn = document.getElementById("btnSendSheet");
+  btn.disabled = true;
+  btn.textContent = "전송 중...";
+  try{
+    await fetch(GOOGLE_SHEET_URL, {
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({
+        timestamp: d.dateFull,
+        name: d.name,
+        stage: d.stage,
+        flip: d.flip,
+        time: d.timeStr,
+        solved: d.solvedCount,
+        accuracy: d.acc,
+        proof: d.proof,
+        clinic: d.clinic,
+        boss: d.boss,
+        weak: d.weak,
+        detail: d.kakaoText
+      })
+    });
+    st.textContent = `✅ ${d.dateFull} 선생님 구글 시트로 제출 완료!`;
+    showToast("☁️ 선생님 구글 시트에 자동 기록 완료!");
+  }catch(err){
+    st.textContent = "⚠️ 전송 실패 — 인터넷 연결 확인 후 카톡 복사를 이용해 주세요.";
+    showToast("전송에 실패했어요. 카톡 복사를 이용해 주세요!");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "☁️ 선생님 구글 시트에 자동 제출하기";
+  }
+}
+
+/* =====================================================================
+   Modal & Toast Helpers + Event Bindings
+   ===================================================================== */
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){
+  document.getElementById(id).classList.remove("open");
+  if(id === "speedModal"){
+    clearInterval(spTimer);
+    clearTimeout(spNextTimer);
+    renderStrip();
+  }
+}
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2300);
+}
+
+// Event Listeners
+document.querySelectorAll(".stage-seg button").forEach(b=>{
+  b.onclick = ()=>{
+    state.stage = Number(b.dataset.st);
+    curStep = 1;
+    curRunMistakes = 0;
+    probStartTs = Date.now();
+    saveState();
+    renderAll();
+  };
+});
+
+document.getElementById("btnFlip").onclick = ()=>{
+  state.flip = !state.flip;
+  saveState();
+  renderAll();
+  showToast(state.flip ? "🔄 도형 좌우 반전 ON (모양 암기 방지!)" : "원래 방향으로 돌아왔어요");
+};
+
+document.getElementById("btnSpeed").onclick = openSpeedQuiz;
+document.getElementById("btnRules").onclick = ()=>openModal("rulesModal");
+document.getElementById("btnOpenReport").onclick = openReportModal;
+
+document.getElementById("btnCompare").onclick = ()=>{
+  openModal("cmpModal");
+  renderGeoSVG(document.getElementById("cmpSvg1"), PROBLEMS[0], {stage:2, auxShown:true, revealed:true, flipped:false});
+  renderGeoSVG(document.getElementById("cmpSvg2"), PROBLEMS[1], {stage:2, auxShown:true, revealed:true, flipped:false});
+};
+
+document.getElementById("btnResetProb").onclick = ()=>{
+  curStep = 1;
+  curRunMistakes = 0;
+  probStartTs = Date.now();
+  renderAll();
+};
+
+document.getElementById("btnWrongOnly").onclick = ()=>{
+  const hasWrong = PROBLEMS.some(p => p.tab === state.tab && getP(p.id).mistakes > 0);
+  if(!state.wrongOnly && !hasWrong){
+    showToast("이 탭에는 아직 실수한 문제가 없어요! 👍");
+    return;
+  }
+  state.wrongOnly = !state.wrongOnly;
+  saveState();
+  renderAll();
+};
+
+document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
+  b.onclick = ()=>{
+    state.tab = b.dataset.tab;
+    state.wrongOnly = false;
+    const first = PROBLEMS.find(p => p.tab === state.tab);
+    if(first) selectProblem(first.id);
+  };
+});
+
+document.getElementById("btnNextProb").onclick = ()=>{
+  const list = getTabProblems();
+  const idx = list.findIndex(p => p.id === state.curId);
+  if(idx >= 0 && idx < list.length - 1){
+    selectProblem(list[idx+1].id);
+  } else {
+    // Move to next tab or open report
+    if(state.tab === "proof"){ state.tab = "clinic"; state.wrongOnly = false; selectProblem("c1"); showToast("공식 증명 끝! 클리닉 4문제로 이동해요"); }
+    else if(state.tab === "clinic"){ state.tab = "boss"; state.wrongOnly = false; selectProblem("b1"); showToast("클리닉 끝! 오답 보스전으로 이동해요"); }
+    else { openReportModal(); }
+  }
+};
+
+document.getElementById("btnStageUp").onclick = ()=>{
+  if(state.stage < 3){
+    state.stage += 1;
+  } else {
+    state.flip = !state.flip;
+  }
+  curStep = 1;
+  curRunMistakes = 0;
+  probStartTs = Date.now();
+  saveState();
+  renderAll();
+};
+
+document.getElementById("btnName").onclick = ()=>{
+  const next = prompt("학생 이름을 입력해 주세요:", state.name);
+  if(next && next.trim()){
+    state.name = next.trim().slice(0, 12);
+    saveState();
+    updateNameUI();
+  }
+};
+
+document.getElementById("btnCopyKakao").onclick = async ()=>{
+  const d = buildReportData();
+  try{
+    await navigator.clipboard.writeText(d.kakaoText);
+    showToast("💬 복사 완료! 선생님 카톡에 붙여넣기 하세요!");
+  }catch(e){
+    prompt("아래 텍스트를 길게 눌러 복사해 주세요:", d.kakaoText);
+  }
+};
+
+document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
+
+document.getElementById("btnResetToday").onclick = ()=>{
+  if(!confirm("오늘의 완료 기록과 시간만 초기화할까요?")) return;
+  state.totalSec = 0;
+  for(const k in state.prog){
+    state.prog[k].todayDone = false;
+    state.prog[k].todayMistakes = 0;
+  }
+  saveState();
+  closeModal("reportModal");
+  renderAll();
+  showToast("오늘 기록을 초기화했어요.");
+};
+
+document.querySelectorAll("[data-close]").forEach(b=>{
+  b.onclick = ()=>closeModal(b.dataset.close);
+});
+document.querySelectorAll(".modal-bg").forEach(bg=>{
+  bg.onclick = (e)=>{ if(e.target === bg) closeModal(bg.id); };
+});
+
+// Init
+updateDday();
+updateNameUI();
+renderAll();
+</script>
+</body>
+</html>
