@@ -174,6 +174,54 @@ button:disabled{opacity:.45;cursor:default}
   background:#eef2ff;color:var(--blue);
 }
 .mini-btn.gray{background:#f1f5f9;color:var(--mut)}
+.mini-btn.pad-on{background:#1e293b;color:#fde047}
+
+/* Collapsible Handwriting Scratchpad */
+.pad-wrap{
+  display:none;
+  border-bottom:1px solid var(--line);
+  background:#fffef8;
+}
+.pad-wrap.open{display:block}
+.pad-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:6px 10px;
+  background:#f8fafc;
+  border-bottom:1px solid var(--line);
+}
+.pad-colors{display:flex;align-items:center;gap:6px}
+.pad-dot{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid #fff;box-shadow:0 0 0 1.5px #cbd5e1;
+}
+.pad-dot.on{box-shadow:0 0 0 2.5px var(--blue);transform:scale(1.1)}
+.pad-tools{display:flex;align-items:center;gap:4px}
+.pad-tbtn{
+  min-height:28px;padding:0 8px;border-radius:7px;
+  background:#fff;border:1px solid var(--line);
+  font-size:11.5px;font-weight:700;color:var(--ink);
+}
+.pad-tbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pad-canvas-box{
+  position:relative;
+  height:168px;
+  background-color:#fffef9;
+  background-image:
+    linear-gradient(to right, rgba(148,163,184,.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,.16) 1px, transparent 1px);
+  background-size:18px 18px;
+  transition:height .18s;
+}
+.pad-canvas-box.tall{height:256px}
+canvas#scratchPad{
+  width:100%;height:100%;display:block;
+  touch-action:none;cursor:crosshair;
+}
+.pad-hint{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:12.5px;font-weight:700;color:#cbd5e1;pointer-events:none;
+  white-space:nowrap;
+}
 
 svg#geo, svg.sp-svg{
   width:100%;height:auto;max-height:285px;display:block;
@@ -374,10 +422,31 @@ svg#geo, svg.sp-svg{
         <span class="touch-status" id="touchStatus">파란 점선을 터치!</span>
         <div class="mini-tools">
           <button class="mini-btn" id="btnCompare" style="display:none">🔍 비교</button>
+          <button class="mini-btn gray" id="btnPad" aria-pressed="false" title="손글씨 연습장 열기">✍️ 연습장</button>
           <button class="mini-btn gray" id="btnResetProb" title="새 숫자로 다시 풀기">🎲 새 숫자</button>
         </div>
       </div>
       <svg id="geo" viewBox="0 0 360 250" aria-label="터치해서 보조선을 긋는 도형"></svg>
+    </div>
+
+    <div class="pad-wrap" id="padWrap">
+      <div class="pad-bar">
+        <div class="pad-colors">
+          <button class="pad-dot on" data-col="#1e293b" style="background:#1e293b" aria-label="검정 펜"></button>
+          <button class="pad-dot" data-col="#2563eb" style="background:#2563eb" aria-label="파랑 펜"></button>
+          <button class="pad-dot" data-col="#e11d48" style="background:#e11d48" aria-label="빨강 펜"></button>
+          <button class="pad-tbtn" id="padEraser" aria-pressed="false">🧹 지우개</button>
+        </div>
+        <div class="pad-tools">
+          <button class="pad-tbtn" id="padUndo" title="되돌리기">↩</button>
+          <button class="pad-tbtn" id="padTall" title="연습장 높이 조절">↕ 넓게</button>
+          <button class="pad-tbtn" id="padClear" title="전체 지우기">🗑️ 지우기</button>
+        </div>
+      </div>
+      <div class="pad-canvas-box" id="padBox">
+        <canvas id="scratchPad" aria-label="손가락으로 계산을 적는 연습장"></canvas>
+        <span class="pad-hint" id="padHint">손가락으로 계산식을 자유롭게 적어보세요 ✍️</span>
+      </div>
     </div>
 
     <div class="action-area" id="actionArea"></div>
@@ -1876,7 +1945,9 @@ function selectProblem(id){
   wrongTriedKeys = new Set();
   curRunMistakes = 0;
   solOpen = false;
+  solvedElapsed = 0;
   probStartTs = Date.now();
+  if(typeof clearPad === "function") clearPad();
   saveState();
   renderAll();
 }
@@ -2449,6 +2520,134 @@ document.getElementById("btnCompare").onclick = ()=>{
   renderGeoSVG(document.getElementById("cmpSvg1"), PROBLEMS[0], {stage:2,auxShown:true,revealed:true,showCalcTags:true,flipped:false});
   renderGeoSVG(document.getElementById("cmpSvg2"), PROBLEMS[1], {stage:2,auxShown:true,revealed:true,showCalcTags:true,flipped:false});
 };
+/* =====================================================================
+   Collapsible Handwriting Scratchpad (Touch / Stylus / Mouse)
+   ===================================================================== */
+const padCanvas = document.getElementById("scratchPad");
+const padCtx = padCanvas.getContext("2d");
+let padStrokes = [];
+let padActiveStroke = null;
+let padColor = "#1e293b";
+let padEraseMode = false;
+
+function resizePadCanvas(){
+  const box = document.getElementById("padBox");
+  const w = box.clientWidth;
+  const h = box.clientHeight;
+  if(!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  padCanvas.width = Math.round(w * dpr);
+  padCanvas.height = Math.round(h * dpr);
+  padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  redrawPad();
+}
+
+function redrawPad(){
+  const w = padCanvas.clientWidth, h = padCanvas.clientHeight;
+  padCtx.clearRect(0, 0, w, h);
+  for(const st of padStrokes){
+    if(st.pts.length < 1) continue;
+    padCtx.save();
+    padCtx.lineCap = "round";
+    padCtx.lineJoin = "round";
+    if(st.erase){
+      padCtx.globalCompositeOperation = "destination-out";
+      padCtx.lineWidth = 18;
+      padCtx.strokeStyle = "rgba(0,0,0,1)";
+    } else {
+      padCtx.globalCompositeOperation = "source-over";
+      padCtx.lineWidth = 2.6;
+      padCtx.strokeStyle = st.col;
+    }
+    padCtx.beginPath();
+    padCtx.moveTo(st.pts[0][0], st.pts[0][1]);
+    if(st.pts.length === 1){
+      padCtx.lineTo(st.pts[0][0] + 0.1, st.pts[0][1] + 0.1);
+    } else {
+      for(let i=1;i<st.pts.length;i++){
+        const prev = st.pts[i-1], cur = st.pts[i];
+        padCtx.quadraticCurveTo(prev[0], prev[1], (prev[0]+cur[0])/2, (prev[1]+cur[1])/2);
+      }
+      const last = st.pts[st.pts.length - 1];
+      padCtx.lineTo(last[0], last[1]);
+    }
+    padCtx.stroke();
+    padCtx.restore();
+  }
+  const hint = document.getElementById("padHint");
+  if(hint) hint.style.display = padStrokes.length ? "none" : "block";
+}
+
+function clearPad(){
+  padStrokes = [];
+  padActiveStroke = null;
+  redrawPad();
+}
+
+function padPos(e){
+  const r = padCanvas.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+}
+
+padCanvas.addEventListener("pointerdown", (e)=>{
+  e.preventDefault();
+  if(padCanvas.setPointerCapture) padCanvas.setPointerCapture(e.pointerId);
+  const pt = padPos(e);
+  padActiveStroke = {col:padColor, erase:padEraseMode, pts:[pt]};
+  padStrokes.push(padActiveStroke);
+  redrawPad();
+});
+padCanvas.addEventListener("pointermove", (e)=>{
+  if(!padActiveStroke) return;
+  e.preventDefault();
+  const pt = padPos(e);
+  const last = padActiveStroke.pts[padActiveStroke.pts.length - 1];
+  if(Math.hypot(pt[0]-last[0], pt[1]-last[1]) < 1.5) return;
+  padActiveStroke.pts.push(pt);
+  redrawPad();
+});
+const endPadStroke = ()=>{ padActiveStroke = null; };
+padCanvas.addEventListener("pointerup", endPadStroke);
+padCanvas.addEventListener("pointercancel", endPadStroke);
+
+document.getElementById("btnPad").onclick = ()=>{
+  const wrap = document.getElementById("padWrap");
+  const isOpen = wrap.classList.toggle("open");
+  const btn = document.getElementById("btnPad");
+  btn.classList.toggle("pad-on", isOpen);
+  btn.setAttribute("aria-pressed", String(isOpen));
+  if(isOpen) requestAnimationFrame(resizePadCanvas);
+};
+document.querySelectorAll(".pad-dot").forEach(dot=>{
+  dot.onclick = ()=>{
+    padColor = dot.dataset.col;
+    padEraseMode = false;
+    document.querySelectorAll(".pad-dot").forEach(d=>d.classList.toggle("on", d===dot));
+    const er = document.getElementById("padEraser");
+    er.classList.remove("on"); er.setAttribute("aria-pressed","false");
+  };
+});
+document.getElementById("padEraser").onclick = ()=>{
+  padEraseMode = !padEraseMode;
+  const er = document.getElementById("padEraser");
+  er.classList.toggle("on", padEraseMode);
+  er.setAttribute("aria-pressed", String(padEraseMode));
+  document.querySelectorAll(".pad-dot").forEach(d=>d.classList.toggle("on", !padEraseMode && d.dataset.col===padColor));
+};
+document.getElementById("padUndo").onclick = ()=>{
+  if(padStrokes.length){ padStrokes.pop(); redrawPad(); }
+};
+document.getElementById("padClear").onclick = clearPad;
+document.getElementById("padTall").onclick = ()=>{
+  const box = document.getElementById("padBox");
+  const tall = box.classList.toggle("tall");
+  document.getElementById("padTall").textContent = tall ? "↕ 작게" : "↕ 넓게";
+  setTimeout(resizePadCanvas, 190);
+};
+window.addEventListener("resize", ()=>{
+  if(document.getElementById("padWrap").classList.contains("open")) resizePadCanvas();
+});
+
 document.getElementById("btnResetProb").onclick = ()=>selectProblem(state.curId);
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   b.onclick = ()=>{
