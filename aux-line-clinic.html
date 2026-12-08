@@ -47,6 +47,18 @@ button:disabled{opacity:.45;cursor:default}
 .brand-left{display:flex;align-items:center;gap:6px}
 .brand-title{font-size:19px;margin:0;line-height:1}
 .dday{background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px}
+.date-btn{background:#eef2ff;border:1.5px solid #c7d2fe;color:#3730a3;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;white-space:nowrap}
+.date-btn.night{background:#1e1b4b;border-color:#4338ca;color:#fde047}
+.mission-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--paper);border:1.5px solid var(--line);border-radius:12px;
+  padding:6px 10px;margin-bottom:7px;font-size:12px;font-weight:700;
+}
+.m-prog-wrap{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
+.m-track{flex:1;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.m-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .25s}
+.m-cnt{white-space:nowrap;color:var(--blue);font-weight:900}
+.m-cnt.done{color:var(--green)}
 .name-btn{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:var(--mut)}
 .name-btn b{color:var(--ink)}
 
@@ -212,12 +224,12 @@ svg#geo, svg.sp-svg{
   box-shadow:0 -4px 16px rgba(20,27,52,.06);
 }
 .botnav-in{
-  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);
-  padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));gap:4px;
+  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:3px;
 }
 .nav-btn{
   min-height:48px;border-radius:11px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:700;color:var(--mut);
+  align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:700;color:var(--mut);
 }
 .nav-btn .ico{font-size:17px;line-height:1}
 .nav-btn.on{background:var(--blue-soft);color:var(--blue)}
@@ -267,6 +279,16 @@ svg#geo, svg.sp-svg{
 .cmp-item{border:1.5px solid var(--line);border-radius:13px;padding:8px;background:#fbfcff}
 .cmp-item h4{margin:0 0 4px;font-size:13.5px;color:var(--blue)}
 
+.night-opt{
+  width:100%;text-align:left;padding:12px 13px;border-radius:14px;
+  border:1.5px solid var(--line);background:#f8faff;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.night-opt b{display:block;font-size:14.5px;color:var(--ink)}
+.night-opt span{font-size:12px;color:var(--mut)}
+.night-opt.primary{background:var(--blue-soft);border-color:#93c5fd}
+.night-opt.submit{background:var(--green-soft);border-color:#6ee7b7}
+.night-opt .pill{font-size:12px;font-weight:900;padding:4px 9px;border-radius:999px;background:#fff;white-space:nowrap}
 .toast{
   position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(14px);
   background:var(--ink);color:#fff;padding:9px 14px;border-radius:11px;
@@ -281,11 +303,12 @@ svg#geo, svg.sp-svg{
   <div class="topbar-in">
     <div class="brand-row">
       <div class="brand-left">
-        <h1 class="brand-title dh"><span id="hdrName">민지</span>의 보조선 터치</h1>
+        <h1 class="brand-title dh"><span id="hdrName">민지</span>의 보조선</h1>
         <span class="dday" id="ddayBadge">D-7</span>
+        <button class="date-btn" id="missionDateBtn" title="미션 날짜 전환">12/08(화)</button>
       </div>
-      <div style="display:flex;gap:5px;align-items:center">
-        <button class="name-btn" id="btnRules">규칙 3줄</button>
+      <div style="display:flex;gap:4px;align-items:center">
+        <button class="name-btn" id="btnRules">규칙</button>
         <button class="name-btn" id="btnName"><b id="nameDisp">민지</b> ✎</button>
       </div>
     </div>
@@ -302,6 +325,14 @@ svg#geo, svg.sp-svg{
 </header>
 
 <main class="wrap">
+  <div class="mission-bar">
+    <div class="m-prog-wrap">
+      <span id="missionBarLabel" style="white-space:nowrap">🎯 오늘 미션</span>
+      <div class="m-track"><div class="m-fill" id="missionFill"></div></div>
+      <span class="m-cnt" id="missionCnt">0/7</span>
+    </div>
+    <button class="mini-btn" id="btnQuickSubmit" style="display:none;background:var(--green);color:#fff">제출하기</button>
+  </div>
   <div class="p-strip" id="pStrip"></div>
 
   <section class="card">
@@ -330,10 +361,11 @@ svg#geo, svg.sp-svg{
 
 <nav class="botnav">
   <div class="botnav-in">
-    <button class="nav-btn on" data-tab="proof"><span class="ico">📐</span><span>증명 3</span></button>
-    <button class="nav-btn" data-tab="clinic"><span class="ico">✏️</span><span>클리닉 4</span></button>
-    <button class="nav-btn" data-tab="boss"><span class="ico">🔥</span><span>오답 10</span></button>
-    <button class="nav-btn rep" id="btnOpenReport"><span class="ico">📊</span><span>결과·제출</span></button>
+    <button class="nav-btn on" data-tab="today"><span class="ico">🎯</span><span>오늘 7</span></button>
+    <button class="nav-btn" data-tab="proof"><span class="ico">📐</span><span>증명 3</span></button>
+    <button class="nav-btn" data-tab="clinic"><span class="ico">✏️</span><span>클리닉</span></button>
+    <button class="nav-btn" data-tab="boss"><span class="ico">🔥</span><span>오답10</span></button>
+    <button class="nav-btn rep" id="btnOpenReport"><span class="ico">📊</span><span>제출</span></button>
   </div>
 </nav>
 
@@ -389,6 +421,18 @@ svg#geo, svg.sp-svg{
       <button class="close-x" data-close="speedModal">✕</button>
     </div>
     <div id="speedBody"></div>
+  </div>
+</div>
+
+<!-- Late-Night Mission Chooser Modal (00:00 ~ 04:59 or manual date switch) -->
+<div class="modal-bg" id="nightModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 class="dh" id="nightTitle">🌙 새벽 공부! 어느 날 숙제로 할까요?</h2>
+      <button class="close-x" data-close="nightModal">✕</button>
+    </div>
+    <p style="margin:0 0 11px;font-size:13px;color:var(--mut);line-height:1.45" id="nightDesc"></p>
+    <div style="display:grid;gap:8px" id="nightOpts"></div>
   </div>
 </div>
 
@@ -930,34 +974,121 @@ const PROBLEMS = [
 ];
 
 /* =====================================================================
-   State & Storage
+   State & Storage (Per-Date Buckets + Daily 7 Mission + Late-Night Support)
    ===================================================================== */
-const STORE_KEY = "minji_aux_clinic_v2";
-const todayStr = () => {
-  const d = new Date();
+const STORE_KEY = "minji_aux_clinic_v3";
+const WEEKDAYS = ["일","월","화","수","목","금","토"];
+function fmtDate(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-};
+}
+function todayStr(){ return fmtDate(new Date()); }
+function yesterdayStr(){
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return fmtDate(d);
+}
+function shortDateLabel(ds){
+  const [y,m,day] = ds.split("-").map(Number);
+  const d = new Date(y, m - 1, day);
+  return `${m}/${day}(${WEEKDAYS[d.getDay()]})`;
+}
+function isLateNight(){ return new Date().getHours() < 5; }
+function dayNumber(ds){
+  const [y,m,day] = ds.split("-").map(Number);
+  return Math.floor(Date.UTC(y, m - 1, day) / 86400000);
+}
 
 let state = loadState();
 function defaultState(){
-  return {name:"민지",tab:"proof",stage:1,flip:false,curId:"p1",today:todayStr(),totalSec:0,prog:{}};
+  return {
+    name:"민지", tab:"today", stage:1, flip:false, curId:"p1",
+    missionDate:todayStr(), nightPromptedFor:"", prog:{}, days:{}
+  };
 }
 function loadState(){
   try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(!raw) return defaultState();
+    let raw = localStorage.getItem(STORE_KEY);
+    if(!raw){
+      const oldRaw = localStorage.getItem("minji_aux_clinic_v2");
+      const base = defaultState();
+      if(oldRaw){
+        const old = JSON.parse(oldRaw);
+        if(old.name) base.name = old.name;
+        if(old.stage) base.stage = old.stage;
+        if(old.prog){
+          for(const k in old.prog){
+            base.prog[k] = {
+              s1:!!old.prog[k].s1, s2:!!old.prog[k].s2, s3:!!old.prog[k].s3,
+              mistakes:old.prog[k].mistakes || 0
+            };
+          }
+        }
+      }
+      return base;
+    }
     const s = Object.assign(defaultState(), JSON.parse(raw));
-    if(s.today !== todayStr()){
-      s.today = todayStr(); s.totalSec = 0;
-      for(const k in s.prog){ s.prog[k].todayDone=false; s.prog[k].todayMistakes=0; }
+    if(!s.days) s.days = {};
+    if(!s.prog) s.prog = {};
+    // Daytime auto-advance to today if missionDate is older than yesterday (or yesterday during daytime >= 05:00)
+    const t = todayStr(), y = yesterdayStr();
+    if(!isLateNight() && s.missionDate !== t){
+      s.missionDate = t;
+    } else if(isLateNight() && s.missionDate !== t && s.missionDate !== y){
+      s.missionDate = t;
     }
     return s;
   }catch(e){return defaultState();}
 }
 function saveState(){ try{localStorage.setItem(STORE_KEY, JSON.stringify(state));}catch(e){} }
 function getP(id){
-  if(!state.prog[id]) state.prog[id] = {s1:false,s2:false,s3:false,mistakes:0,todayDone:false,todayMistakes:0};
+  if(!state.prog[id]) state.prog[id] = {s1:false,s2:false,s3:false,mistakes:0};
   return state.prog[id];
+}
+
+function buildDailyMissionIds(dateKey){
+  const dn = dayNumber(dateKey);
+  const pick = (tabName, count, maxWeak) => {
+    const pool = PROBLEMS.filter(p => p.tab === tabName);
+    const rot = pool.map((_, i) => pool[(dn * count + i) % pool.length]);
+    const weak = rot.filter(p => (state.prog[p.id]?.mistakes || 0) > 0)
+      .sort((a,b) => (state.prog[b.id]?.mistakes||0) - (state.prog[a.id]?.mistakes||0));
+    const chosen = [];
+    for(const p of weak){
+      if(chosen.length >= maxWeak) break;
+      chosen.push(p.id);
+    }
+    for(const p of rot){
+      if(chosen.length >= count) break;
+      if(!chosen.includes(p.id)) chosen.push(p.id);
+    }
+    return chosen;
+  };
+  return [...pick("proof", 2, 1), ...pick("clinic", 2, 1), ...pick("boss", 3, 1)];
+}
+
+function getDay(dateKey = state.missionDate){
+  if(!state.days[dateKey]){
+    state.days[dateKey] = {
+      missionIds: buildDailyMissionIds(dateKey),
+      done: {},
+      mistakes: {},
+      sec: 0,
+      submitted: false
+    };
+  }
+  const d = state.days[dateKey];
+  if(!d.missionIds || d.missionIds.length !== 7) d.missionIds = buildDailyMissionIds(dateKey);
+  if(!d.done) d.done = {};
+  if(!d.mistakes) d.mistakes = {};
+  if(typeof d.sec !== "number") d.sec = 0;
+  return d;
+}
+
+function getMissionProgress(dateKey = state.missionDate){
+  const d = getDay(dateKey);
+  const doneCnt = d.missionIds.filter(id => d.done[id]).length;
+  const totalDone = Object.keys(d.done).filter(id => d.done[id]).length;
+  return {doneCnt, total:d.missionIds.length, totalDone, submitted:!!d.submitted};
 }
 
 // Transient state for current problem
@@ -970,21 +1101,33 @@ let probStartTs = Date.now();
 let animateAuxOnce = false;
 let solOpen = false;
 
-function checkDateRollover(){
-  const t = todayStr();
-  if(state.today !== t){
-    state.today = t; state.totalSec = 0;
-    for(const k in state.prog){ state.prog[k].todayDone=false; state.prog[k].todayMistakes=0; }
-    saveState(); updateDday(); renderStrip();
+function checkClockAndNightPrompt(){
+  const t = todayStr(), y = yesterdayStr();
+  updateDday();
+  updateDateBadge();
+  if(isLateNight()){
+    // Never wipe yesterday's progress at midnight! Ask Minji to choose instead.
+    if(state.nightPromptedFor !== t){
+      state.nightPromptedFor = t;
+      saveState();
+      openNightModal(true);
+    }
+  } else if(state.missionDate !== t){
+    state.missionDate = t;
+    saveState();
+    renderAll();
   }
 }
+
 document.addEventListener("visibilitychange", ()=>{
-  if(document.visibilityState === "visible"){ checkDateRollover(); updateDday(); }
+  if(document.visibilityState === "visible") checkClockAndNightPrompt();
 });
 setInterval(()=>{
   if(document.visibilityState === "visible"){
-    state.totalSec += 1;
-    if(state.totalSec % 10 === 0) saveState();
+    const day = getDay();
+    day.sec += 1;
+    if(day.sec % 10 === 0) saveState();
+    if(day.sec % 30 === 0) checkClockAndNightPrompt();
   }
 }, 1000);
 
@@ -997,6 +1140,75 @@ function updateDday(){
 function updateNameUI(){
   document.getElementById("hdrName").textContent = state.name;
   document.getElementById("nameDisp").textContent = state.name;
+}
+function updateDateBadge(){
+  const btn = document.getElementById("missionDateBtn");
+  const night = isLateNight();
+  const isYest = state.missionDate === yesterdayStr();
+  btn.className = "date-btn" + (night || isYest ? " night" : "");
+  btn.textContent = (night || isYest ? "🌙 " : "📅 ") + shortDateLabel(state.missionDate) + " ▾";
+}
+
+function openNightModal(autoTriggered){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,"0"), mm = String(now.getMinutes()).padStart(2,"0");
+  const y = yesterdayStr(), t = todayStr();
+  const yProg = getMissionProgress(y);
+  const tProg = getMissionProgress(t);
+  const yLbl = shortDateLabel(y), tLbl = shortDateLabel(t);
+
+  document.getElementById("nightTitle").textContent =
+    autoTriggered ? `🌙 새벽 ${hh}:${mm} · 어느 날 숙제로 할까요?` : "📅 미션 날짜 선택";
+  document.getElementById("nightDesc").innerHTML =
+    autoTriggered
+      ? `자정이 지나 <b>${tLbl}</b>이 되었어요! <b>${yLbl}</b>에 풀던 기록은 그대로 안전하게 저장되어 있어요.`
+      : `어제(<b>${yLbl}</b>) 숙제를 이어서 풀거나 제출하고, 오늘(<b>${tLbl}</b>) 새 미션으로 전환할 수 있어요.`;
+
+  const box = document.getElementById("nightOpts");
+  box.innerHTML = "";
+
+  const addOpt = (cls, title, sub, pillTxt, onClick) => {
+    const b = document.createElement("button");
+    b.className = "night-opt " + cls;
+    b.innerHTML = `<div><b>${title}</b><span>${sub}</span></div><span class="pill">${pillTxt}</span>`;
+    b.onclick = onClick;
+    box.appendChild(b);
+  };
+
+  if(yProg.totalDone > 0){
+    addOpt("primary", `✏️ ${yLbl} 숙제 이어서 하기`,
+      yProg.doneCnt >= 7 ? "어제 미션 7/7 완료! 더 풀거나 확인하기" : `남은 ${7 - yProg.doneCnt}문제 마저 풀기`,
+      `${yProg.doneCnt}/7`,
+      ()=>{ switchMissionDate(y); closeModal("nightModal"); });
+
+    if(!yProg.submitted){
+      addOpt("submit", `☁️ ${yLbl} 숙제 지금 바로 제출하기`,
+        `어제 푼 ${yProg.totalDone}문제 기록을 선생님 시트로 전송`,
+        "바로 제출",
+        ()=>{ switchMissionDate(y); closeModal("nightModal"); openReportModal(); });
+    }
+  } else {
+    addOpt("primary", `🌙 ${yLbl} 숙제로 풀기`,
+      "어제 못 한 숙제를 지금 채워서 제출하기",
+      `${yProg.doneCnt}/7`,
+      ()=>{ switchMissionDate(y); closeModal("nightModal"); });
+  }
+
+  addOpt("", `🌅 ${tLbl} 새 미션 시작하기`,
+    tProg.submitted ? "오늘 미션 이미 제출됨 · 복습 가능" : "오늘 배정된 새 7문제로 시작하기",
+    `${tProg.doneCnt}/7`,
+    ()=>{ switchMissionDate(t); closeModal("nightModal"); });
+
+  openModal("nightModal");
+}
+
+function switchMissionDate(dateKey){
+  state.missionDate = dateKey;
+  state.tab = "today";
+  const ids = getDay(dateKey).missionIds;
+  const nextUnfinished = ids.find(id => !getDay(dateKey).done[id]) || ids[0];
+  selectProblem(nextUnfinished);
+  showToast(`📅 ${shortDateLabel(dateKey)} 미션으로 전환했어요!`);
 }
 
 /* =====================================================================
@@ -1204,19 +1416,37 @@ function renderGeoSVG(svgEl, prob, opts){
 /* =====================================================================
    Main Problem Interaction
    ===================================================================== */
+function getTabProblems(){
+  if(state.tab === "today"){
+    const ids = getDay().missionIds;
+    return ids.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
+  }
+  return PROBLEMS.filter(p => p.tab === state.tab);
+}
 function getCurrentProblem(){ return PROBLEMS.find(p => p.id === state.curId) || PROBLEMS[0]; }
 
 function renderStrip(){
-  const list = PROBLEMS.filter(p => p.tab === state.tab);
+  updateDateBadge();
+  const day = getDay();
+  const mp = getMissionProgress();
+  document.getElementById("missionBarLabel").textContent = `🎯 ${shortDateLabel(state.missionDate)} 미션`;
+  document.getElementById("missionFill").style.width = `${Math.round((mp.doneCnt / mp.total) * 100)}%`;
+  const mCnt = document.getElementById("missionCnt");
+  mCnt.textContent = mp.doneCnt >= mp.total ? `${mp.doneCnt}/${mp.total} 완료!` : `${mp.doneCnt}/${mp.total}`;
+  mCnt.className = "m-cnt" + (mp.doneCnt >= mp.total ? " done" : "");
+  document.getElementById("btnQuickSubmit").style.display = mp.doneCnt >= mp.total ? "inline-block" : "none";
+
+  const list = getTabProblems();
   if(!list.some(p => p.id === state.curId)) state.curId = list[0].id;
   const strip = document.getElementById("pStrip");
   strip.innerHTML = "";
   list.forEach(p=>{
-    const pr = getP(p.id);
+    const done = !!day.done[p.id];
+    const m = day.mistakes[p.id] || 0;
     const b = document.createElement("button");
     let cls = "p-chip";
     if(p.id === state.curId) cls += " cur";
-    if(pr.todayDone) cls += (pr.todayMistakes === 0 ? " ok" : " warn");
+    if(done) cls += (m === 0 ? " ok" : " warn");
     b.className = cls;
     b.innerHTML = `<span class="dot"></span><span>${p.short}</span>`;
     b.onclick = ()=>selectProblem(p.id);
@@ -1246,7 +1476,8 @@ function recordMistake(id, key){
   curRunMistakes += 1;
   const pr = getP(id);
   pr.mistakes += 1;
-  pr.todayMistakes += 1;
+  const day = getDay();
+  day.mistakes[id] = (day.mistakes[id] || 0) + 1;
   saveState();
 }
 
@@ -1446,6 +1677,7 @@ function renderActionArea(prob){
     const bar = document.createElement("div");
     bar.className = "done-bar show";
     const upLabel = state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전"));
+    const isLastToday = state.tab === "today" && getMissionProgress().doneCnt >= 7;
     bar.innerHTML = `
       <div class="done-row">
         <b>${curRunMistakes === 0 ? "🎉 1트 통과!" : `👏 완료 (실수 ${curRunMistakes}회)`}</b>
@@ -1453,7 +1685,7 @@ function renderActionArea(prob){
       </div>
       <div class="done-acts">
         <button class="btn-up" id="dynUp">${upLabel}</button>
-        <button class="btn-next" id="dynNext">다음 문제 →</button>
+        <button class="btn-next" id="dynNext">${isLastToday ? "📊 7/7 제출하기!" : "다음 문제 →"}</button>
       </div>`;
     area.appendChild(bar);
     bar.querySelector("#dynUp").onclick = ()=>{
@@ -1470,16 +1702,24 @@ function finishProblem(prob){
   if(state.stage === 1) pr.s1 = true;
   if(state.stage === 2) pr.s2 = true;
   if(state.stage === 3) pr.s3 = true;
-  pr.todayDone = true;
+  const day = getDay();
+  const prevDone = getMissionProgress().doneCnt;
+  day.done[prob.id] = true;
   saveState();
   renderAll();
+  const afterDone = getMissionProgress().doneCnt;
+  if(prevDone < 7 && afterDone === 7){
+    showToast(`🎉 ${shortDateLabel(state.missionDate)} 미션 7/7 완료! 제출해 보세요!`);
+  }
 }
 
 function goNextProblem(){
-  const list = PROBLEMS.filter(p => p.tab === state.tab);
+  const list = getTabProblems();
   const idx = list.findIndex(p => p.id === state.curId);
   if(idx >= 0 && idx < list.length - 1){
     selectProblem(list[idx+1].id);
+  } else if(state.tab === "today"){
+    openReportModal();
   } else if(state.tab === "proof"){
     state.tab = "clinic"; selectProblem("c1"); showToast("증명 끝! 클리닉 4문제로 이동해요");
   } else if(state.tab === "clinic"){
@@ -1583,58 +1823,76 @@ function renderSpeedQ(){
    ===================================================================== */
 function buildReportData(){
   const now = new Date();
-  const dateFull = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-  const solvedAll = PROBLEMS.filter(p => getP(p.id).todayDone);
-  const firstTryOk = solvedAll.filter(p => getP(p.id).todayMistakes === 0);
+  const clockStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const mLbl = shortDateLabel(state.missionDate);
+  const dateFull = `${clockStr} [${mLbl} 미션]`;
+  const day = getDay();
+  const mp = getMissionProgress();
+  const solvedAll = PROBLEMS.filter(p => day.done[p.id]);
+  const firstTryOk = solvedAll.filter(p => !(day.mistakes[p.id] > 0));
   const acc = solvedAll.length ? Math.round((firstTryOk.length / solvedAll.length) * 100) : 0;
-  const mins = Math.floor(state.totalSec / 60), secs = state.totalSec % 60;
+  const mins = Math.floor(day.sec / 60), secs = day.sec % 60;
   const timeStr = mins > 0 ? `${mins}분 ${secs}초` : `${secs}초`;
 
   const byTab = (t) => {
     const arr = PROBLEMS.filter(p => p.tab === t);
-    const done = arr.filter(p => getP(p.id).todayDone).length;
+    const done = arr.filter(p => day.done[p.id]).length;
     const detail = arr.map(p=>{
-      const pr = getP(p.id);
-      if(!pr.todayDone) return `${p.short}(-)`;
-      return pr.todayMistakes === 0 ? `${p.short}(O)` : `${p.short}(△${pr.todayMistakes})`;
+      if(!day.done[p.id]) return `${p.short}(-)`;
+      const m = day.mistakes[p.id] || 0;
+      return m === 0 ? `${p.short}(O)` : `${p.short}(△${m})`;
     }).join(" ");
     return {done, total:arr.length, detail};
   };
   const rProof = byTab("proof"), rClinic = byTab("clinic"), rBoss = byTab("boss");
+  const missionDetail = day.missionIds.map(id=>{
+    const p = PROBLEMS.find(x=>x.id===id);
+    if(!p) return "";
+    if(!day.done[id]) return `${p.short}(-)`;
+    const m = day.mistakes[id] || 0;
+    return m === 0 ? `${p.short}(O)` : `${p.short}(△${m})`;
+  }).join(" ");
+
   const weakList = PROBLEMS
-    .filter(p => getP(p.id).todayMistakes > 0)
-    .sort((a,b) => getP(b.id).todayMistakes - getP(a.id).todayMistakes)
-    .map(p => `${p.short}(${getP(p.id).todayMistakes}회)`);
+    .filter(p => (day.mistakes[p.id] || 0) > 0)
+    .sort((a,b) => (day.mistakes[b.id]||0) - (day.mistakes[a.id]||0))
+    .map(p => `${p.short}(${day.mistakes[p.id]}회)`);
   const stage3Cnt = PROBLEMS.filter(p => getP(p.id).s3).length;
 
+  const solvedLabel = solvedAll.length > mp.doneCnt
+    ? `미션 ${mp.doneCnt}/${mp.total} (총 ${solvedAll.length}/17)`
+    : `미션 ${mp.doneCnt}/${mp.total}`;
+
   const kakaoText =
-`[${state.name} 보조선 터치 완료] ${dateFull}
+`[${state.name} ${mLbl} 미션 완료] (제출 ${clockStr})
 ⏱ ${timeStr} | ${state.stage}단계${state.flip?" (반전ON)":""}
-✅ 완료: ${solvedAll.length}/${PROBLEMS.length} (1트 ${acc}%) | 백지통과 ${stage3Cnt}개
-📐 증명(${rProof.done}/${rProof.total}): ${rProof.detail}
-✏️ 클리닉(${rClinic.done}/${rClinic.total}): ${rClinic.detail}
-🔥 오답(${rBoss.done}/${rBoss.total}): ${rBoss.detail}
+🎯 오늘 미션: ${mp.doneCnt}/${mp.total} (1트 ${acc}%) | 백지통과 ${stage3Cnt}개
+· 미션: ${missionDetail}
+📐 증명(${rProof.done}/${rProof.total}) · ✏️ 클리닉(${rClinic.done}/${rClinic.total}) · 🔥 오답(${rBoss.done}/${rBoss.total})
 👉 복습: ${weakList.length ? weakList.join(", ") : "없음 (완벽!)"}`;
 
   return {
-    dateFull, name:state.name, stage:`${state.stage}단계`, flip:state.flip?"ON":"OFF",
-    timeStr, solvedCount:`${solvedAll.length}/${PROBLEMS.length}`, acc:`${acc}%`,
+    dateFull, clockStr, mLbl, name:state.name, stage:`${state.stage}단계`, flip:state.flip?"ON":"OFF",
+    timeStr, solvedCount:solvedLabel, missionText:`${mp.doneCnt}/${mp.total}`, acc:`${acc}%`,
     proof:`${rProof.done}/${rProof.total}`, clinic:`${rClinic.done}/${rClinic.total}`, boss:`${rBoss.done}/${rBoss.total}`,
-    weak:weakList.length ? weakList.join(", ") : "없음", kakaoText, solvedNum:solvedAll.length
+    weak:weakList.length ? weakList.join(", ") : "없음", kakaoText, missionDone:mp.doneCnt, solvedNum:solvedAll.length
   };
 }
 
 function openReportModal(){
   const d = buildReportData();
-  document.getElementById("repDateLine").textContent = `${d.dateFull} · ${d.stage}${state.flip?" · 반전ON":""}`;
-  document.getElementById("repHeadline").textContent = `${d.name}의 훈련 도장`;
-  document.getElementById("repSeal").textContent = d.solvedNum >= 7 ? "미션 완료!" : (d.solvedNum > 0 ? "진행중" : "시작 전");
-  document.getElementById("repSolved").textContent = d.solvedCount;
+  document.getElementById("repDateLine").textContent = `${d.mLbl} 미션 · 제출시각 ${d.clockStr}`;
+  document.getElementById("repHeadline").textContent = `${d.name}의 ${d.mLbl} 도장`;
+  document.getElementById("repSeal").textContent = d.missionDone >= 7 ? "미션 완료!" : (d.solvedNum > 0 ? "진행중" : "시작 전");
+  document.getElementById("repSolved").textContent = d.missionText;
   document.getElementById("repAcc").textContent = d.acc;
   document.getElementById("repTime").textContent = d.timeStr;
   document.getElementById("repSummary").innerHTML =
+    `🎯 ${d.mLbl} 미션 <b>${d.missionText}</b> (전체 <b>${d.solvedNum}/17</b>)<br>` +
     `📐 증명 <b>${d.proof}</b> · ✏️ 클리닉 <b>${d.clinic}</b> · 🔥 오답 <b>${d.boss}</b><br>👉 실수: <b>${d.weak}</b>`;
-  document.getElementById("sheetStatus").textContent = "버튼 한 번으로 선생님 구글 시트에 자동 기록됩니다.";
+  document.getElementById("sheetStatus").textContent = getDay().submitted
+    ? "✅ 이미 제출한 미션입니다 (추가로 풀고 다시 제출해도 업데이트돼요!)"
+    : "버튼 한 번으로 선생님 구글 시트에 자동 기록됩니다.";
   openModal("reportModal");
 }
 
@@ -1653,8 +1911,10 @@ async function submitToGoogleSheet(){
         weak:d.weak, detail:d.kakaoText
       })
     });
-    st.textContent = `✅ ${d.dateFull} 선생님 구글 시트 제출 완료!`;
-    showToast("☁️ 선생님 구글 시트에 기록 완료!");
+    getDay().submitted = true;
+    saveState();
+    st.textContent = `✅ ${d.mLbl} 미션 제출 완료! (${d.clockStr})`;
+    showToast(`☁️ ${d.mLbl} 미션 선생님 시트에 기록 완료!`);
   }catch(e){
     st.textContent = "⚠️ 전송 실패 — 카톡 복사를 이용해 주세요.";
   }finally{
@@ -1691,6 +1951,8 @@ document.getElementById("btnFlip").onclick = ()=>{
 document.getElementById("btnSpeed").onclick = openSpeedQuiz;
 document.getElementById("btnRules").onclick = ()=>openModal("rulesModal");
 document.getElementById("btnOpenReport").onclick = openReportModal;
+document.getElementById("btnQuickSubmit").onclick = openReportModal;
+document.getElementById("missionDateBtn").onclick = ()=>openNightModal(false);
 document.getElementById("btnCompare").onclick = ()=>{
   openModal("cmpModal");
   renderGeoSVG(document.getElementById("cmpSvg1"), PROBLEMS[0], {stage:2,auxShown:true,revealed:true,showCalcTags:true,flipped:false});
@@ -1700,8 +1962,8 @@ document.getElementById("btnResetProb").onclick = ()=>selectProblem(state.curId)
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   b.onclick = ()=>{
     state.tab = b.dataset.tab;
-    const first = PROBLEMS.find(p => p.tab === state.tab);
-    if(first) selectProblem(first.id);
+    const list = getTabProblems();
+    if(list.length) selectProblem(list[0].id);
   };
 });
 document.getElementById("btnName").onclick = ()=>{
@@ -1715,10 +1977,11 @@ document.getElementById("btnCopyKakao").onclick = async ()=>{
 };
 document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
 document.getElementById("btnResetToday").onclick = ()=>{
-  if(!confirm("오늘 기록만 초기화할까요?")) return;
-  state.totalSec = 0;
-  for(const k in state.prog){ state.prog[k].todayDone=false; state.prog[k].todayMistakes=0; }
-  saveState(); closeModal("reportModal"); renderAll(); showToast("오늘 기록 초기화 완료");
+  const lbl = shortDateLabel(state.missionDate);
+  if(!confirm(`${lbl} 미션 기록만 초기화할까요?`)) return;
+  const day = getDay();
+  day.done = {}; day.mistakes = {}; day.sec = 0; day.submitted = false;
+  saveState(); closeModal("reportModal"); renderAll(); showToast(`${lbl} 기록 초기화 완료`);
 };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
 document.querySelectorAll(".modal-bg").forEach(bg=>bg.onclick=(e)=>{ if(e.target===bg) closeModal(bg.id); });
@@ -1726,6 +1989,7 @@ document.querySelectorAll(".modal-bg").forEach(bg=>bg.onclick=(e)=>{ if(e.target
 updateDday();
 updateNameUI();
 renderAll();
+checkClockAndNightPrompt();
 </script>
 </body>
 </html>
