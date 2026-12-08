@@ -931,7 +931,7 @@ const PROBLEMS = [
     touchPairs:[["C","G"]],
     touchParallel:[{pt:"G", edges:[["A","B"]]}],
     hint1:"꼭짓점 C와 무게중심 G를 차례로 터치해 중선 CM을 연장하세요!",
-    auxLines:[["C","M"]],
+    auxLines:[["G","M"]],
     auxTag:"중선 CM 연장 (무게중심 2:1 활용)",
     ticks:[
       {type:"rightAngle",v:"B",p1:"A",p2:"C",s:13},
@@ -1036,20 +1036,22 @@ const PROBLEMS = [
   },
   {
     id:"b10", tab:"boss", short:"46번", title:"오답 46번 · 평행사변형 중점 3개",
+    noAux:true,
     conds:["□ABCD = 104","중점 E, F, P"], ask:"△PQR = ?",
     pts:{A:[102,52],D:[302,52],C:[258,204],B:[58,204],E:[80,128],F:[280,128],P:[202,52],Q:[130,128],R:[230,128]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["E","F"],["B","P"],["C","P"]],
-    tapPts:["A","B","C","D","E","F","P","Q","R"],
-    tapEdges:[["A","B"],["B","C"],["C","D"],["D","A"]],
-    redDots:["Q","R"],
-    touchPairs:[["Q","R"]],
-    hint1:"△PBC의 두 중점 Q와 R을 터치해서 중점선 QR을 확인하세요!",
-    auxLines:[["Q","R"]],
-    auxTag:"Q, R은 △PBC 두 변의 중점!",
+    tapPts:[],
+    tapEdges:[],
+    redDots:[],
+    auxLines:[],
+    auxTag:"중점연결정리 응용 · 바로 계산해 보세요!",
     ticks:[
       {type:"tick",a:"A",b:"E",n:1},{type:"tick",a:"E",b:"B",n:1},
       {type:"tick",a:"D",b:"F",n:1},{type:"tick",a:"F",b:"C",n:1},
       {type:"tick",a:"A",b:"P",n:2},{type:"tick",a:"P",b:"D",n:2}
+    ],
+    givenPolys:[
+      {pts:["P","Q","R"],fill:"rgba(37,99,235,.15)",stroke:"#2563eb"}
     ],
     revealPolys:[
       {pts:["P","Q","R"],fill:"rgba(251,191,36,.44)",stroke:"#d97706"},
@@ -1678,7 +1680,15 @@ function renderGeoSVG(svgEl, prob, opts){
 
   add("rect",{x:6,y:6,width:348,height:238,rx:14,fill:"#fff",stroke:"#e6ecf8","stroke-width":1.2});
 
-  // 1. Highlight polygons (shown once aux line is drawn!)
+  // 1. Given target shading (e.g. 46번 △PQR) & Highlight polygons
+  if(prob.givenPolys && !revealed){
+    prob.givenPolys.forEach(poly=>{
+      add("polygon",{
+        points:poly.pts.map(k=>P[k].join(",")).join(" "),
+        fill:poly.fill,stroke:poly.stroke,"stroke-width":1.6,"stroke-linejoin":"round"
+      });
+    });
+  }
   if(revealed && prob.revealPolys){
     prob.revealPolys.forEach(poly=>{
       add("polygon",{
@@ -1938,7 +1948,7 @@ function selectProblem(id, overrideStage){
   state.stage = overrideStage || getRecommendedStage(id);
   const base = PROBLEMS.find(p => p.id === id) || PROBLEMS[0];
   activeProb = makeVariant(base);
-  curPhase = 1;
+  curPhase = activeProb.noAux ? 2 : 1;
   selPt = null;
   wrongFlash = null;
   wrongTriedKeys = new Set();
@@ -2065,6 +2075,8 @@ function renderAll(errMsg){
     else if(state.stage === 1) setStatus("파란 점선 터치해서 보조선 긋기!", "");
     else if(state.stage === 2) setStatus("빨간 점에서 시작 → 보조선 터치!", "red");
     else setStatus("백지 실전! 점 → 점 또는 점 → 변 터치", "red");
+  } else if(prob.noAux){
+    setStatus("📐 " + prob.auxTag, curPhase >= 3 ? "ok" : "");
   } else {
     setStatus("✓ " + prob.auxTag, "ok");
   }
@@ -2072,7 +2084,7 @@ function renderAll(errMsg){
   renderGeoSVG(document.getElementById("geo"), prob, {
     stage: state.stage,
     auxShown: curPhase >= 2,
-    revealed: curPhase >= 2,
+    revealed: prob.noAux ? (curPhase >= 3 || solOpen) : (curPhase >= 2),
     showCalcTags: curPhase >= 3 || solOpen,
     flipped: state.flip,
     animateAux: animateAuxOnce,
@@ -2257,7 +2269,7 @@ let spSelPt = null, spWrong = null, spLocked = false, spFlipped = false;
 
 function openSpeedQuiz(){
   clearInterval(spTimer); clearTimeout(spNextTimer);
-  spQueue = [...PROBLEMS].sort(()=>Math.random()-0.5).slice(0, 8).map(p => makeVariant(p));
+  spQueue = PROBLEMS.filter(p => !p.noAux).sort(()=>Math.random()-0.5).slice(0, 8).map(p => makeVariant(p));
   spIdx = 0; spScore = 0;
   openModal("speedModal");
   renderSpeedQ();
@@ -2712,6 +2724,7 @@ updateNameUI();
 const initList = getTabProblems();
 if(!initList.some(p => p.id === state.curId) && initList.length) state.curId = initList[0].id;
 state.stage = getRecommendedStage(state.curId);
+if(getCurrentProblem().noAux) curPhase = 2;
 renderAll();
 checkClockAndNightPrompt();
 </script>
