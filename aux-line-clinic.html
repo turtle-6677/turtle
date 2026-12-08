@@ -466,7 +466,7 @@ svg#geo, svg.sp-svg{
 <div class="modal-bg" id="rulesModal">
   <div class="modal">
     <div class="modal-hd">
-      <h2 class="dh">보조선 긋기 딱 3줄!</h2>
+      <h2 class="dh">보조선 긋기 핵심 규칙</h2>
       <button class="close-x" data-close="rulesModal">✕</button>
     </div>
     <div style="display:grid;gap:8px;font-size:13.5px;line-height:1.5">
@@ -929,7 +929,7 @@ const PROBLEMS = [
     tapEdges:[["A","B"],["B","C"],["C","A"]],
     redDots:["C","G"],
     touchPairs:[["C","G"]],
-    touchParallel:[{pt:"G", edges:[["A","B"]]}],
+    touchParallel:[{pt:"G", edges:[["A","B"]]},{pt:"C", edges:[["A","B"]]}],
     hint1:"꼭짓점 C와 무게중심 G를 차례로 터치해 중선 CM을 연장하세요!",
     auxLines:[["G","M"]],
     auxTag:"중선 CM 연장 (무게중심 2:1 활용)",
@@ -1393,10 +1393,6 @@ function shortDateLabel(ds){
   return `${m}/${day}(${WEEKDAYS[d.getDay()]})`;
 }
 function isLateNight(){ return new Date().getHours() < 5; }
-function dayNumber(ds){
-  const [y,m,day] = ds.split("-").map(Number);
-  return Math.floor(Date.UTC(y, m - 1, day) / 86400000);
-}
 
 let state = loadState();
 function defaultState(){
@@ -1429,7 +1425,8 @@ function loadState(){
     const s = Object.assign(defaultState(), JSON.parse(raw));
     if(!s.days) s.days = {};
     if(!s.prog) s.prog = {};
-    if(s.tab !== "today" && s.tab !== "all") s.tab = "all";
+    if(s.tab === "proof" || s.tab === "clinic") s.tab = "today";
+    else if(s.tab !== "today" && s.tab !== "all") s.tab = "all";
     // Daytime auto-advance to today if missionDate is older than yesterday (or yesterday during daytime >= 05:00)
     const t = todayStr(), y = yesterdayStr();
     if(!isLateNight() && s.missionDate !== t){
@@ -2054,7 +2051,10 @@ function renderAll(errMsg){
   const prob = getCurrentProblem();
   const pr = getP(prob.id);
 
-  document.querySelectorAll(".stage-seg button").forEach(b=>b.classList.toggle("on", Number(b.dataset.st) === state.stage));
+  document.querySelectorAll(".stage-seg button").forEach(b=>{
+    b.classList.toggle("on", !prob.noAux && Number(b.dataset.st) === state.stage);
+    b.disabled = !!prob.noAux;
+  });
   const flipBtn = document.getElementById("btnFlip");
   flipBtn.classList.toggle("on", state.flip);
   flipBtn.setAttribute("aria-pressed", String(state.flip));
@@ -2170,17 +2170,23 @@ function renderActionArea(prob){
     const elapsed = solvedElapsed || Math.max(1, Math.round((Date.now() - probStartTs)/1000));
     const bar = document.createElement("div");
     bar.className = "done-bar show";
-    const upLabel = state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전"));
+    const upLabel = prob.noAux
+      ? (state.flip ? "원래 방향" : "🔄 좌우반전")
+      : (state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전")));
     const listNow = getTabProblems();
     const mpNow = getMissionProgress();
     const isEndOfToday = state.tab === "today" && listNow.findIndex(p=>p.id===state.curId) === listNow.length - 1;
+    const remAll = PROBLEMS.length - mpNow.totalDone;
     const nextLbl = mpNow.totalDone >= PROBLEMS.length
       ? "🎲 새 숫자 랜덤 더 풀기 →"
-      : (isEndOfToday ? "📚 나머지 10문제 더 풀기 →" : "다음 문제 →");
+      : (isEndOfToday
+          ? (mpNow.doneCnt < mpNow.total ? "🎯 남은 오늘 문제 →" : `📚 나머지 ${remAll}문제 더 풀기 →`)
+          : "다음 문제 →");
+    const stageMeta = prob.noAux ? `바로 풀이 · ${elapsed}초` : `${state.stage}단계 · ${elapsed}초`;
     bar.innerHTML = `
       <div class="done-row">
         <b>${curRunMistakes === 0 ? "🎉 1트 통과!" : `👏 완료 (실수 ${curRunMistakes}회)`}</b>
-        <span>${state.stage}단계 · ${elapsed}초</span>
+        <span>${stageMeta}</span>
       </div>
       <div class="done-acts">
         <button class="btn-up" id="dynUp">${upLabel}</button>
@@ -2188,7 +2194,10 @@ function renderActionArea(prob){
       </div>`;
     area.appendChild(bar);
     bar.querySelector("#dynUp").onclick = ()=>{
-      if(state.stage < 3){
+      if(prob.noAux){
+        state.flip = !state.flip;
+        selectProblem(state.curId);
+      } else if(state.stage < 3){
         selectProblem(state.curId, state.stage + 1);
       } else {
         state.flip = !state.flip;
@@ -2203,9 +2212,13 @@ function finishProblem(prob){
   curPhase = 3;
   solvedElapsed = Math.max(1, Math.round((Date.now() - probStartTs)/1000));
   const pr = getP(prob.id);
-  if(state.stage >= 1) pr.s1 = true;
-  if(state.stage >= 2) pr.s2 = true;
-  if(state.stage >= 3) pr.s3 = true;
+  if(prob.noAux){
+    pr.s1 = true; pr.s2 = true; pr.s3 = true;
+  } else {
+    if(state.stage >= 1) pr.s1 = true;
+    if(state.stage >= 2) pr.s2 = true;
+    if(state.stage >= 3) pr.s3 = true;
+  }
   const day = getDay();
   const prevMp = getMissionProgress();
   day.done[prob.id] = true;
@@ -2507,6 +2520,7 @@ function showToast(msg){
 
 document.querySelectorAll(".stage-seg button").forEach(b=>{
   b.onclick = ()=>{
+    if(getCurrentProblem().noAux) return;
     const nextSt = Number(b.dataset.st);
     if(state.stage === nextSt) return;
     const rec = getRecommendedStage(state.curId);
