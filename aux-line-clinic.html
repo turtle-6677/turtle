@@ -65,12 +65,12 @@ button:disabled{opacity:.45;cursor:default}
 .mission-bar.allclear{background:linear-gradient(90deg,#fef3c7,#fde68a);border-color:#f59e0b}
 .stamp-card.allclear{background:linear-gradient(145deg,#b45309 0%,#d97706 45%,#f59e0b 100%)}
 .stamp-board{
-  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
   margin-bottom:10px;padding:8px;border-radius:13px;
   background:#f8fafc;border:1px solid var(--line);
 }
 .sb-cell{
-  font-size:10.5px;font-weight:700;padding:5px 2px;border-radius:8px;
+  font-size:10.5px;font-weight:700;padding:6px 3px;border-radius:8px;
   text-align:center;background:#fff;border:1px solid var(--line);color:#94a3b8;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
@@ -619,8 +619,18 @@ svg#geo, svg.sp-svg{
 <script>
 const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxK8DFdrKuPpltb-VeH2OmR9qmFXUtmlWSKpdO6RMSnfMMMhRApXvDdOdZ9NurkQ2o7/exec";
 const EXAM_DATE = "2026-12-15";
-// [선생님 설정] '오늘 필수' 탭에 넣을 문제 ID 목록 (원하는 유형 ID를 추가/제거하면 자동 반영!)
-const TODAY_CORE_IDS = ["p1","p2","p3","c1","c2","c3","c4"];
+// [선생님 설정] 하루 7개 믹스 로테이션 (닮음 보조선 3 + 사각형 중점 1 + 피타·유클리드 3)
+const DAILY_SIM_POOL = ["p1","c1","c2","p2","c3","c4","p3","b1","b2","b3","b4","b6","b7","b8"];
+const DAILY_QUAD_POOL = ["b10","m1","m2","m3","b5","b9"];
+const DAILY_PYTH_ROTATION = [
+  ["e1","e2","py1"],
+  ["e2","py2","py3"],
+  ["e1","py4","py5"],
+  ["e2","py6","py1"],
+  ["e1","py3","py4"],
+  ["e2","py2","py5"]
+];
+const EXTRA_TODAY_IDS = [];
 
 /* =====================================================================
    28개 문항 — 글자 최소화, 도형 직접 터치(점+점 잇기 / 점+변 평행·수선 / 꼭짓점 찍기),
@@ -629,7 +639,7 @@ const TODAY_CORE_IDS = ["p1","p2","p3","c1","c2","c3","c4"];
 const PROBLEMS = [
   /* ---------- TAB 1: 공식 증명 3종 ---------- */
   {
-    id:"p1", tab:"proof", short:"유형1", sheetTag:"유형1(내각증명)", title:"유형 1 · 내각의 이등분선 증명",
+    id:"p1", tab:"proof", short:"내각증명", sheetTag:"내각증명", title:"증명 · 내각의 이등분선",
     conds:["∠BAD = ∠CAD"], ask:"AB : AC = ?",
     pts:{A:[158,122],B:[58,222],C:[238,222],D:[152.5,222],E:[248.5,31.5]},
     baseLines:[["A","B"],["B","C"],["C","A"],["A","D"]],
@@ -658,7 +668,7 @@ const PROBLEMS = [
     sol:["① C에서 AD 평행선 → BA 연장선과 E에서 만남","② 엇각·동위각 → △ACE 이등변 (AC = AE)","③ AB : AE = BD : DC → AB : AC = BD : DC"]
   },
   {
-    id:"p2", tab:"proof", short:"유형2", sheetTag:"유형2(외각증명)", title:"유형 2 · 외각의 이등분선 증명",
+    id:"p2", tab:"proof", short:"외각증명", sheetTag:"외각증명", title:"증명 · 외각의 이등분선",
     conds:["외각 이등분선 AD"], ask:"AB : AC = ?",
     pts:{A:[152,96],B:[42,206],C:[110,206],D:[322,206],E:[69,179],X:[196,52]},
     baseLines:[["A","B"],["B","D"],["C","A"],["A","D"],["A","X"]],
@@ -686,7 +696,7 @@ const PROBLEMS = [
     sol:["① C에서 AD 평행선 → AB와 E에서 만남","② 엇각·동위각 → △ACE 이등변 (AC = AE)","③ AB : AE = BD : CD → AB : AC = BD : CD"]
   },
   {
-    id:"p3", tab:"proof", short:"유형3", sheetTag:"유형3(무게중심2:1)", title:"유형 3 · 무게중심 2 : 1 증명",
+    id:"p3", tab:"proof", short:"무게중심", sheetTag:"무게중심증명(2:1)", title:"증명 · 무게중심 2 : 1",
     conds:["중점 F, E","무게중심 G"], ask:"BG : GE = ?",
     pts:{A:[180,34],B:[54,214],C:[306,214],D:[180,214],F:[117,124],E:[243,124],G:[180,154]},
     baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["B","E"],["C","F"]],
@@ -716,7 +726,7 @@ const PROBLEMS = [
 
   /* ---------- TAB 2: 클리닉 4종 ---------- */
   {
-    id:"c1", tab:"clinic", short:"유형4", sheetTag:"유형4(보조선2쪽)", title:"유형 4 · 연장선 중점과 합동",
+    id:"c1", tab:"clinic", short:"유형1", sheetTag:"유형1(보조선2쪽)", title:"유형 1 · 연장선 중점과 합동",
     conds:["AB = AD","AE = EC","BF = 20"], ask:"CF = ?",
     pts:{D:[206,30],A:[139,122],B:[72,214],C:[302,214],E:[220.5,168],F:[225.3,214],G:[215.7,122]},
     baseLines:[["D","B"],["B","C"],["C","A"],["D","F"]],
@@ -745,7 +755,7 @@ const PROBLEMS = [
     sol:["① 중점 A에서 BC 평행선 → AG = ½BF = 10","② E가 AC 중점 → △AEG ≡ △CEF (ASA 합동)","③ CF = AG = 10 cm"]
   },
   {
-    id:"c2", tab:"clinic", short:"유형5", sheetTag:"유형5(38번)", title:"유형 5 · 중점과 밑변 비율",
+    id:"c2", tab:"clinic", short:"유형2", sheetTag:"유형2(38번)", title:"유형 2 · 중점과 밑변 비율",
     conds:["AE = EB","BD : DC = 2 : 5"], ask:"AF : FD = ?",
     pts:{A:[134,34],B:[54,214],C:[306,214],D:[126,214],E:[94,124],F:[129.3,139],G:[130,124]},
     baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["E","C"]],
@@ -773,7 +783,7 @@ const PROBLEMS = [
     sol:["① 중점 E에서 BC 평행선 → EG = ½BD = 1","② 모래시계 △EFG ∽ △CFD (1 : 5) → GF:FD = 1:5","③ AG = GD = 6 → AF : FD = (6+1) : 5 = 7 : 5"]
   },
   {
-    id:"c3", tab:"clinic", short:"유형6", sheetTag:"유형6(39번)", title:"유형 6 · 두 중점 연결과 넓이",
+    id:"c3", tab:"clinic", short:"유형3", sheetTag:"유형3(39번)", title:"유형 3 · 두 중점 연결과 넓이",
     conds:["중점 D, E","BF : FC = 2 : 1","△EQC = 6"], ask:"□ADQE = ?",
     pts:{A:[182,34],B:[62,214],C:[296,214],D:[122,124],E:[239,124],F:[218,214],Q:[226.4,178]},
     baseLines:[["A","B"],["B","C"],["C","A"],["D","C"],["E","F"]],
@@ -803,7 +813,7 @@ const PROBLEMS = [
     sol:["① 두 중점 D, E 연결 → BC=6이면 DE=3, FC=2 (3:2)","② △DEQ = 6 × 3/2 = 9, △ADE = △EDC = 9+6 = 15","③ □ADQE = 15 + 9 = 24 cm²"]
   },
   {
-    id:"c4", tab:"clinic", short:"유형7", sheetTag:"유형7(37번)", title:"유형 7 · 삼등분선과 중점연결정리",
+    id:"c4", tab:"clinic", short:"유형4", sheetTag:"유형4(37번)", title:"유형 4 · 삼등분선과 중점연결정리",
     conds:["AM = MB","AP : PC = 2 : 1"], ask:"PQ : PB = ?",
     pts:{A:[168,34],B:[60,214],C:[300,214],M:[114,124],P:[256,154],N:[212,94],Q:[207,169]},
     baseLines:[["A","B"],["B","C"],["C","A"],["M","C"],["B","P"]],
@@ -835,7 +845,7 @@ const PROBLEMS = [
 
   /* ---------- TAB 3: 오답 보스전 10종 ---------- */
   {
-    id:"b1", tab:"boss", short:"유형8", sheetTag:"유형8(41번)", title:"유형 8 · 이중 중점과 모래시계",
+    id:"b1", tab:"boss", short:"유형5", sheetTag:"유형5(41번)", title:"유형 5 · 이중 중점과 모래시계",
     conds:["AD = DC","BE = ED"], ask:"AE : AF = ?",
     pts:{A:[174,34],B:[58,214],C:[304,214],D:[239,124],E:[148.5,169],F:[140,214],G:[157,124]},
     baseLines:[["A","B"],["B","C"],["C","A"],["B","D"],["A","F"]],
@@ -863,7 +873,7 @@ const PROBLEMS = [
     sol:["① 중점 D에서 BC 평행선 DG → AG = GF","② △GED ≡ △FEB (ASA 합동) → GE = EF = 1","③ AG = 2 → AE : AF = 3 : 4"]
   },
   {
-    id:"b2", tab:"boss", short:"유형9", sheetTag:"유형9(43번)", title:"유형 9 · 중점 합동과 넓이",
+    id:"b2", tab:"boss", short:"유형6", sheetTag:"유형6(43번)", title:"유형 6 · 중점 합동과 넓이",
     conds:["중점 F, G, D","△FBH = 6"], ask:"□AFHG = ?",
     pts:{A:[182,34],B:[58,214],C:[302,214],D:[180,214],F:[120,124],G:[242,124],H:[150,169]},
     baseLines:[["A","B"],["B","C"],["C","A"],["F","D"],["B","G"]],
@@ -894,7 +904,7 @@ const PROBLEMS = [
     sol:["① 두 중점 F, G 연결 → FG = ½BC = BD","② △HFG ≡ △HDB (ASA) → BH = HG → △FHG = 6","③ △AFG = △GFB = 12 → □AFHG = 12 + 6 = 18 cm²"]
   },
   {
-    id:"b3", tab:"boss", short:"유형10", sheetTag:"유형10(01번)", title:"유형 10 · 연꼴 대각선과 무게중심",
+    id:"b3", tab:"boss", short:"유형7", sheetTag:"유형7(01번)", title:"유형 7 · 연꼴 대각선과 무게중심",
     conds:["AB=BC, AD=CD","중점 E, F","BD = 15"], ask:"PQ = ?",
     pts:{A:[187,50],B:[80,104],C:[117,218],D:[296,194],E:[133.5,77],F:[206.5,206],R:[152,134],P:[128,124],Q:[200,154]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["B","D"],["C","E"],["A","F"]],
@@ -922,7 +932,7 @@ const PROBLEMS = [
     sol:["① 대각선 AC 긋기 → 이등변 성질로 AR = CR","② P, Q는 △ABC, △ACD의 무게중심","③ PQ = ⅓BR + ⅓DR = ⅓BD = 5 cm"]
   },
   {
-    id:"b4", tab:"boss", short:"유형11", sheetTag:"유형11(29·31번)", title:"유형 11 · 3등분점과 숨은 무게중심",
+    id:"b4", tab:"boss", short:"유형8", sheetTag:"유형8(29·31번)", title:"유형 8 · 3등분점과 숨은 무게중심",
     conds:["AD = DC","AE = EF = FB"], ask:"△ABC ÷ △PEF = ?",
     pts:{A:[190,34],B:[60,214],C:[304,214],D:[247,124],E:[146.7,94],F:[103.3,154],P:[199.1,134]},
     baseLines:[["A","B"],["B","C"],["C","A"],["E","C"],["D","F"]],
@@ -950,7 +960,7 @@ const PROBLEMS = [
     sol:["① C와 F 연결 → P는 △AFC의 무게중심","② △AFC = 6 × △PEF (6등분 조각)","③ AB:AF = 3:2 → △ABC = 6 × 3/2 = 9배"]
   },
   {
-    id:"b5", tab:"boss", subGroup:"quad", short:"유형12", sheetTag:"유형12(30·27·33번)", title:"유형 12 · 직사각형 속 무게중심",
+    id:"b5", tab:"boss", subGroup:"quad", short:"유형9", sheetTag:"유형9(30·27·33번)", title:"유형 9 · 직사각형 속 무게중심",
     conds:["직사각형","BM = MC","BC=9, CD=6"], ask:"□BMPO = ?",
     pts:{A:[72,54],D:[288,54],C:[288,198],B:[72,198],O:[180,126],M:[180,198],P:[216,150]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["D","M"]],
@@ -978,7 +988,7 @@ const PROBLEMS = [
     sol:["① O는 BD 중점, M은 BC 중점 → P는 △BCD 무게중심","② BP 긋기 → □BMPO = (⅙ + ⅙)△BCD = ⅓△BCD","③ ⅓ × (½ × 9 × 6) = 9"]
   },
   {
-    id:"b6", tab:"boss", short:"유형13", sheetTag:"유형13(45번)", title:"유형 13 · 직각삼각형 무게중심",
+    id:"b6", tab:"boss", short:"유형10", sheetTag:"유형10(45번)", title:"유형 10 · 직각삼각형 무게중심",
     conds:["∠B = 90°","무게중심 G","△GBD = 2"], ask:"△ABC = ?",
     pts:{A:[84,34],B:[84,214],C:[282,214],G:[150,154],D:[150,214],M:[84,124]},
     baseLines:[["A","B"],["B","C"],["C","A"],["G","B"],["G","D"],["G","C"]],
@@ -1008,7 +1018,7 @@ const PROBLEMS = [
     sol:["① CG 연장해 AB 중점 M → CG : GM = 2 : 1","② GD ∥ AB → BD : DC = 1 : 2 → △CGD = 4","③ △BCG = 2+4 = 6 → △ABC = 6 × 3 = 18"]
   },
   {
-    id:"b7", tab:"boss", short:"유형14", sheetTag:"유형14(28번)", title:"유형 14 · 쌍둥이 무게중심 넓이",
+    id:"b7", tab:"boss", short:"유형11", sheetTag:"유형11(28번)", title:"유형 11 · 쌍둥이 무게중심 넓이",
     conds:["중점 E, F, M, N","△ABC = 105"], ask:"□AGDH = ?",
     pts:{A:[176,32],B:[54,214],C:[306,214],D:[156,214],E:[115,123],F:[241,123],M:[105,214],N:[231,214],G:[128.7,153.3],H:[212.7,153.3]},
     baseLines:[["A","B"],["B","C"],["C","A"],["E","D"],["A","M"],["F","D"],["A","N"]],
@@ -1038,7 +1048,7 @@ const PROBLEMS = [
     sol:["① AD 긋기 → G는 △ABD, H는 △ADC의 무게중심","② △AGD = ⅓△ABD, △ADH = ⅓△ADC","③ □AGDH = ⅓ × 105 = 35 cm²"]
   },
   {
-    id:"b8", tab:"boss", short:"유형15", sheetTag:"유형15(40·44번)", title:"유형 15 · 중점삼각형과 무게중심",
+    id:"b8", tab:"boss", short:"유형12", sheetTag:"유형12(40·44번)", title:"유형 12 · 중점삼각형과 무게중심",
     conds:["중점 D, E, F","무게중심 G"], ask:"BI : IG = ?",
     pts:{A:[180,32],B:[54,214],C:[306,214],D:[180,214],E:[243,123],F:[117,123],G:[180,153.3],H:[180,123],I:[148.5,168.5],J:[211.5,168.5]},
     baseLines:[["A","B"],["B","C"],["C","A"],["A","D"],["B","E"],["C","F"]],
@@ -1064,7 +1074,7 @@ const PROBLEMS = [
     sol:["① 중점삼각형 △DEF → I는 BE 중점 (BI = 3)","② G는 무게중심 (GE = 2) → 남은 IG = 1","③ BI : IG : GE = 3 : 1 : 2 → BI : IG = 3 : 1"]
   },
   {
-    id:"b9", tab:"boss", subGroup:"quad", short:"유형16", sheetTag:"유형16(36번)", title:"유형 16 · 직사각형 쌍둥이 무게중심",
+    id:"b9", tab:"boss", subGroup:"quad", short:"유형13", sheetTag:"유형13(36번)", title:"유형 13 · 직사각형 쌍둥이 무게중심",
     conds:["직사각형","BM = MC","9 × 8"], ask:"△OPQ = ?",
     pts:{A:[78,44],D:[282,44],C:[282,206],B:[78,206],O:[180,125],M:[180,206],P:[146,152],Q:[214,152]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"],["A","M"],["D","M"]],
@@ -1092,7 +1102,7 @@ const PROBLEMS = [
     sol:["① P, Q는 △ABC, △DBC의 무게중심 → OP : OB = 1 : 3","② △OPQ ∽ △OBC 넓이비 = 1² : 3² = 1 : 9","③ △OBC = ¼×72 = 18 → △OPQ = 18 ÷ 9 = 2 cm²"]
   },
   {
-    id:"b10", tab:"boss", subGroup:"quad", short:"유형17", sheetTag:"유형17(46번)", title:"유형 17 · 평행사변형 중점 3개",
+    id:"b10", tab:"boss", subGroup:"quad", short:"유형14", sheetTag:"유형14(46번)", title:"유형 14 · 평행사변형 중점 3개",
     noAux:true,
     conds:["□ABCD = 104","중점 E, F, P"], ask:"△PQR = ?",
     pts:{A:[102,52],D:[302,52],C:[258,204],B:[58,204],E:[80,128],F:[280,128],P:[202,52],Q:[130,128],R:[230,128]},
@@ -1124,7 +1134,7 @@ const PROBLEMS = [
   },
   /* ---------- 사각형·평행사변형 중점 연결 3종 (닮음·사각형 영역: 유형 18~20) ---------- */
   {
-    id:"m1", tab:"boss", subGroup:"quad", short:"유형18", sheetTag:"유형18(평행사변형-중점삼각형3/8)", title:"유형 18 · 평행사변형 중점 삼각형 넓이",
+    id:"m1", tab:"boss", subGroup:"quad", short:"유형15", sheetTag:"유형15(평행사변형-중점삼각형3/8)", title:"유형 15 · 평행사변형 중점 삼각형 넓이",
     conds:["□ABCD = 48","중점 M, N"], ask:"△AMN = ?",
     pts:{A:[96,48],D:[296,48],C:[256,204],B:[56,204],M:[156,204],N:[276,126]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["A","M"],["A","N"],["M","N"]],
@@ -1153,7 +1163,7 @@ const PROBLEMS = [
     sol:["① 대각선 BD → △BCD = ½, M·N 중점이므로 △MCN = ¼×½ = ⅛","② △ABM = ¼, △ADN = ¼ → 바깥 3조각 합 = ¼+¼+⅛ = ⅝","③ △AMN = ⅜ × 48 = 18 cm²"]
   },
   {
-    id:"m2", tab:"boss", subGroup:"quad", short:"유형19", sheetTag:"유형19(평행사변형-대각선3등분)", title:"유형 19 · 평행사변형 중점과 대각선 3등분",
+    id:"m2", tab:"boss", subGroup:"quad", short:"유형16", sheetTag:"유형16(평행사변형-대각선3등분)", title:"유형 16 · 평행사변형 중점과 대각선 3등분",
     conds:["평행사변형","중점 M, N","BD = 18"], ask:"PQ = ?",
     pts:{A:[96,48],D:[296,48],C:[256,204],B:[56,204],M:[156,204],N:[276,126],P:[136,152],Q:[216,100],O:[176,126]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["B","D"],["A","M"],["A","N"]],
@@ -1181,7 +1191,7 @@ const PROBLEMS = [
     sol:["① 대각선 AC 긋기 → 교점 O는 BD·AC의 중점","② P, Q는 △ABC, △ACD의 무게중심 → BP = PQ = QD (3등분)","③ PQ = ⅓ × 18 = 6 cm"]
   },
   {
-    id:"m3", tab:"boss", subGroup:"quad", short:"유형20", sheetTag:"유형20(42번-사각형네중점)", title:"유형 20 · 사각형 네 중점 연결 둘레",
+    id:"m3", tab:"boss", subGroup:"quad", short:"유형17", sheetTag:"유형17(42번-사각형네중점)", title:"유형 17 · 사각형 네 중점 연결 둘레",
     conds:["네 변 중점 P,Q,R,S","□PQRS 둘레 = 32","AC = 14"], ask:"BD = ?",
     pts:{A:[124,42],D:[272,56],C:[292,208],B:[68,198],P:[96,120],Q:[180,203],R:[282,132],S:[198,49]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["P","Q"],["Q","R"],["R","S"],["S","P"],["A","C"]],
@@ -1209,7 +1219,7 @@ const PROBLEMS = [
   },
   /* ---------- 피타고라스·유클리드 공식 & 증명 8종 (피타·증명 영역: 유형 21~28) ---------- */
   {
-    id:"e1", tab:"boss", domain:"pyth", short:"유형21", sheetTag:"유형21(유클리드-합동꼭짓점)", title:"유형 21 · 유클리드 합동 삼각형 찾기",
+    id:"e1", tab:"boss", domain:"pyth", short:"유클리드합동", sheetTag:"유클리드합동", title:"증명 · 유클리드 합동 삼각형 찾기",
     conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"분홍 △ABE와 합동인 삼각형?", ask:"합동 조건은?",
     pts:{
       A:[132.5,132], B:[227.5,132], L:[193.3,132], C:[193.3,86.4],
@@ -1260,7 +1270,7 @@ const PROBLEMS = [
     sol:["① AE = AC (□ACDE 정사각형), AB = AF (□AFGB 정사각형)","② 끼인각 ∠EAB = 90° + ∠BAC = ∠CAF","③ 두 변과 끼인각이 같으므로 △ABE ≡ △AFC (SAS 합동)"]
   },
   {
-    id:"e2", tab:"boss", domain:"pyth", short:"유형22", sheetTag:"유형22(유클리드-넓이체인)", title:"유형 22 · 유클리드 넓이 변환 4단계",
+    id:"e2", tab:"boss", domain:"pyth", short:"유클리드넓이", sheetTag:"유클리드넓이(4단계)", title:"증명 · 유클리드 넓이 변환 4단계",
     conds:["∠C = 90°","세 정사각형","CM ⊥ FG"], askPhase1:"□ACDE 넓이 변환 4단계!", ask:"□ACDE와 넓이 같은 사각형?",
     pts:{
       A:[132.5,132], B:[227.5,132], L:[193.3,132], C:[193.3,86.4],
@@ -1351,7 +1361,7 @@ const PROBLEMS = [
     sol:["① △ACE = △ABE (AE∥CB) ≡ △AFC (SAS) = △AFL (AF∥CM)","② □ACDE = 2△ACE = 2△AFL = □AFML","③ 따라서 AC² = □AFML (반대쪽은 BC² = □LMGB)"]
   },
   {
-    id:"py1", tab:"boss", domain:"pyth", short:"유형23", sheetTag:"유형23(피타·바스카라증명)", title:"유형 23 · 피타고라스·바스카라 넓이 증명",
+    id:"py1", tab:"boss", domain:"pyth", short:"피타·바스카라", sheetTag:"피타·바스카라증명", title:"증명 · 피타고라스·바스카라 넓이",
     conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], ask:"(a+b)² = a² + [ ? ] + b²",
     pts:{
       E:[90,35], D:[270,35], C:[270,215], F:[90,215],
@@ -1400,7 +1410,7 @@ const PROBLEMS = [
     sol:["① 전체 넓이 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(4×½ab = 2ab)","② (a+b)² = a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 a² + b² = c²!"]
   },
   {
-    id:"py2", tab:"boss", domain:"pyth", short:"유형24", sheetTag:"유형24(피타-내부선분성질)", title:"유형 24 · 직각삼각형 내부 선분 성질",
+    id:"py2", tab:"boss", domain:"pyth", short:"내부선분성질", sheetTag:"내부선분성질(DE²+BC²)", title:"성질 · 직각삼각형 내부 선분",
     conds:["∠A = 90°","D∈AB, E∈AC"], ask:"DE² + BC² = ?",
     pts:{A:[146.4,90.8], B:[60,206], C:[300,206], D:[104.9,146.1], E:[215.5,142.6]},
     baseLines:[["A","B"],["B","C"],["C","A"],["D","E"]],
@@ -1425,7 +1435,7 @@ const PROBLEMS = [
     sol:["① DE² + BC² = (AD² + AE²) + (AB² + AC²)","② 짝을 바꾸면 (AE² + AB²) + (AD² + AC²)","③ △ABE, △ADC에서 BE² + CD²과 항상 같아요!"]
   },
   {
-    id:"py3", tab:"boss", domain:"pyth", short:"유형25", sheetTag:"유형25(피타-직사각형점P)", title:"유형 25 · 직사각형 내부 한 점 P 증명",
+    id:"py3", tab:"boss", domain:"pyth", short:"직사각형점P", sheetTag:"직사각형점P성질", title:"성질 · 직사각형 내부 한 점 P",
     conds:["직사각형 ABCD","내부 한 점 P"], ask:"AP² + CP² = ?",
     pts:{A:[72,46], D:[288,46], C:[288,204], B:[72,204], P:[146,112], H:[146,46], F:[146,204], E:[72,112], G:[288,112]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"],["P","A"],["P","B"],["P","C"],["P","D"]],
@@ -1458,7 +1468,7 @@ const PROBLEMS = [
     sol:["① 점 P를 지나 변에 평행한 HF, EG 긋기","② AP² + CP² = (AH² + HP²) + (PG² + GC²)","③ AH=BF, HP=DG, GC=PF이므로 BP² + DP²과 같아요!"]
   },
   {
-    id:"py4", tab:"boss", domain:"pyth", short:"유형26", sheetTag:"유형26(피타-빗변수선소공식)", title:"유형 26 · 빗변에 내린 수선 (소공식)",
+    id:"py4", tab:"boss", domain:"pyth", short:"빗변수선공식", sheetTag:"빗변수선소공식", title:"성질 · 빗변에 내린 수선 (소공식)",
     conds:["∠A = 90°","AB=c, AC=b, BC=a"], ask:"c² = ? (△ABC ∽ △HBA)",
     pts:{B:[60,202], C:[300,202], H:[146.4,202], A:[146.4,86.8]},
     baseLines:[["A","B"],["B","C"],["C","A"]],
@@ -1496,7 +1506,7 @@ const PROBLEMS = [
     sol:["① 수선 AH ⊥ BC → △ABC ∽ △HBA (AA 닮음)","② 대응변 비 c : x = a : c","③ 외항의 곱 = 내항의 곱 → c² = ax!"]
   },
   {
-    id:"py5", tab:"boss", domain:"pyth", short:"유형27", sheetTag:"유형27(히포크라테스원)", title:"유형 27 · 히포크라테스의 원 넓이",
+    id:"py5", tab:"boss", domain:"pyth", short:"히포크라테스", sheetTag:"히포크라테스원", title:"성질 · 히포크라테스의 원 넓이",
     conds:["∠C = 90°","세 반원 S₁, S₂, S₃"], ask:"색칠한 두 초승달 넓이의 합?",
     pts:{
       B:[95,198], A:[265,198], C:[156.2,116.4],
@@ -1541,7 +1551,7 @@ const PROBLEMS = [
     sol:["① 세 반원에서 S₁ + S₂ = ⅛π(a²+b²) = ⅛πc² = S₃","② 초승달 합 = (S₁ + S₂) + △ABC - S₃","③ S₁+S₂와 S₃가 소거되어 항상 △ABC = ½ab!"]
   },
   {
-    id:"py6", tab:"boss", domain:"pyth", short:"유형28", sheetTag:"유형28(피타-등변사다리꼴)", title:"유형 28 · 등변사다리꼴 양쪽 수선",
+    id:"py6", tab:"boss", domain:"pyth", short:"유형18", sheetTag:"유형18(등변사다리꼴)", title:"유형 18 · 등변사다리꼴 양쪽 수선",
     conds:["AD ∥ BC","AB = DC = 15","AD = 7, BC = 25"], ask:"□ABCD = ?",
     pts:{A:[124,62], D:[236,62], B:[58,200], C:[302,200], H:[124,200], K:[236,200]},
     baseLines:[["A","B"],["B","C"],["C","D"],["D","A"]],
@@ -2349,14 +2359,29 @@ function getP(id){
   return state.prog[id];
 }
 
-function buildDailyMissionIds(){
-  return [...TODAY_CORE_IDS];
+function dateIdxFromAnchor(dateKey){
+  const [y,m,d] = (dateKey || "2026-12-09").split("-").map(Number);
+  const utc = Date.UTC(y, (m || 1) - 1, d || 1);
+  const anchor = Date.UTC(2026, 11, 9); // 2026-12-09 = Day 0
+  return Math.round((utc - anchor) / 86400000);
+}
+
+function buildDailyMissionIds(dateKey = todayStr()){
+  const dIdx = dateIdxFromAnchor(dateKey);
+  const mod = (n, len) => ((n % len) + len) % len;
+  const sLen = DAILY_SIM_POOL.length;
+  const sim3 = [0, 1, 2].map(k => DAILY_SIM_POOL[mod(dIdx * 3 + k, sLen)]);
+  const quad1 = DAILY_QUAD_POOL[mod(dIdx, DAILY_QUAD_POOL.length)];
+  const pyth3 = DAILY_PYTH_ROTATION[mod(dIdx, DAILY_PYTH_ROTATION.length)];
+  const ids = [...sim3, quad1, ...pyth3];
+  EXTRA_TODAY_IDS.forEach(id => { if(!ids.includes(id)) ids.push(id); });
+  return ids.filter(id => PROBLEMS.some(p => p.id === id));
 }
 
 function getDay(dateKey = state.missionDate){
   if(!state.days[dateKey]){
     state.days[dateKey] = {
-      missionIds: buildDailyMissionIds(),
+      missionIds: buildDailyMissionIds(dateKey),
       done: {},
       mistakes: {},
       sec: 0,
@@ -2365,8 +2390,8 @@ function getDay(dateKey = state.missionDate){
     };
   }
   const d = state.days[dateKey];
-  // Always align 오늘 7 to the core 7 (증명 3 + 클리닉 4)
-  d.missionIds = buildDailyMissionIds();
+  // Align daily mission to date-specific 7-problem mixed rotation (닮음3 + 사각형중점1 + 피타·증명3)
+  d.missionIds = buildDailyMissionIds(dateKey);
   if(!d.done) d.done = {};
   if(!d.mistakes) d.mistakes = {};
   if(typeof d.sec !== "number") d.sec = 0;
@@ -2843,7 +2868,7 @@ function probDomain(p){
 }
 function getTabProblems(){
   if(state.tab === "today"){
-    return TODAY_CORE_IDS.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
+    return getDay().missionIds.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
   }
   if(state.tab === "pyth"){
     return PROBLEMS.filter(p => probDomain(p) === "pyth");
@@ -2882,7 +2907,7 @@ function updateNavLabels(){
   const pEl = document.getElementById("pythTabLbl");
   const simCnt = PROBLEMS.filter(p => probDomain(p) === "sim").length;
   const pythCnt = PROBLEMS.filter(p => probDomain(p) === "pyth").length;
-  if(tEl) tEl.textContent = `오늘 ${TODAY_CORE_IDS.length}`;
+  if(tEl) tEl.textContent = `오늘 ${getDay().missionIds.length}`;
   if(sEl) sEl.textContent = `닮음 ${simCnt}`;
   if(pEl) pEl.textContent = `피타 ${pythCnt}`;
 }
@@ -3402,7 +3427,7 @@ function goNextProblem(){
     const skippedInToday = list.find(p => !day.done[p.id]);
     if(skippedInToday){
       selectProblem(skippedInToday.id);
-      showToast(`🎯 오늘 ${TODAY_CORE_IDS.length}문제 중 남은 문제로 이동했어요!`);
+      showToast(`🎯 오늘 ${day.missionIds.length}문제 중 남은 문제로 이동했어요!`);
       return;
     }
     const nextUnsolved = PROBLEMS.find(p => !day.done[p.id]);
@@ -3427,7 +3452,7 @@ function goNextProblem(){
       showToast(state.tab === "pyth" ? "🔺 피타·증명 영역으로 이어서 도전해요!" : "📐 닮음·사각형 영역으로 이어서 도전해요!");
     } else {
       state.tab = "today";
-      selectProblem(TODAY_CORE_IDS[0]);
+      selectProblem(day.missionIds[0]);
     }
   }
 }
@@ -3621,7 +3646,7 @@ function openReportModal(){
       cell.textContent = (done ? (m === 0 ? "✓ " : "△ ") : "") + p.short;
       cell.onclick = ()=>{
         closeModal("reportModal");
-        state.tab = TODAY_CORE_IDS.includes(p.id) ? "today" : probDomain(p);
+        state.tab = day.missionIds.includes(p.id) ? "today" : probDomain(p);
         if(state.tab === "sim") simFilter = "all";
         selectProblem(p.id);
       };
@@ -3927,18 +3952,18 @@ async function loadExtraProblems(){
     extras.forEach(item=>{
       if(!item || !item.id || !item.pts || !item.baseLines || !Array.isArray(item.ansOpts)) return;
       if(PROBLEMS.some(p => p.id === item.id)) return;
-      const num = PROBLEMS.length + 1;
+      const typeCnt = PROBLEMS.filter(p => /^유형\d+$/.test(p.short)).length + 1;
       item.tab = (item.tab === "proof" || item.tab === "clinic" || item.tab === "boss") ? item.tab : "boss";
       item.domain = item.domain === "pyth" ? "pyth" : "sim";
-      item.short = item.short || `유형${num}`;
+      item.short = item.short || `유형${typeCnt}`;
       item.sheetTag = item.sheetTag || `${item.short}(추가)`;
-      item.title = item.title || `유형 ${num} · 추가 문제`;
+      item.title = item.title || `유형 ${typeCnt} · 추가 문제`;
       PROBLEMS.push(item);
       if(Array.isArray(item.variants) && item.variants.length){
         VARIANT_COUNTS[item.id] = item.variants.length;
         VARIANT_BUILDERS[item.id] = (base, idx) => Object.assign(cloneProb(base), item.variants[idx % item.variants.length]);
       }
-      if(item.inToday && !TODAY_CORE_IDS.includes(item.id)) TODAY_CORE_IDS.push(item.id);
+      if(item.inToday && !EXTRA_TODAY_IDS.includes(item.id)) EXTRA_TODAY_IDS.push(item.id);
       added++;
     });
     if(added > 0) renderAll();
