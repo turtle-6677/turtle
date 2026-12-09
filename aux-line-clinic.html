@@ -314,6 +314,49 @@ button:disabled{opacity:.45;cursor:default}
   background:#fff;border:1px solid #86efac;color:#065f46;
 }
 .good-chip.gold{border-color:#fcd34d;color:#92400e}
+.wk-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin-bottom:7px;
+}
+.wk-arr{
+  width:30px;height:30px;border-radius:9px;
+  background:#f1f5f9;border:1px solid var(--line);
+  font-size:13px;font-weight:900;color:var(--ink);
+  display:inline-grid;place-items:center;
+}
+.wk-range{font-size:12.5px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px}
+.wk-today-btn{
+  font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;
+  background:var(--blue-soft);color:var(--blue);border:1px solid #bfdbfe;
+}
+.wk-strip{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+  margin-bottom:9px;
+}
+.wk-day{
+  padding:6px 2px 5px;border-radius:11px;
+  background:#f8fafc;border:1.5px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:.14s;
+}
+.wk-day .wd{font-size:10px;font-weight:700;color:var(--mut);line-height:1}
+.wk-day.sat .wd{color:#2563eb}
+.wk-day.sun .wd{color:#e11d48}
+.wk-day .dn{font-size:13px;font-weight:900;color:var(--ink);line-height:1.1}
+.wk-day .mk{
+  width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;font-size:9.5px;font-weight:900;
+  color:#cbd5e1;
+}
+.wk-day.part .mk{background:#dbeafe;color:var(--blue)}
+.wk-day.done .mk{background:var(--green);color:#fff}
+.wk-day.crown .mk{background:#f59e0b;color:#fff}
+.wk-day.exam .mk{background:var(--red-soft);color:var(--red);font-size:8.5px;width:auto;padding:0 3px;border-radius:6px}
+.wk-day.today{border-color:#93c5fd;background:#eff6ff}
+.wk-day.sel{border-color:var(--blue);background:var(--blue);box-shadow:0 3px 10px rgba(37,99,235,.22)}
+.wk-day.sel .wd, .wk-day.sel .dn{color:#fff}
+.wk-day.sel .mk{background:rgba(255,255,255,.25);color:#fff}
+.hist-chip.plan{background:#f1f5f9;border-color:var(--line);color:#475569}
 
 /* Main Card — fits in 1 screen! */
 .card{
@@ -4219,6 +4262,20 @@ function buildReportData(dateKey = state.missionDate){
   };
 }
 
+let repSelectedDate = "";
+
+function addDaysStr(dateKey, delta){
+  const [y,m,d] = (dateKey || todayStr()).split("-").map(Number);
+  return fmtDate(new Date(y, m - 1, d + delta));
+}
+function weekStartMonday(dateKey){
+  const [y,m,d] = (dateKey || todayStr()).split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const diff = (dt.getDay() + 6) % 7; // Mon=0 .. Sun=6
+  dt.setDate(dt.getDate() - diff);
+  return fmtDate(dt);
+}
+
 function fmtSec(sec){
   const s = Math.max(0, Math.round(sec || 0));
   const m = Math.floor(s / 60), r = s % 60;
@@ -4322,75 +4379,147 @@ function renderReportView(){
     }
   }
 
-  // 2. Day-by-Day / Weekday Study History
+  // 2. Weekly Stamp Calendar Strip + Single Selected-Day Detail Card (never grows vertically!)
   const histBox = document.getElementById("histList");
   histBox.innerHTML = "";
   const tKey = todayStr();
-  const visibleDays = allDateKeys.filter(dk => {
-    const dd = getDay(dk);
-    return dk === state.missionDate || dk === tKey || Object.keys(dd.done).some(id => dd.done[id]);
+  if(!repSelectedDate) repSelectedDate = state.missionDate;
+
+  const monKey = weekStartMonday(repSelectedDate);
+  const weekDays = Array.from({length:7}, (_,i) => addDaysStr(monKey, i));
+  const [,m1,d1] = weekDays[0].split("-").map(Number);
+  const [,m7,d7] = weekDays[6].split("-").map(Number);
+
+  const nav = document.createElement("div");
+  nav.className = "wk-nav";
+  const prevBtn = document.createElement("button");
+  prevBtn.className = "wk-arr"; prevBtn.textContent = "◀"; prevBtn.title = "이전 주";
+  prevBtn.onclick = ()=>{ repSelectedDate = addDaysStr(repSelectedDate, -7); renderReportView(); };
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "wk-arr"; nextBtn.textContent = "▶"; nextBtn.title = "다음 주";
+  const maxWeekKey = tKey > EXAM_DATE ? tKey : EXAM_DATE;
+  nextBtn.disabled = addDaysStr(monKey, 7) > weekStartMonday(maxWeekKey);
+  nextBtn.onclick = ()=>{ repSelectedDate = addDaysStr(repSelectedDate, 7); renderReportView(); };
+
+  const rng = document.createElement("div");
+  rng.className = "wk-range";
+  rng.innerHTML = `<span>${m1}/${d1} ~ ${m7}/${d7}</span>`;
+  if(repSelectedDate !== tKey){
+    const tb = document.createElement("button");
+    tb.className = "wk-today-btn"; tb.textContent = "오늘로";
+    tb.onclick = ()=>{ repSelectedDate = tKey; renderReportView(); };
+    rng.appendChild(tb);
+  }
+  nav.append(prevBtn, rng, nextBtn);
+  histBox.appendChild(nav);
+
+  const strip = document.createElement("div");
+  strip.className = "wk-strip";
+  const wkNames = ["월","화","수","목","금","토","일"];
+  weekDays.forEach((dk, idx)=>{
+    const dd = state.days[dk];
+    const mIds = buildDailyMissionIds(dk);
+    const doneIds = dd && dd.done ? Object.keys(dd.done).filter(id => dd.done[id]) : [];
+    const mDone = dd && dd.done ? mIds.filter(id => dd.done[id]).length : 0;
+    const isAll = doneIds.length >= PROBLEMS.length;
+    const isMissionOk = mDone >= mIds.length;
+    const isExam = dk === EXAM_DATE;
+    const dayNum = Number(dk.split("-")[2]);
+
+    const btn = document.createElement("button");
+    let cls = "wk-day";
+    if(idx === 5) cls += " sat";
+    if(idx === 6) cls += " sun";
+    if(dk === tKey) cls += " today";
+    if(dk === repSelectedDate) cls += " sel";
+    if(isAll) cls += " crown";
+    else if(isMissionOk) cls += " done";
+    else if(doneIds.length > 0) cls += " part";
+    else if(isExam) cls += " exam";
+    btn.className = cls;
+
+    const mark = isAll ? "👑" : (isMissionOk ? "✓" : (doneIds.length > 0 ? String(doneIds.length) : (isExam ? "시험" : "·")));
+    btn.innerHTML = `<span class="wd">${wkNames[idx]}</span><span class="dn">${dayNum}</span><span class="mk">${mark}</span>`;
+    btn.onclick = ()=>{ repSelectedDate = dk; renderReportView(); };
+    strip.appendChild(btn);
   });
-  visibleDays.forEach(dk=>{
-    const dd = getDay(dk);
-    const mp = getMissionProgress(dk);
-    const solvedProbs = PROBLEMS.filter(p => dd.done[p.id]);
-    const ok1 = solvedProbs.filter(p => !(dd.mistakes[p.id] > 0)).length;
-    const dAcc = solvedProbs.length ? Math.round((ok1 / solvedProbs.length) * 100) : 0;
-    const cardEl = document.createElement("div");
-    cardEl.className = "hist-card" + (dk === state.missionDate ? " cur" : "");
+  histBox.appendChild(strip);
 
-    const isToday = dk === tKey;
-    const statusCls = dd.submitted ? "ok" : (solvedProbs.length > 0 ? "warn" : "");
-    const statusTxt = dd.submitted ? "✅ 제출완료" : (solvedProbs.length > 0 ? "📌 미제출" : "시작 전");
+  // Selected-day single detail card
+  const dk = repSelectedDate;
+  const dd = state.days[dk] || null;
+  const mIds = buildDailyMissionIds(dk);
+  const solvedProbs = dd && dd.done ? PROBLEMS.filter(p => dd.done[p.id]) : [];
+  const mDone = dd && dd.done ? mIds.filter(id => dd.done[id]).length : 0;
+  const solveCnt = dd ? (dd.solveCount || solvedProbs.length) : 0;
+  const ok1 = dd && dd.mistakes ? solvedProbs.filter(p => !(dd.mistakes[p.id] > 0)).length : solvedProbs.length;
+  const dAcc = solvedProbs.length ? Math.round((ok1 / solvedProbs.length) * 100) : 0;
+  const dSec = dd ? (dd.sec || 0) : 0;
+  const isToday = dk === tKey;
+  const isFuture = dk > tKey;
+  const isExam = dk === EXAM_DATE;
 
-    cardEl.innerHTML = `
-      <div class="hist-top">
-        <div class="hist-date">
-          <span>${shortDateLabel(dk)}</span>
-          ${isToday ? '<span class="hist-badge today">오늘</span>' : ''}
-        </div>
-        <span class="hist-badge ${statusCls}">${statusTxt}</span>
+  const cardEl = document.createElement("div");
+  cardEl.className = "hist-card" + (dk === state.missionDate ? " cur" : "");
+  const statusCls = (dd && dd.submitted) ? "ok" : (solvedProbs.length > 0 ? "warn" : "");
+  const statusTxt = (dd && dd.submitted) ? "✅ 제출완료" : (solvedProbs.length > 0 ? "📌 미제출" : (isExam ? "🎯 시험일" : (isFuture ? "예정" : "기록 없음")));
+
+  cardEl.innerHTML = `
+    <div class="hist-top">
+      <div class="hist-date">
+        <span>${shortDateLabel(dk)}</span>
+        ${isToday ? '<span class="hist-badge today">오늘</span>' : ''}
+        ${isExam ? '<span class="hist-badge warn">시험일</span>' : ''}
       </div>
-      <div class="hist-meta">미션 ${mp.doneCnt}/${mp.total} · 총 ${solvedProbs.length}문제 (${mp.solveCount}회) · 1트 ${dAcc}% · ${fmtSec(dd.sec)}</div>
-      <div class="hist-chips"></div>`;
+      <span class="hist-badge ${statusCls}">${statusTxt}</span>
+    </div>
+    <div class="hist-meta">${isFuture ? `배정 예정 미션 ${mIds.length}문제` : `미션 ${mDone}/${mIds.length} · 총 ${solvedProbs.length}문제 (${solveCnt}회) · 1트 ${dAcc}% · ${fmtSec(dSec)}`}</div>
+    <div class="hist-chips"></div>`;
 
-    const chipsBox = cardEl.querySelector(".hist-chips");
-    if(solvedProbs.length === 0){
-      chipsBox.innerHTML = `<span class="hist-empty">아직 푼 문제가 없어요 · 오늘 ${mp.total} 탭에서 시작해 보세요!</span>`;
-    } else {
-      const sortedProbs = [...solvedProbs].sort((a,b) => (dd.mistakes[a.id]||0) - (dd.mistakes[b.id]||0));
-      sortedProbs.forEach(p=>{
-        const m = dd.mistakes[p.id] || 0;
-        const ch = document.createElement("button");
-        ch.className = "hist-chip" + (m > 0 ? " warn" : "");
-        ch.textContent = m === 0 ? `✓ ${p.short}` : `↻ ${p.short}`;
-        ch.onclick = ()=>jumpToProblemFromReport(p.id);
-        chipsBox.appendChild(ch);
-      });
-    }
+  const chipsBox = cardEl.querySelector(".hist-chips");
+  if(isFuture && solvedProbs.length === 0){
+    mIds.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean).forEach(p=>{
+      const ch = document.createElement("button");
+      ch.className = "hist-chip plan";
+      ch.textContent = p.short;
+      ch.onclick = ()=>jumpToProblemFromReport(p.id);
+      chipsBox.appendChild(ch);
+    });
+  } else if(solvedProbs.length === 0){
+    chipsBox.innerHTML = `<span class="hist-empty">${isToday ? `아직 푼 문제가 없어요 · 오늘 ${mIds.length} 탭에서 시작해 보세요!` : "이 날은 아직 학습 기록이 없어요."}</span>`;
+  } else {
+    const sortedProbs = [...solvedProbs].sort((a,b) => ((dd.mistakes && dd.mistakes[a.id])||0) - ((dd.mistakes && dd.mistakes[b.id])||0));
+    sortedProbs.forEach(p=>{
+      const m = (dd.mistakes && dd.mistakes[p.id]) || 0;
+      const ch = document.createElement("button");
+      ch.className = "hist-chip" + (m > 0 ? " warn" : "");
+      ch.textContent = m === 0 ? `✓ ${p.short}` : `↻ ${p.short}`;
+      ch.onclick = ()=>jumpToProblemFromReport(p.id);
+      chipsBox.appendChild(ch);
+    });
+  }
 
-    if(!isToday && solvedProbs.length > 0 && !dd.submitted){
-      const act = document.createElement("div");
-      act.className = "hist-act";
-      const subB = document.createElement("button");
-      subB.className = "hist-btn";
-      subB.textContent = `☁️ ${shortDateLabel(dk)} 숙제 제출`;
-      subB.onclick = async ()=>{
-        subB.disabled = true; subB.textContent = "전송 중...";
-        const ok = await submitDateToGoogleSheet(dk);
-        if(ok){
-          showToast(`☁️ ${shortDateLabel(dk)} 숙제 제출 완료!`);
-          renderReportView();
-        } else {
-          subB.disabled = false; subB.textContent = `☁️ ${shortDateLabel(dk)} 다시 시도`;
-          showToast("⚠️ 전송 실패 — 인터넷 연결을 확인해 주세요");
-        }
-      };
-      act.appendChild(subB);
-      cardEl.appendChild(act);
-    }
-    histBox.appendChild(cardEl);
-  });
+  if(!isToday && solvedProbs.length > 0 && !(dd && dd.submitted)){
+    const act = document.createElement("div");
+    act.className = "hist-act";
+    const subB = document.createElement("button");
+    subB.className = "hist-btn";
+    subB.textContent = `☁️ ${shortDateLabel(dk)} 숙제 제출`;
+    subB.onclick = async ()=>{
+      subB.disabled = true; subB.textContent = "전송 중...";
+      const ok = await submitDateToGoogleSheet(dk);
+      if(ok){
+        showToast(`☁️ ${shortDateLabel(dk)} 숙제 제출 완료!`);
+        renderReportView();
+      } else {
+        subB.disabled = false; subB.textContent = `☁️ ${shortDateLabel(dk)} 다시 시도`;
+        showToast("⚠️ 전송 실패 — 인터넷 연결을 확인해 주세요");
+      }
+    };
+    act.appendChild(subB);
+    cardEl.appendChild(act);
+  }
+  histBox.appendChild(cardEl);
 
   // 3. Gentle Review Suggestions (placed at the bottom, encouraging tone!)
   const weakBox = document.getElementById("weakList");
@@ -4757,6 +4886,7 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   b.onclick = ()=>{
     state.tab = b.dataset.tab;
     if(state.tab === "report"){
+      repSelectedDate = state.missionDate;
       saveState();
       renderAll();
       window.scrollTo({top:0, behavior:"smooth"});
