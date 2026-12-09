@@ -913,22 +913,23 @@ svg#geo, svg.sp-svg{
                 <polygon points="52,8 74,42 40,64 18,30" fill="rgba(37,99,235,.26)" stroke="#2563eb" stroke-width="1.8"/>
                 <text x="46" y="39" text-anchor="middle" font-size="11" font-weight="900" fill="#1d4ed8">c²</text>
               </svg>
-              <span>피타: 큰 정사각형 − 삼각형4</span>
+              <span>피타: c² = 큰□ − 삼각형4</span>
             </div>
             <div class="rfig">
               <svg viewBox="0 0 92 72" aria-hidden="true">
-                <polygon points="39,10 19,44 53,64 73,30" fill="rgba(251,191,36,.28)" stroke="#1e293b" stroke-width="1.8"/>
+                <polygon points="39,10 19,44 53,64 73,30" fill="rgba(251,191,36,.28)" stroke="#2563eb" stroke-width="1.9"/>
                 <line x1="39" y1="10" x2="39" y2="44" stroke="#1e293b" stroke-width="1.3"/>
                 <line x1="19" y1="44" x2="53" y2="44" stroke="#1e293b" stroke-width="1.3"/>
                 <line x1="53" y1="64" x2="53" y2="30" stroke="#1e293b" stroke-width="1.3"/>
                 <line x1="73" y1="30" x2="39" y2="30" stroke="#1e293b" stroke-width="1.3"/>
                 <rect x="39" y="30" width="14" height="14" fill="rgba(16,185,129,.35)" stroke="#059669" stroke-width="1.6"/>
+                <text x="22" y="24" font-size="10" font-weight="900" fill="#1d4ed8">c</text>
               </svg>
-              <span>바스카라: 삼각형4 + 가운데□</span>
+              <span>바스카라: c² = 삼각형4 + 가운데□</span>
             </div>
           </div>
           <div class="rcard-body">
-            <div>• 직각삼각형 4개 넓이가 서로 지워져 <b>빗변² = 두 변의 제곱 합 (a²+b²=c²)</b>!</div>
+            <div>• 둘 다 <b>빗변 정사각형(c²)</b> 넓이를 정리하면 직각삼각형 4개(2ab)가 지워져 <b>c² = a² + b²</b>이 증명돼요!</div>
           </div>
         </div>
 
@@ -1858,7 +1859,7 @@ const PROBLEMS = [
   },
   {
     id:"py1", tab:"boss", domain:"pyth", short:"피타·바스카라", sheetTag:"피타·바스카라증명", title:"증명 · 피타고라스·바스카라 넓이",
-    conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], ask:"(a+b)² = a² + [ ? ] + b²",
+    conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], askPhase1:"빗변 정사각형(c²) 찾기!", ask:"정리하면 c² = ?",
     pts:{
       E:[90,35], D:[270,35], C:[270,215], F:[90,215],
       G:[200,35], A:[270,145], B:[160,215], H:[90,105]
@@ -1900,9 +1901,9 @@ const PROBLEMS = [
     revealTags:[{x:180,y:125,txt:"c²"}],
     labels:{E:[-12,-8],D:[12,-8],C:[12,10],F:[-12,10],G:[0,-14],A:[14,0],B:[0,15],H:[-14,0]},
     auxLabels:[],
-    ansQ:"(a+b)² = c² + 4×½ab 에서 빈칸은? a² + [ ? ] + b²",
-    ansOpts:["ab","2ab","3ab","4ab"],
-    ansOk:"2ab",
+    ansQ:"(a+b)² = c² + 4×½ab 정리하면 c² = ?",
+    ansOpts:["a² + b²","a² - b²","2ab","(a+b)²"],
+    ansOk:"a² + b²",
     sol:["① 전체 넓이 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(4×½ab = 2ab)","② (a+b)² = a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 a² + b² = c²!"]
   },
   {
@@ -2591,18 +2592,18 @@ const VARIANT_BUILDERS = {
       wrongMsg:"바깥 정사각형이 아니라 가운데 작은 정사각형 꼭짓점 4개예요!"
     };
     const pool = [
-      {kind:"py", conds:["한 변 a+b 정사각형","합동 직각삼각형 4개"], askPhase1:"중앙 정사각형 찾기!", ask:"(a+b)² 전개 빈칸?", ansQ:"(a+b)² = a² + [ ? ] + b²", ok:"2ab", opts:["ab","2ab","3ab","4ab"], tag:"c²",
-       aTxt:"a", bTxt:"b", sol:["① 전체 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(2ab)","② a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 a² + b² = c²!"]},
-      {kind:"py", conds:["피타고라스 증명","a = 4, b = 3"], askPhase1:"중앙 정사각형 넓이 = ?", ask:"중앙 □AGHB 넓이 = ?", ansQ:"중앙 정사각형 □AGHB의 넓이는?", ok:"25", opts:["16","20","25","49"], tag:"25",
-       aTxt:"4", bTxt:"3", sol:["① 전체 정사각형 넓이 = (4+3)² = 49","② 직각삼각형 4개 넓이 = 4 × ½ × 4 × 3 = 24","③ □AGHB = 49 - 24 = 25 (= 4² + 3²)"]},
-      {kind:"py", conds:["피타고라스 증명","a = 8, b = 6"], askPhase1:"중앙 정사각형 넓이 = ?", ask:"중앙 □AGHB 넓이 = ?", ansQ:"중앙 정사각형 □AGHB의 넓이는?", ok:"100", opts:["80","96","100","144"], tag:"100",
-       aTxt:"8", bTxt:"6", sol:["① 전체 정사각형 넓이 = (8+6)² = 196","② 직각삼각형 4개 넓이 = 4 × ½ × 8 × 6 = 96","③ □AGHB = 196 - 96 = 100 (= 8² + 6²)"]},
-      {kind:"bh", conds:["바스카라 증명","한 변 c 정사각형 (b > a)"], askPhase1:"가운데 작은 정사각형 찾기!", ask:"가운데 정사각형 한 변?", ansQ:"가운데 작은 정사각형의 한 변의 길이는?", ok:"b - a", opts:["a + b","b - a","c - a","c - b"], tag:"(b-a)²",
-       aTxt:"a", bTxt:"b", sol:["① 긴 직각변 b에서 짧은 직각변 a를 뺀 값이 한 변 = b - a","② c² = 4×½ab + (b - a)² = 2ab + b² - 2ab + a²","③ 2ab가 소거되어 c² = a² + b²!"]},
-      {kind:"bh", conds:["바스카라 증명","a = 5, b = 12"], askPhase1:"가운데 작은 정사각형 넓이 = ?", ask:"□PQRS 넓이 = ?", ansQ:"가운데 작은 정사각형 □PQRS 넓이는?", ok:"49", opts:["25","36","49","64"], tag:"49",
-       aTxt:"5", bTxt:"12", sol:["① 가운데 작은 정사각형 한 변 = b - a = 12 - 5 = 7","② 넓이 = 7² = 49","③ 검산: 4×½×5×12 + 49 = 120 + 49 = 169 = 13²!"]},
-      {kind:"bh", conds:["바스카라 증명","a = 6, b = 8"], askPhase1:"가운데 정사각형 찾고 c² 구하기!", ask:"바깥 □ABCD 넓이 = ?", ansQ:"바깥 정사각형 □ABCD 넓이(c²)는?", ok:"100", opts:["64","80","100","120"], tag:"4",
-       aTxt:"6", bTxt:"8", sol:["① 직각삼각형 4개 = 4 × ½ × 6 × 8 = 96","② 가운데 정사각형 = (8 - 6)² = 4","③ 전체 □ABCD = 96 + 4 = 100 (= 6² + 8²)"]}
+      {kind:"py", conds:["피타고라스 증명","한 변 a+b 정사각형"], askPhase1:"중앙 정사각형(c²) 찾기!", ask:"정리하면 c² = ?", ansQ:"(a+b)² = c² + 4×½ab 정리하면 c² = ?", ok:"a² + b²", opts:["a² + b²","a² - b²","2ab","(a+b)²"], tag:"c²",
+       aTxt:"a", bTxt:"b", cTxt:"c", sol:["① 전체 (a+b)² = 중앙 □AGHB(c²) + 삼각형 4개(2ab)","② a² + 2ab + b² = c² + 2ab","③ 양변에서 2ab를 빼면 c² = a² + b²!"]},
+      {kind:"py", conds:["피타고라스 증명","a = 4, b = 3"], askPhase1:"중앙 정사각형(c²) 넓이?", ask:"c² (□AGHB) = ?", ansQ:"중앙 정사각형 □AGHB의 넓이(c²)는?", ok:"25", opts:["16","20","25","49"], tag:"25",
+       aTxt:"4", bTxt:"3", cTxt:"c", sol:["① 전체 정사각형 넓이 = (4+3)² = 49","② 직각삼각형 4개 넓이 = 4 × ½ × 4 × 3 = 24","③ c² = □AGHB = 49 - 24 = 25 (= 4² + 3²)"]},
+      {kind:"py", conds:["피타고라스 증명","a = 8, b = 6"], askPhase1:"중앙 정사각형(c²) 넓이?", ask:"c² (□AGHB) = ?", ansQ:"중앙 정사각형 □AGHB의 넓이(c²)는?", ok:"100", opts:["80","96","100","144"], tag:"100",
+       aTxt:"8", bTxt:"6", cTxt:"c", sol:["① 전체 정사각형 넓이 = (8+6)² = 196","② 직각삼각형 4개 넓이 = 4 × ½ × 8 × 6 = 96","③ c² = □AGHB = 196 - 96 = 100 (= 8² + 6²)"]},
+      {kind:"bh", conds:["바스카라 증명","한 변 c 정사각형 (b > a)"], askPhase1:"가운데 작은 정사각형 찾기!", ask:"c² = 4×½ab + (b-a)² = ?", ansQ:"전체 넓이 c² = 2ab + (b-a)²을 정리하면?", ok:"a² + b²", opts:["a² + b²","a² - b²","2ab","(b-a)²"], tag:"(b-a)²",
+       aTxt:"a", bTxt:"b", cTxt:"c", sol:["① 바깥 정사각형 c² = 직각삼각형 4개(2ab) + 가운데 정사각형(b-a)²","② c² = 2ab + (b² - 2ab + a²)","③ 2ab가 소거되어 c² = a² + b²!"]},
+      {kind:"bh", conds:["바스카라 증명","한 변 c 정사각형 (b > a)"], askPhase1:"가운데 작은 정사각형 찾기!", ask:"c² = 2ab + [ ? ]²", ansQ:"c² = 4×½ab + [ ? ]²에서 가운데 한 변은?", ok:"b - a", opts:["a + b","b - a","c - a","c - b"], tag:"(b-a)²",
+       aTxt:"a", bTxt:"b", cTxt:"c", sol:["① 가운데 정사각형 한 변 = 긴 변 b − 짧은 변 a = b - a","② c² = 2ab + (b - a)² = 2ab + b² - 2ab + a²","③ 따라서 c² = a² + b²!"]},
+      {kind:"bh", conds:["바스카라 증명","a = 6, b = 8"], askPhase1:"가운데 정사각형 찾고 c² 구하기!", ask:"c² (바깥 □ABCD) = ?", ansQ:"바깥 정사각형 □ABCD 넓이(c²)는?", ok:"100", opts:["64","80","100","120"], tag:"4",
+       aTxt:"6", bTxt:"8", cTxt:"c", sol:["① 직각삼각형 4개 = 4 × ½ × 6 × 8 = 96","② 가운데 정사각형 = (8 - 6)² = 4","③ c² = □ABCD = 96 + 4 = 100 (= 6² + 8²)"]}
     ];
     const v = pool[idx % pool.length], p = cloneProb(base);
     p.conds = v.conds; p.askPhase1 = v.askPhase1; p.ask = v.ask; p.ansQ = v.ansQ; p.ansOpts = v.opts; p.ansOk = v.ok; p.sol = v.sol;
@@ -2612,6 +2613,7 @@ const VARIANT_BUILDERS = {
         {type:"len",a:"D",b:"A",txt:v.aTxt,dx:14},{type:"len",a:"A",b:"C",txt:v.bTxt,dx:14},
         {type:"len",a:"C",b:"B",txt:v.aTxt,dy:15},{type:"len",a:"B",b:"F",txt:v.bTxt,dy:15},
         {type:"len",a:"F",b:"H",txt:v.aTxt,dx:-14},{type:"len",a:"H",b:"E",txt:v.bTxt,dx:-14},
+        {type:"len",a:"G",b:"H",txt:v.cTxt,dx:10,dy:12},
         {type:"rightAngle",v:"E",p1:"G",p2:"H",s:9},{type:"rightAngle",v:"C",p1:"A",p2:"B",s:9}
       ];
       p.revealTags = [{x:180,y:125,txt:v.tag}];
@@ -2624,7 +2626,8 @@ const VARIANT_BUILDERS = {
       p.ticks = [
         {type:"rightAngle",v:"P",p1:"A",p2:"D",s:7},{type:"rightAngle",v:"S",p1:"B",p2:"A",s:7},
         {type:"rightAngle",v:"R",p1:"C",p2:"B",s:7},{type:"rightAngle",v:"Q",p1:"D",p2:"C",s:7},
-        {type:"len",a:"B",b:"S",txt:v.aTxt,dy:-7},{type:"len",a:"A",b:"S",txt:v.bTxt,dx:-14,dy:14}
+        {type:"len",a:"B",b:"S",txt:v.aTxt,dy:-7},{type:"len",a:"A",b:"S",txt:v.bTxt,dx:-14,dy:14},
+        {type:"len",a:"A",b:"B",txt:v.cTxt,dx:-14,dy:-4}
       ];
       p.revealPolys = [{pts:["P","Q","R","S"],fill:"rgba(16,185,129,.28)",stroke:"#059669"}];
       p.revealTags = [{x:180,y:125,txt:v.tag}];
