@@ -88,6 +88,9 @@ button:disabled{opacity:.45;cursor:default}
 }
 .name-btn{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:var(--mut)}
 .name-btn b{color:var(--ink)}
+.name-btn.cta{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8;box-shadow:0 0 0 2px rgba(37,99,235,.12);animation:nameCtaPulse 2.2s ease-in-out infinite}
+.name-btn.cta b{color:#1d4ed8}
+@keyframes nameCtaPulse{0%,100%{box-shadow:0 0 0 2px rgba(37,99,235,.12)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.26)}}
 
 .ctrl-row{display:flex;align-items:center;gap:5px}
 .diff-box{
@@ -637,13 +640,13 @@ svg#geo, svg.sp-svg{
   <div class="topbar-in">
     <div class="brand-row">
       <div class="brand-left">
-        <h1 class="brand-title dh"><span id="hdrName">학생</span>의 보조선</h1>
+        <h1 class="brand-title dh"><span id="hdrName">나</span>의 보조선</h1>
         <span class="dday" id="ddayBadge" style="background:#e0e7ff;color:#3730a3">TEST</span>
         <button class="date-btn" id="missionDateBtn" title="미션 날짜 전환">오늘</button>
       </div>
       <div style="display:flex;gap:4px;align-items:center">
         <button class="name-btn" id="btnRules">규칙</button>
-        <button class="name-btn" id="btnName"><b id="nameDisp">학생</b> ✎</button>
+        <button class="name-btn cta" id="btnName"><b id="nameDisp">이름 입력</b> ✎</button>
       </div>
     </div>
     <div class="ctrl-row" id="ctrlRow">
@@ -725,7 +728,7 @@ svg#geo, svg.sp-svg{
       <div class="stamp-top">
         <div>
           <div style="font-size:11.5px;opacity:.88" id="repDateLine"></div>
-          <div class="stamp-title" id="repHeadline">학생의 학습 보고서</div>
+          <div class="stamp-title" id="repHeadline">나의 학습 리포트</div>
         </div>
         <div class="stamp-seal" id="repSeal">연습중</div>
       </div>
@@ -2903,7 +2906,10 @@ const IS_TEST_MODE = true;
 const DEFAULT_TEST_NAME = "학생";
 function isBlockedTestDefaultName(n = state.name){
   const clean = String(n || "").trim();
-  return IS_TEST_MODE && (!clean || clean === DEFAULT_TEST_NAME);
+  return IS_TEST_MODE && (!clean || clean === DEFAULT_TEST_NAME || clean === "이름 입력");
+}
+function getDisplayName(){
+  return isBlockedTestDefaultName() ? "나" : state.name;
 }
 function ensureTesterName(actionLabel){
   if(!isBlockedTestDefaultName()) return true;
@@ -3124,8 +3130,11 @@ function updateDday(){
   el.textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? "오늘 시험!" : "복습");
 }
 function updateNameUI(){
-  document.getElementById("hdrName").textContent = state.name;
-  document.getElementById("nameDisp").textContent = state.name;
+  const unset = isBlockedTestDefaultName();
+  document.getElementById("hdrName").textContent = unset ? "나" : state.name;
+  document.getElementById("nameDisp").textContent = unset ? "이름 입력" : state.name;
+  const btn = document.getElementById("btnName");
+  if(btn) btn.classList.toggle("cta", unset);
 }
 function updateDateBadge(){
   const btn = document.getElementById("missionDateBtn");
@@ -4341,7 +4350,8 @@ function renderReportView(){
   const card = document.getElementById("repStampCard");
   card.classList.toggle("allclear", d.isAllClear);
   document.getElementById("repDateLine").textContent = `${d.mLbl} 미션 · 기준시각 ${d.clockStr}`;
-  document.getElementById("repHeadline").textContent = d.isAllClear ? `👑 ${d.name}의 올클리어 리포트!` : `${d.name}의 ${d.mLbl} 학습 리포트`;
+  const dispName = getDisplayName();
+  document.getElementById("repHeadline").textContent = d.isAllClear ? `👑 ${dispName}의 올클리어 리포트!` : `${dispName}의 ${d.mLbl} 학습 리포트`;
   document.getElementById("repSeal").textContent = d.isAllClear ? "👑 올클리어!" : (d.missionDone >= d.missionTotal ? "미션 완료!" : (d.solvedNum > 0 ? "진행중" : "시작 전"));
   document.getElementById("repSolved").textContent = d.isAllClear ? `${PROBLEMS.length}/${PROBLEMS.length}` : (d.missionDone >= d.missionTotal ? `${d.solvedNum}/${PROBLEMS.length}` : d.missionText);
   document.getElementById("repAcc").textContent = d.acc;
@@ -5140,9 +5150,10 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   };
 });
 document.getElementById("btnName").onclick = ()=>{
-  const next = prompt(IS_TEST_MODE ? "이름(또는 닉네임):" : "학생 이름:", state.name);
+  const prefill = isBlockedTestDefaultName(state.name) ? "" : state.name;
+  const next = prompt(IS_TEST_MODE ? "이름(또는 닉네임)을 입력해 주세요:" : "학생 이름:", prefill);
   const clean = next ? next.trim().slice(0,12) : "";
-  if(!clean || clean === state.name) return;
+  if(!clean || clean === state.name || isBlockedTestDefaultName(clean)) return;
   const hasData = Object.keys(state.prog || {}).length > 0 || Object.keys(state.days || {}).some(k => state.days[k] && Object.keys(state.days[k].done || {}).length > 0);
   const shouldWipe = hasData && !isBlockedTestDefaultName(state.name) && confirm(`다른 학생(${clean})으로 전환할까요?\n\n[확인] 현재 기기 기록을 비우고 ${clean}의 기록 불러오기\n[취소] 현재 기록을 ${clean} 이름으로 그대로 이어가기`);
   if(shouldWipe){
