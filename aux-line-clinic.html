@@ -833,24 +833,55 @@ svg#geo, svg.sp-svg{
 
       <div class="rules-pane" id="rulesPanePyth">
         <div class="rcard" style="background:var(--red-soft)">
-          <div class="rcard-row">
-            <svg class="rcard-svg lg" viewBox="0 0 110 84" aria-hidden="true">
-              <!-- Exact 3-4-5 Euclid: Pink left square = Pink bottom-left rect; Blue right square = Blue bottom-right rect -->
-              <polygon points="37,46 59.4,29.2 42.6,6.8 20.2,23.6" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.6" stroke-linejoin="round"/>
-              <polygon points="59.4,29.2 72,46 88.8,33.4 76.2,16.6" fill="rgba(37,99,235,.20)" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/>
-              <rect x="37" y="46" width="22.4" height="35" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.6"/>
-              <rect x="59.4" y="46" width="12.6" height="35" fill="rgba(37,99,235,.20)" stroke="#2563eb" stroke-width="1.6"/>
-              <polygon points="37,46 72,46 59.4,29.2" fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
-              <line x1="59.4" y1="29.2" x2="59.4" y2="81" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3 2"/>
-              <path d="M 28 34 Q 18 56 34 64" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
-              <polygon points="34,64 28,60 30,67" fill="#e11d48"/>
-            </svg>
-            <div class="rcard-txt">
-              <div class="rcard-hd" style="color:var(--red)">① 유클리드 증명</div>
-              <div class="rcard-sub">"같은 색끼리 넓이가 똑같아요!"</div>
-              <div class="rcard-body">
-                <div>위 정사각형 넓이를 삼각형으로 3번 옮겨 아래 직사각형으로 <b>넓이 이사!</b></div>
-              </div>
+          <div class="rcard-hd" style="color:var(--red)">① 유클리드 증명</div>
+          <div class="rcard-sub">"위 정사각형을 삼각형으로 3번 옮겨 아래 직사각형으로 넓이 이사!"</div>
+          <div class="rcard-figs">
+            <div class="rfig">
+              <svg viewBox="0 0 110 84" aria-hidden="true">
+                <!-- Exact 3-4-5 Euclid: Pink left square = Pink bottom-left rect; Blue right square = Blue bottom-right rect -->
+                <polygon points="37,46 59.4,29.2 42.6,6.8 20.2,23.6" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.6" stroke-linejoin="round"/>
+                <polygon points="59.4,29.2 72,46 88.8,33.4 76.2,16.6" fill="rgba(37,99,235,.20)" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/>
+                <rect x="37" y="46" width="22.4" height="35" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.6"/>
+                <rect x="59.4" y="46" width="12.6" height="35" fill="rgba(37,99,235,.20)" stroke="#2563eb" stroke-width="1.6"/>
+                <polygon points="37,46 72,46 59.4,29.2" fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                <polyline points="55.4,32.2 58.4,36.2 62.4,33.2" fill="none" stroke="#334155" stroke-width="1.2"/>
+                <line x1="59.4" y1="29.2" x2="59.4" y2="81" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <polyline points="59.4,41 54.4,41 54.4,46" fill="none" stroke="#334155" stroke-width="1.1"/>
+                <path d="M 28 34 Q 18 56 34 64" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+                <polygon points="34,64 28,60 30,67" fill="#e11d48"/>
+              </svg>
+              <span>같은 색끼리 넓이 같다!</span>
+            </div>
+            <div class="rfig">
+              <svg viewBox="0 0 104 82" aria-hidden="true">
+                <!-- Two parallel rails -->
+                <line x1="8" y1="20" x2="96" y2="20" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <line x1="8" y1="62" x2="96" y2="62" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <!-- Parallel chevrons (∥) -->
+                <polyline points="13,17 17,20 13,23" fill="none" stroke="#64748b" stroke-width="1.4"/>
+                <polyline points="13,59 17,62 13,65" fill="none" stroke="#64748b" stroke-width="1.4"/>
+                <!-- Constant height h -->
+                <line x1="88" y1="20" x2="88" y2="62" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2 2"/>
+                <polyline points="88,57 83,57 83,62" fill="none" stroke="#64748b" stroke-width="1.1"/>
+                <text x="95" y="44" text-anchor="middle" font-size="9" font-weight="900" fill="#475569">h</text>
+                <!-- Phase A: Original triangle -->
+                <g class="r-pair-a">
+                  <polygon points="22,62 58,62 30,20" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.8" stroke-linejoin="round"/>
+                  <circle cx="30" cy="20" r="3.4" fill="#e11d48" stroke="#fff" stroke-width="1.1"/>
+                </g>
+                <!-- Phase B: Slid triangle along parallel line (same base, same height!) -->
+                <g class="r-pair-b">
+                  <polygon points="22,62 58,62 74,20" fill="rgba(37,99,235,.22)" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/>
+                  <circle cx="74" cy="20" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.1"/>
+                </g>
+                <!-- Slide arrow along top parallel line -->
+                <line x1="35" y1="11" x2="69" y2="11" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+                <polygon points="71,11 65,7.5 65,14.5" fill="#e11d48"/>
+                <!-- Fixed base highlight -->
+                <line x1="22" y1="62" x2="58" y2="62" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                <text x="40" y="75" text-anchor="middle" font-size="9" font-weight="900" fill="#1e293b">밑변 고정</text>
+              </svg>
+              <span>평행선 밀기: 밑변·높이 같아 넓이 동일!</span>
             </div>
           </div>
           <div class="rcard-flow">
