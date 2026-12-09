@@ -126,15 +126,31 @@ button:disabled{opacity:.45;cursor:default}
 }
 .rules-seg button{min-height:34px;border-radius:8px;font-size:12.5px;font-weight:900;color:var(--mut)}
 .rules-seg button.on{background:var(--blue);color:#fff}
-.rules-pane{display:none;gap:9px;font-size:13px;line-height:1.55;word-break:keep-all}
+.rules-modal{display:flex;flex-direction:column;overflow:hidden;padding:14px 14px 12px}
+.rules-scroll{overflow-y:auto;flex:1;min-height:0;padding-right:2px}
+.rules-pane{display:none;gap:9px;font-size:13px;line-height:1.5;word-break:keep-all;padding-bottom:4px}
 .rules-pane.on{display:grid}
-.rcard{padding:11px 13px;border-radius:13px;display:grid;gap:5px}
-.rcard-hd{font-size:13.8px;font-weight:900;line-height:1.35}
-.rcard-sub{font-size:12px;font-weight:700;color:#475569;margin-top:-2px}
-.rcard-body{display:grid;gap:4px;font-size:12.8px;line-height:1.5;color:#1e293b}
+.rcard{padding:10px 11px;border-radius:13px;display:grid;gap:6px}
+.rcard-row{display:flex;align-items:center;gap:10px}
+.rcard-txt{flex:1;min-width:0;display:grid;gap:4px}
+.rcard-hd{font-size:13.5px;font-weight:900;line-height:1.3}
+.rcard-sub{font-size:11.8px;font-weight:700;color:#475569}
+.rcard-body{display:grid;gap:3px;font-size:12.4px;line-height:1.48;color:#1e293b}
+.rcard-svg{
+  flex:0 0 auto;width:88px;height:66px;display:block;
+  background:#fff;border-radius:10px;border:1px solid rgba(20,27,52,.09);
+}
+.rcard-svg.lg{width:102px;height:76px}
+.rcard-figs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:2px}
+.rfig{
+  background:#fff;border-radius:10px;border:1px solid rgba(20,27,52,.09);
+  padding:4px 5px 5px;text-align:center;
+}
+.rfig svg{width:100%;height:auto;max-height:74px;display:block;margin:0 auto}
+.rfig span{display:block;font-size:11px;font-weight:900;color:#475569;margin-top:2px}
 .rcard-flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
 .rf-step{
-  font-size:11.5px;font-weight:900;padding:3px 7px;border-radius:7px;
+  font-size:11px;font-weight:900;padding:2px 6px;border-radius:7px;
   background:#fff;border:1px solid rgba(20,27,52,.12);color:var(--ink);
 }
 .rf-arr{font-size:11px;font-weight:900;color:#94a3b8}
@@ -614,60 +630,139 @@ svg#geo, svg.sp-svg{
   </div>
 </nav>
 
-<!-- Rules Modal (Separated: 닮음 보조선 vs 피타·증명 핵심) -->
+<!-- Rules Modal (Separated: 닮음 보조선 vs 피타·증명 핵심 + Mini Illustrated Diagrams!) -->
 <div class="modal-bg" id="rulesModal">
-  <div class="modal">
-    <div class="modal-hd">
-      <h2 class="dh">핵심 규칙 · 증명 공식</h2>
+  <div class="modal rules-modal">
+    <div class="modal-hd" style="flex-shrink:0;margin-bottom:8px">
+      <h2 class="dh">핵심 규칙 · 그림 요약</h2>
       <button class="close-x" data-close="rulesModal">✕</button>
     </div>
-    <div class="rules-seg" role="tablist">
+    <div class="rules-seg" role="tablist" style="flex-shrink:0;margin-bottom:8px">
       <button type="button" class="on" data-rtab="sim">📐 닮음 보조선</button>
       <button type="button" data-rtab="pyth">🔺 피타·증명 핵심</button>
     </div>
-    <div class="rules-pane on" id="rulesPaneSim">
-      <div class="rcard" style="background:var(--blue-soft)">
-        <div class="rcard-hd" style="color:var(--blue)">① 중점이 2개 보이면</div>
-        <div class="rcard-body">
-          <div>👉 <b>두 중점을 바로 이으세요!</b></div>
-          <div>• 밑변과 평행해지고, 길이는 딱 <b>절반</b> (중점연결정리)</div>
+    <div class="rules-scroll">
+      <div class="rules-pane on" id="rulesPaneSim">
+        <div class="rcard" style="background:var(--blue-soft)">
+          <div class="rcard-row">
+            <svg class="rcard-svg" viewBox="0 0 96 72" aria-hidden="true">
+              <polygon points="48,10 12,62 84,62" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="30" y1="36" x2="66" y2="36" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="4 3" stroke-linecap="round"/>
+              <circle cx="30" cy="36" r="3.6" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
+              <circle cx="66" cy="36" r="3.6" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
+              <text x="48" y="31" text-anchor="middle" font-size="9.5" font-weight="900" fill="#2563eb">1</text>
+              <text x="48" y="57" text-anchor="middle" font-size="9.5" font-weight="900" fill="#475569">2</text>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:var(--blue)">① 중점이 2개 보이면</div>
+              <div class="rcard-body">
+                <div>👉 <b>두 중점을 바로 잇기!</b></div>
+                <div>• 밑변과 평행 + 길이 <b>절반</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rcard" style="background:var(--red-soft)">
+          <div class="rcard-row">
+            <svg class="rcard-svg" viewBox="0 0 96 72" aria-hidden="true">
+              <polygon points="36,10 12,62 84,62" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="36" y1="10" x2="36" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+              <line x1="24" y1="36" x2="84" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+              <polygon points="24,36 36,36 36,41.2" fill="rgba(251,191,36,.45)"/>
+              <polygon points="36,41.2 36,62 84,62" fill="rgba(37,99,235,.15)"/>
+              <line x1="24" y1="36" x2="36" y2="36" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="24" cy="36" r="3.6" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:var(--red)">② 중점 1개 + 비율이 보이면</div>
+              <div class="rcard-body">
+                <div>👉 <b>중점에서 밑변에 평행선!</b></div>
+                <div>• 모래시계 닮음·합동이 바로 떠요</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rcard" style="background:#f5f3ff">
+          <div class="rcard-row">
+            <svg class="rcard-svg" viewBox="0 0 96 72" aria-hidden="true">
+              <polygon points="50,10 12,62 84,62" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="37" y1="27" x2="84" y2="62" stroke="#1e293b" stroke-width="1.5"/>
+              <line x1="67" y1="36" x2="25" y2="45" stroke="#1e293b" stroke-width="1.5"/>
+              <line x1="25" y1="45" x2="84" y2="62" stroke="#2563eb" stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/>
+              <circle cx="53" cy="39" r="3.6" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>
+              <text x="53" y="54" text-anchor="middle" font-size="9" font-weight="900" fill="#7c3aed">2 : 1</text>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:var(--purple)">③ 3등분 · 중선이 보이면</div>
+              <div class="rcard-body">
+                <div>👉 <b>꼭짓점 이어 삼각형 만들기!</b></div>
+                <div>• 숨은 <b>무게중심 (2 : 1)</b> 깨우기</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rcard" style="background:var(--gold-soft)">
+          <div class="rcard-row">
+            <svg class="rcard-svg" viewBox="0 0 96 72" aria-hidden="true">
+              <polygon points="44,30 62,62 72,10" fill="rgba(251,191,36,.32)"/>
+              <polygon points="44,30 14,62 62,62" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="44" y1="30" x2="41" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+              <line x1="44" y1="30" x2="72" y2="10" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <line x1="62" y1="62" x2="72" y2="10" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="62" cy="62" r="3.4" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
+              <circle cx="40" cy="40" r="1.8" fill="#1e293b"/><circle cx="47" cy="40" r="1.8" fill="#1e293b"/>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:#b45309">④ 내각 · 외각 이등분선</div>
+              <div class="rcard-body">
+                <div>👉 <b>꼭짓점에서 이등분선 평행선!</b></div>
+                <div>• <b>이등변삼각형</b> 만들어 변 옮기기</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rcard" style="background:var(--green-soft)">
+          <div class="rcard-row">
+            <svg class="rcard-svg" viewBox="0 0 96 72" aria-hidden="true">
+              <polygon points="28,14 84,14 68,58 12,58" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="28" y1="14" x2="40" y2="58" stroke="#1e293b" stroke-width="1.5"/>
+              <line x1="28" y1="14" x2="76" y2="36" stroke="#1e293b" stroke-width="1.5"/>
+              <line x1="12" y1="58" x2="84" y2="14" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+              <circle cx="40" cy="58" r="2.6" fill="#059669"/><circle cx="76" cy="36" r="2.6" fill="#059669"/>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:var(--green)">⑤ 평행사변형 · 사각형 중점</div>
+              <div class="rcard-body">
+                <div>👉 <b>대각선 그어 삼각형 2개로!</b></div>
+                <div>• 무게중심·중점연결이 바로 보여요</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="rcard" style="background:var(--red-soft)">
-        <div class="rcard-hd" style="color:var(--red)">② 중점 1개 + 비율이 보이면</div>
-        <div class="rcard-body">
-          <div>👉 <b>중점에서 밑변(기준선)에 평행선!</b></div>
-          <div>• 모래시계 닮음이나 합동 삼각형이 바로 생겨요</div>
-        </div>
-      </div>
-      <div class="rcard" style="background:#f5f3ff">
-        <div class="rcard-hd" style="color:var(--purple)">③ 3등분 · 중선이 보이면</div>
-        <div class="rcard-body">
-          <div>👉 <b>꼭짓점을 이어 삼각형을 만드세요!</b></div>
-          <div>• 숨어 있던 <b>무게중심 (2 : 1)</b>이 한눈에 보여요</div>
-        </div>
-      </div>
-      <div class="rcard" style="background:var(--gold-soft)">
-        <div class="rcard-hd" style="color:#b45309">④ 내각 · 외각 이등분선 증명</div>
-        <div class="rcard-body">
-          <div>👉 둘 다 <b>꼭짓점에서 이등분선에 평행선!</b></div>
-          <div>• 엇각·동위각으로 <b>이등변삼각형</b>을 만들어 변의 비를 옮겨요</div>
-        </div>
-      </div>
-      <div class="rcard" style="background:var(--green-soft)">
-        <div class="rcard-hd" style="color:var(--green)">⑤ 평행사변형 · 사각형 중점</div>
-        <div class="rcard-body">
-          <div>👉 <b>대각선을 먼저 그어 삼각형 2개로 쪼개기!</b></div>
-          <div>• 무게중심(대각선 3등분)과 중점연결정리가 바로 풀려요</div>
-        </div>
-      </div>
-    </div>
-    <div class="rules-pane" id="rulesPanePyth">
-      <div class="rcard" style="background:var(--red-soft)">
-        <div class="rcard-hd" style="color:var(--red)">① 유클리드 증명</div>
-        <div class="rcard-sub">"위 정사각형을 아래 직사각형으로 넓이 이사!"</div>
-        <div class="rcard-body">
-          <div>빗변 정사각형을 수선으로 둘로 가른 뒤, 삼각형 넓이를 3번 옮겨요.</div>
+
+      <div class="rules-pane" id="rulesPanePyth">
+        <div class="rcard" style="background:var(--red-soft)">
+          <div class="rcard-row">
+            <svg class="rcard-svg lg" viewBox="0 0 110 84" aria-hidden="true">
+              <!-- Exact 3-4-5 Euclid: Pink left square = Pink bottom-left rect; Blue right square = Blue bottom-right rect -->
+              <polygon points="37,46 59.4,29.2 42.6,6.8 20.2,23.6" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.6" stroke-linejoin="round"/>
+              <polygon points="59.4,29.2 72,46 88.8,33.4 76.2,16.6" fill="rgba(37,99,235,.20)" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/>
+              <rect x="37" y="46" width="22.4" height="35" fill="rgba(244,63,94,.28)" stroke="#e11d48" stroke-width="1.6"/>
+              <rect x="59.4" y="46" width="12.6" height="35" fill="rgba(37,99,235,.20)" stroke="#2563eb" stroke-width="1.6"/>
+              <polygon points="37,46 72,46 59.4,29.2" fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+              <line x1="59.4" y1="29.2" x2="59.4" y2="81" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <path d="M 28 34 Q 18 56 34 64" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+              <polygon points="34,64 28,60 30,67" fill="#e11d48"/>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:var(--red)">① 유클리드 증명</div>
+              <div class="rcard-sub">"같은 색끼리 넓이가 똑같아요!"</div>
+              <div class="rcard-body">
+                <div>위 정사각형 넓이를 삼각형으로 3번 옮겨 아래 직사각형으로 <b>넓이 이사!</b></div>
+              </div>
+            </div>
+          </div>
           <div class="rcard-flow">
             <span class="rf-step">평행선 밀기</span><span class="rf-arr">→</span>
             <span class="rf-step">90° SAS 합동</span><span class="rf-arr">→</span>
@@ -675,41 +770,119 @@ svg#geo, svg.sp-svg{
             <span class="rf-step">×2 사각형 동일!</span>
           </div>
         </div>
-      </div>
-      <div class="rcard" style="background:var(--blue-soft)">
-        <div class="rcard-hd" style="color:var(--blue)">② 피타고라스 · 바스카라 증명</div>
-        <div class="rcard-sub">"정사각형 넓이를 두 가지 방법으로 계산!"</div>
-        <div class="rcard-body">
-          <div>• <b>피타고라스</b>: 큰 정사각형 안에 직각삼각형 4개를 둘러 <b>가운데 기울어진 정사각형</b> 남기기</div>
-          <div>• <b>바스카라</b>: 빗변 정사각형을 직각삼각형 4개 + <b>가운데 작은 정사각형(긴 변 − 짧은 변)</b>으로 쪼개기</div>
+
+        <div class="rcard" style="background:var(--blue-soft)">
+          <div class="rcard-hd" style="color:var(--blue)">② 피타고라스 · 바스카라 증명</div>
+          <div class="rcard-sub">"정사각형 넓이를 두 가지 방법으로 계산!"</div>
+          <div class="rcard-figs">
+            <div class="rfig">
+              <svg viewBox="0 0 92 72" aria-hidden="true">
+                <rect x="18" y="8" width="56" height="56" fill="rgba(251,191,36,.28)" stroke="#1e293b" stroke-width="1.8"/>
+                <polygon points="52,8 74,42 40,64 18,30" fill="rgba(37,99,235,.26)" stroke="#2563eb" stroke-width="1.8"/>
+                <text x="46" y="39" text-anchor="middle" font-size="11" font-weight="900" fill="#1d4ed8">c²</text>
+              </svg>
+              <span>피타: (a+b)² − 삼각형4</span>
+            </div>
+            <div class="rfig">
+              <svg viewBox="0 0 92 72" aria-hidden="true">
+                <polygon points="39,10 19,44 53,64 73,30" fill="rgba(251,191,36,.28)" stroke="#1e293b" stroke-width="1.8"/>
+                <line x1="39" y1="10" x2="39" y2="44" stroke="#1e293b" stroke-width="1.3"/>
+                <line x1="19" y1="44" x2="53" y2="44" stroke="#1e293b" stroke-width="1.3"/>
+                <line x1="53" y1="64" x2="53" y2="30" stroke="#1e293b" stroke-width="1.3"/>
+                <line x1="73" y1="30" x2="39" y2="30" stroke="#1e293b" stroke-width="1.3"/>
+                <rect x="39" y="30" width="14" height="14" fill="rgba(16,185,129,.35)" stroke="#059669" stroke-width="1.6"/>
+              </svg>
+              <span>바스카라: 삼각형4 + (b−a)²</span>
+            </div>
+          </div>
+          <div class="rcard-body">
+            <div>• 직각삼각형 4개 넓이(2ab)가 서로 소거되어 <b>a² + b² = c²</b>!</div>
+          </div>
         </div>
-      </div>
-      <div class="rcard" style="background:var(--gold-soft)">
-        <div class="rcard-hd" style="color:#b45309">③ 제곱의 합 짝짓기 (내부선분 · 점 P)</div>
-        <div class="rcard-sub">"가로·세로 재료가 똑같아서 짝만 바꿔도 같다!"</div>
-        <div class="rcard-body">
-          <div>• <b>직각삼각형 내부선분</b>: 안쪽 선분² + 빗변² = <b>X자 교차 두 선분의 제곱 합</b></div>
-          <div>• <b>직사각형 안의 점 P</b>: 평행선을 그으면 <b>마주 보는 대각선 꼭짓점끼리</b> 거리 제곱 합이 같아요</div>
+
+        <div class="rcard" style="background:var(--gold-soft)">
+          <div class="rcard-hd" style="color:#b45309">③ 제곱의 합 짝짓기 (내부선분 · 점 P)</div>
+          <div class="rcard-sub">"같은 색 두 선분의 제곱 합이 항상 같아요!"</div>
+          <div class="rcard-figs">
+            <div class="rfig">
+              <svg viewBox="0 0 92 72" aria-hidden="true">
+                <polygon points="36,12 12,60 82,60" fill="#f8fafc" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/>
+                <line x1="25" y1="34" x2="58" y2="35" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="12" y1="60" x2="82" y2="60" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="12" y1="60" x2="58" y2="35" stroke="#2563eb" stroke-width="2.1" stroke-dasharray="3 2"/>
+                <line x1="25" y1="34" x2="82" y2="60" stroke="#2563eb" stroke-width="2.1" stroke-dasharray="3 2"/>
+              </svg>
+              <span>안쪽·빗변(분홍) = X교차(파랑)</span>
+            </div>
+            <div class="rfig">
+              <svg viewBox="0 0 92 72" aria-hidden="true">
+                <rect x="12" y="10" width="68" height="52" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+                <line x1="36" y1="10" x2="36" y2="62" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <line x1="12" y1="32" x2="80" y2="32" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <line x1="12" y1="10" x2="36" y2="32" stroke="#e11d48" stroke-width="2.2"/>
+                <line x1="80" y1="62" x2="36" y2="32" stroke="#e11d48" stroke-width="2.2"/>
+                <line x1="12" y1="62" x2="36" y2="32" stroke="#2563eb" stroke-width="2.2"/>
+                <line x1="80" y1="10" x2="36" y2="32" stroke="#2563eb" stroke-width="2.2"/>
+                <circle cx="36" cy="32" r="3" fill="#1e293b"/>
+              </svg>
+              <span>점 P: 대각선 짝끼리 같다!</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="rcard" style="background:#f5f3ff">
-        <div class="rcard-hd" style="color:var(--purple)">④ 빗변에 내린 수선 (소공식)</div>
-        <div class="rcard-sub">"직각삼각형 3개가 전부 AA 닮음!"</div>
-        <div class="rcard-body">
-          <div>• <b>옆변²</b> = 가까운 조각 × 전체 빗변</div>
-          <div>• <b>높이²</b> = 왼쪽 조각 × 오른쪽 조각</div>
-          <div>• 넓이 비교: <b>빗변 × 높이</b> = 두 직각변의 곱</div>
+
+        <div class="rcard" style="background:#f5f3ff">
+          <div class="rcard-row">
+            <svg class="rcard-svg lg" viewBox="0 0 104 74" aria-hidden="true">
+              <polygon points="38,14 10,56 38,56" fill="rgba(251,191,36,.32)"/>
+              <polygon points="38,14 38,56 94,56" fill="rgba(37,99,235,.15)"/>
+              <polygon points="38,14 10,56 94,56" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linejoin="round"/>
+              <line x1="38" y1="14" x2="38" y2="56" stroke="#2563eb" stroke-width="2.4"/>
+              <polyline points="38,50 44,50 44,56" fill="none" stroke="#334155" stroke-width="1.3"/>
+              <text x="20" y="31" font-size="9.5" font-weight="900" fill="#0f172a">c</text>
+              <text x="68" y="31" font-size="9.5" font-weight="900" fill="#0f172a">b</text>
+              <text x="42" y="40" font-size="9.5" font-weight="900" fill="#2563eb">h</text>
+              <text x="24" y="67" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b45309">x</text>
+              <text x="66" y="67" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1d4ed8">y</text>
+            </svg>
+            <div class="rcard-txt">
+              <div class="rcard-hd" style="color:var(--purple)">④ 빗변 수선 (소공식)</div>
+              <div class="rcard-sub">"직각삼각형 3개가 모두 닮음!"</div>
+              <div class="rcard-body">
+                <div>• <b>옆변²</b> = 가까운 조각×전체</div>
+                <div>• <b>높이²</b> = 양쪽 조각의 곱</div>
+                <div>• <b>빗변×높이</b> = 두 직각변 곱</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="rcard" style="background:var(--green-soft)">
-        <div class="rcard-hd" style="color:var(--green)">⑤ 히포크라테스 원 · 등변사다리꼴</div>
-        <div class="rcard-body">
-          <div>• <b>히포크라테스 원</b>: 작은 반원 2개 합 = 큰 반원이라 서로 지워져요 → <b>초승달 2개 합 = 가운데 직각삼각형 넓이</b> (π 금지!)</div>
-          <div>• <b>등변사다리꼴</b>: 윗변 양쪽 끝에서 <b>수선 2개</b> 내려 합동 직각삼각형 만들기 (<b>밑변 차이 ÷ 2</b> 주의!)</div>
+
+        <div class="rcard" style="background:var(--green-soft)">
+          <div class="rcard-hd" style="color:var(--green)">⑤ 히포크라테스 원 · 등변사다리꼴</div>
+          <div class="rcard-figs">
+            <div class="rfig">
+              <svg viewBox="0 0 92 72" aria-hidden="true">
+                <path d="M 18 54 A 18 18 0 0 1 39.6 25.2 Z" fill="rgba(251,191,36,.52)" stroke="#d97706" stroke-width="1.5"/>
+                <path d="M 39.6 25.2 A 24 24 0 0 1 78 54 Z" fill="rgba(251,191,36,.52)" stroke="#d97706" stroke-width="1.5"/>
+                <path d="M 18 54 A 30 30 0 0 1 78 54 Z" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+                <polygon points="18,54 39.6,25.2 78,54" fill="rgba(37,99,235,.20)" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+              <span>초승달 합 = 파란 △ (π 금지!)</span>
+            </div>
+            <div class="rfig">
+              <svg viewBox="0 0 92 72" aria-hidden="true">
+                <polygon points="30,18 62,18 82,58 10,58" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="30,18 10,58 30,58" fill="rgba(251,191,36,.34)"/>
+                <polygon points="62,18 82,58 62,58" fill="rgba(251,191,36,.34)"/>
+                <line x1="30" y1="18" x2="30" y2="58" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="3 2"/>
+                <line x1="62" y1="18" x2="62" y2="58" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="3 2"/>
+              </svg>
+              <span>수선 2개 → 양쪽 대칭(÷2!)</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <button class="big-btn" id="btnRulesStart" style="margin-top:12px;background:var(--blue);color:#fff">✓ 규칙 읽었어요 · 문제 풀기 시작!</button>
+    <button class="big-btn" id="btnRulesStart" style="flex-shrink:0;margin-top:10px;background:var(--blue);color:#fff">✓ 규칙 읽었어요 · 문제 풀기 시작!</button>
   </div>
 </div>
 
