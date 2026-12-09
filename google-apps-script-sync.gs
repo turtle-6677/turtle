@@ -3,7 +3,7 @@
  *
  * [적용 방법]
  * 1. 기존 구글 스프레드시트 → 확장 프로그램 → Apps Script 열기
- * 2. 기존 코드를 이 파일 내용 전체로 교체 후 저장(Ctrl+S)
+ * 2. 기존 코드를 전부 지우고(Ctrl+A → Delete) 이 파일 내용 전체 붙여넣기 후 저장(Ctrl+S)
  * 3. 우측 상단 [배포] → [배포 관리] → 연필(수정) → 버전: [새 버전] 선택 → [배포] 클릭!
  *    (※ '새 배포'가 아니라 '배포 관리 → 새 버전'으로 배포하면 기존 웹앱 URL이 그대로 유지됩니다!)
  */
@@ -12,13 +12,20 @@ const SYNC_SHEET_NAME = "동기화백업";
 const TEST_LOG_SHEET_NAME = "테스트기록";
 const TEST_SYNC_SHEET_NAME = "테스트동기화";
 const SYSTEM_SHEETS = [SYNC_SHEET_NAME, TEST_LOG_SHEET_NAME, TEST_SYNC_SHEET_NAME];
+const DEFAULT_TEST_NAME = "학생";
+
+const LOG_HEADERS = ["제출시각", "이름", "백지진행도", "반전", "풀이시간", "완료", "1트성공률", "증명", "핵심", "심화", "오답유형", "상세내역"];
+const SYNC_HEADERS = ["학생이름", "마지막동기화", "기기정보", "동기화데이터(JSON)"];
 
 function getSyncSheet_(ss, isTest) {
   const name = isTest ? TEST_SYNC_SHEET_NAME : SYNC_SHEET_NAME;
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    sh.appendRow(["학생이름", "마지막동기화", "기기정보", "동기화데이터(JSON)"]);
+  }
+  if (sh.getLastRow() === 0) {
+    sh.getRange("A:B").setNumberFormat("@");
+    sh.appendRow(SYNC_HEADERS);
   }
   return sh;
 }
@@ -28,42 +35,63 @@ function getLogSheet_(ss, isTest) {
     let sh = ss.getSheetByName(TEST_LOG_SHEET_NAME);
     if (!sh) {
       sh = ss.insertSheet(TEST_LOG_SHEET_NAME);
-      sh.appendRow(["제출시각", "이름", "백지진행도", "반전", "풀이시간", "완료", "1트성공률", "증명", "핵심", "심화", "오답유형", "상세내역"]);
+    }
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(LOG_HEADERS);
     }
     return sh;
   }
-  const sheets = ss.getSheets();
-  return sheets.find((s) => SYSTEM_SHEETS.indexOf(s.getName()) === -1) || sheets[0];
+  const nonSystem = ss.getSheets().filter((s) => SYSTEM_SHEETS.indexOf(s.getName()) === -1);
+  // 1순위: A1 셀이 '제출시각'인 기존 제출 시트
+  const byHeader = nonSystem.find((s) => {
+    try { return String(s.getRange(1, 1).getDisplayValue()).trim() === "제출시각"; }
+    catch (_) { return false; }
+  });
+  if (byHeader) return byHeader;
+  // 2순위: 시스템 시트가 아닌 첫 번째 시트
+  if (nonSystem.length > 0) return nonSystem[0];
+  // 3순위: 시스템 시트만 존재할 경우 새 제출 시트 생성 (시스템 시트 오염 방지)
+  const fresh = ss.insertSheet("제출기록");
+  fresh.appendRow(LOG_HEADERS);
+  return fresh;
+}
+
+function numOrZero_(v) {
+  const n = Number(v);
+  return isFinite(n) && n > 0 ? n : 0;
 }
 
 function mergeSyncStates_(base, inc) {
   const out = { prog: {}, days: {} };
   const apply = (src) => {
     if (!src || typeof src !== "object") return;
-    if (src.prog) {
+    if (src.prog && typeof src.prog === "object") {
       Object.keys(src.prog).forEach((id) => {
         const sp = src.prog[id] || {};
         const op = out.prog[id] || { s1: false, s2: false, s3: false, mistakes: 0 };
         op.s1 = !!(op.s1 || sp.s1);
         op.s2 = !!(op.s2 || sp.s2);
         op.s3 = !!(op.s3 || sp.s3);
-        op.mistakes = Math.max(op.mistakes || 0, sp.mistakes || 0);
+        op.mistakes = Math.max(numOrZero_(op.mistakes), numOrZero_(sp.mistakes));
         out.prog[id] = op;
       });
     }
-    if (src.days) {
+    if (src.days && typeof src.days === "object") {
       Object.keys(src.days).forEach((dk) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
         const sd = src.days[dk] || {};
         const od = out.days[dk] || { done: {}, mistakes: {}, sec: 0, solveCount: 0, submitted: false };
-        if (sd.done) Object.keys(sd.done).forEach((id) => { if (sd.done[id]) od.done[id] = true; });
-        if (sd.mistakes) {
+        if (sd.done && typeof sd.done === "object") {
+          Object.keys(sd.done).forEach((id) => { if (sd.done[id]) od.done[id] = true; });
+        }
+        if (sd.mistakes && typeof sd.mistakes === "object") {
           Object.keys(sd.mistakes).forEach((id) => {
-            od.mistakes[id] = Math.max(od.mistakes[id] || 0, sd.mistakes[id] || 0);
+            od.mistakes[id] = Math.max(numOrZero_(od.mistakes[id]), numOrZero_(sd.mistakes[id]));
           });
         }
-        od.sec = Math.max(od.sec || 0, sd.sec || 0);
+        od.sec = Math.max(numOrZero_(od.sec), numOrZero_(sd.sec));
         const cnt = Object.keys(od.done).filter((k) => od.done[k]).length;
-        od.solveCount = Math.max(od.solveCount || 0, sd.solveCount || 0, cnt);
+        od.solveCount = Math.max(numOrZero_(od.solveCount), numOrZero_(sd.solveCount), cnt);
         od.submitted = !!(od.submitted || sd.submitted);
         out.days[dk] = od;
       });
@@ -77,25 +105,30 @@ function mergeSyncStates_(base, inc) {
 function upsertSyncState_(ss, name, device, syncState, isTest) {
   const cleanName = String(name || "").trim();
   if (!cleanName || !syncState) return;
+  if (isTest && cleanName === DEFAULT_TEST_NAME) return;
   const sh = getSyncSheet_(ss, isTest);
-  const rows = sh.getDataRange().getValues();
+  const rows = sh.getDataRange().getDisplayValues();
   const nowStr = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]).trim() === cleanName) {
       let existing = null;
       try { existing = JSON.parse(rows[i][3]); } catch (_) {}
       const merged = mergeSyncStates_(existing, syncState);
-      sh.getRange(i + 1, 2, 1, 3).setValues([[nowStr, device || "", JSON.stringify(merged)]]);
+      const rng = sh.getRange(i + 1, 2, 1, 3);
+      sh.getRange(i + 1, 2).setNumberFormat("@");
+      rng.setValues([[nowStr, String(device || ""), JSON.stringify(merged)]]);
       return;
     }
   }
   const normalized = mergeSyncStates_(null, syncState);
-  sh.appendRow([cleanName, nowStr, device || "", JSON.stringify(normalized)]);
+  const nextRow = sh.getLastRow() + 1;
+  sh.getRange(nextRow, 1, 1, 2).setNumberFormat("@");
+  sh.getRange(nextRow, 1, 1, 4).setValues([[cleanName, nowStr, String(device || ""), JSON.stringify(normalized)]]);
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  const locked = lock.tryLock(10000);
+  const locked = lock.tryLock(20000);
   if (!locked) {
     return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, error: "busy" }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -105,7 +138,6 @@ function doPost(e) {
     const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     const isTest = !!data.isTest;
 
-    // 1. 자동 동기화 전용 요청이 아닌 경우, 일반 시트 또는 '테스트기록' 탭에 제출 행 추가
     if (data.action !== "sync") {
       const sheet = getLogSheet_(ss, isTest);
       sheet.appendRow([
@@ -124,7 +156,6 @@ function doPost(e) {
       ]);
     }
 
-    // 2. 같은 이름의 기기 간 동기화 데이터 병합 저장 (일반/테스트 탭 완전 분리!)
     if (data.name && data.syncState) {
       upsertSyncState_(ss, data.name, data.device || "", data.syncState, isTest);
     }
@@ -132,7 +163,7 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({ ok: true, syncSupported: true }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, error: String(err) }))
       .setMimeType(ContentService.MimeType.JSON);
   } finally {
     if (locked) lock.releaseLock();
@@ -148,13 +179,17 @@ function doGet(e) {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true }))
         .setMimeType(ContentService.MimeType.JSON);
     }
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sh = ss.getSheetByName(isTest ? TEST_SYNC_SHEET_NAME : SYNC_SHEET_NAME);
-    if (!sh) {
+    if (isTest && name === DEFAULT_TEST_NAME) {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, empty: true }))
         .setMimeType(ContentService.MimeType.JSON);
     }
-    const rows = sh.getDataRange().getValues();
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName(isTest ? TEST_SYNC_SHEET_NAME : SYNC_SHEET_NAME);
+    if (!sh || sh.getLastRow() <= 1) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, empty: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const rows = sh.getDataRange().getDisplayValues();
     for (let i = 1; i < rows.length; i++) {
       if (String(rows[i][0]).trim() === name) {
         let syncState = null;

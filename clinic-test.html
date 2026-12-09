@@ -638,8 +638,8 @@ svg#geo, svg.sp-svg{
     <div class="brand-row">
       <div class="brand-left">
         <h1 class="brand-title dh"><span id="hdrName">학생</span>의 보조선</h1>
-        <span class="dday" id="ddayBadge">D-7</span>
-        <button class="date-btn" id="missionDateBtn" title="미션 날짜 전환">12/08(화)</button>
+        <span class="dday" id="ddayBadge" style="background:#e0e7ff;color:#3730a3">TEST</span>
+        <button class="date-btn" id="missionDateBtn" title="미션 날짜 전환">오늘</button>
       </div>
       <div style="display:flex;gap:4px;align-items:center">
         <button class="name-btn" id="btnRules">규칙</button>
@@ -2900,6 +2900,26 @@ function makeVariant(base){
    ===================================================================== */
 const STORE_KEY = "aux_clinic_test_v1";
 const IS_TEST_MODE = true;
+const DEFAULT_TEST_NAME = "학생";
+function isBlockedTestDefaultName(n = state.name){
+  const clean = String(n || "").trim();
+  return IS_TEST_MODE && (!clean || clean === DEFAULT_TEST_NAME);
+}
+function ensureTesterName(actionLabel){
+  if(!isBlockedTestDefaultName()) return true;
+  const typed = prompt(
+    `${actionLabel} 전에 본인 이름(또는 닉네임)을 입력해 주세요!\n(기본 '${DEFAULT_TEST_NAME}' 이름은 다른 테스터 기록과 섞이지 않도록 ${actionLabel}이 제한됩니다.)`,
+    ""
+  );
+  const clean = typed ? typed.trim().slice(0, 12) : "";
+  if(!clean || clean === DEFAULT_TEST_NAME){
+    showToast(`먼저 우측 상단에서 이름(닉네임)을 입력해 주세요!`);
+    return false;
+  }
+  state.name = clean;
+  saveState(); updateNameUI(); renderAll();
+  return true;
+}
 const WEEKDAYS = ["일","월","화","수","목","금","토"];
 function fmtDate(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -3091,10 +3111,17 @@ setInterval(()=>{
 }, 1000);
 
 function updateDday(){
+  const el = document.getElementById("ddayBadge");
+  if(IS_TEST_MODE){
+    el.textContent = "TEST";
+    el.style.background = "#e0e7ff";
+    el.style.color = "#3730a3";
+    return;
+  }
   const now = new Date();
   const exam = new Date(EXAM_DATE + "T00:00:00");
   const diff = Math.ceil((exam - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-  document.getElementById("ddayBadge").textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? "오늘 시험!" : "복습");
+  el.textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? "오늘 시험!" : "복습");
 }
 function updateNameUI(){
   document.getElementById("hdrName").textContent = state.name;
@@ -4058,7 +4085,8 @@ function finishProblem(prob){
   day.solveCount = (day.solveCount || 0) + 1;
   saveState();
   renderAll();
-  if(cloudSyncSupported) pushCloudSyncSilent();
+  cloudDirty = true;
+  if(cloudSyncSupported && !isBlockedTestDefaultName()) pushCloudSyncSilent();
   const afterMp = getMissionProgress();
   if(prevMp.totalDone < PROBLEMS.length && afterMp.totalDone === PROBLEMS.length){
     fireConfetti();
@@ -4335,10 +4363,14 @@ function renderReportView(){
     praiseLine;
 
   const sendBtn = document.getElementById("btnSendSheet");
-  sendBtn.textContent = `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
+  sendBtn.textContent = IS_TEST_MODE
+    ? `☁️ ${d.mLbl} 테스트 기록 시트에 제출하기`
+    : `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
   document.getElementById("sheetStatus").textContent = day.submitted
-    ? `✅ ${d.mLbl} 숙제 제출 완료! (추가로 풀고 다시 제출해도 업데이트돼요)`
-    : "버튼 한 번으로 선생님 구글 시트에 오늘 기록이 전송됩니다.";
+    ? `✅ ${d.mLbl} ${IS_TEST_MODE ? "테스트 기록" : "숙제"} 제출 완료! (추가로 풀고 다시 제출해도 업데이트돼요)`
+    : (IS_TEST_MODE
+      ? "이름(닉네임)을 입력한 뒤 누르면 테스트 기록 탭에 별도 저장됩니다."
+      : "버튼 한 번으로 선생님 구글 시트에 오늘 기록이 전송됩니다.");
 
   // 1. Cumulative Stats across ALL recorded days
   const allDateKeys = Object.keys(state.days).sort().reverse();
@@ -4413,7 +4445,7 @@ function renderReportView(){
   prevBtn.onclick = ()=>{ repSelectedDate = addDaysStr(repSelectedDate, -7); renderReportView(); };
   const nextBtn = document.createElement("button");
   nextBtn.className = "wk-arr"; nextBtn.textContent = "▶"; nextBtn.title = "다음 주";
-  const maxWeekKey = tKey > EXAM_DATE ? tKey : EXAM_DATE;
+  const maxWeekKey = IS_TEST_MODE ? tKey : (tKey > EXAM_DATE ? tKey : EXAM_DATE);
   nextBtn.disabled = addDaysStr(monKey, 7) > weekStartMonday(maxWeekKey);
   nextBtn.onclick = ()=>{ repSelectedDate = addDaysStr(repSelectedDate, 7); renderReportView(); };
 
@@ -4439,7 +4471,7 @@ function renderReportView(){
     const mDone = dd && dd.done ? mIds.filter(id => dd.done[id]).length : 0;
     const isAll = doneIds.length >= PROBLEMS.length;
     const isMissionOk = mDone >= mIds.length;
-    const isExam = dk === EXAM_DATE;
+    const isExam = !IS_TEST_MODE && dk === EXAM_DATE;
     const dayNum = Number(dk.split("-")[2]);
 
     const btn = document.createElement("button");
@@ -4473,7 +4505,7 @@ function renderReportView(){
   const dSec = dd ? (dd.sec || 0) : 0;
   const isToday = dk === tKey;
   const isFuture = dk > tKey;
-  const isExam = dk === EXAM_DATE;
+  const isExam = !IS_TEST_MODE && dk === EXAM_DATE;
 
   const cardEl = document.createElement("div");
   cardEl.className = "hist-card" + (dk === state.missionDate ? " cur" : "");
@@ -4588,6 +4620,33 @@ function renderReportView(){
 }
 
 let cloudSyncSupported = false;
+let cloudDirty = false;
+
+function localHasExtraOverCloud(cloud){
+  const cProg = (cloud && cloud.prog) || {};
+  const cDays = (cloud && cloud.days) || {};
+  for(const id in (state.prog || {})){
+    const lp = state.prog[id];
+    if(!lp) continue;
+    const cp = cProg[id] || {};
+    if((lp.s1 && !cp.s1) || (lp.s2 && !cp.s2) || (lp.s3 && !cp.s3) || (lp.mistakes || 0) > (cp.mistakes || 0)) return true;
+  }
+  for(const dk in (state.days || {})){
+    const ld = state.days[dk];
+    if(!ld) continue;
+    const cd = cDays[dk] || {};
+    const cDone = cd.done || {};
+    const cMis = cd.mistakes || {};
+    for(const id in (ld.done || {})){
+      if(ld.done[id] && !cDone[id]) return true;
+    }
+    for(const id in (ld.mistakes || {})){
+      if((ld.mistakes[id] || 0) > (cMis[id] || 0)) return true;
+    }
+    if((ld.submitted && !cd.submitted) || (ld.solveCount || 0) > (cd.solveCount || 0)) return true;
+  }
+  return false;
+}
 
 function exportSyncState(markSubmittedKey){
   const cleanDays = {};
@@ -4657,26 +4716,36 @@ function mergeCloudState(cloud){
 }
 
 async function pushCloudSyncSilent(){
-  if(!cloudSyncSupported) return;
+  if(!cloudSyncSupported || isBlockedTestDefaultName()) return;
   try{
+    const payload = {
+      action:"sync", name:state.name, device:getDeviceTag(),
+      syncState:exportSyncState()
+    };
+    if(IS_TEST_MODE) payload.isTest = true;
     await fetch(GOOGLE_SHEET_URL, {
       method:"POST", mode:"no-cors",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({
-        action:"sync", isTest:IS_TEST_MODE, name:state.name, device:getDeviceTag(),
-        syncState:exportSyncState()
-      })
+      body:JSON.stringify(payload)
     });
-  }catch(_){}
+    cloudDirty = false;
+  }catch(_){
+    cloudDirty = true;
+  }
 }
 
 async function syncLoadFromCloud(manual){
+  if(isBlockedTestDefaultName()){
+    if(!manual) return;
+    if(!ensureTesterName("다른 기기 동기화")) return;
+  }
   const btn = document.getElementById("btnSyncCloud");
   const st = document.getElementById("sheetStatus");
   const reqName = state.name;
   if(manual && btn){ btn.disabled = true; btn.textContent = "불러오는 중..."; }
   try{
-    const url = `${GOOGLE_SHEET_URL}?action=load&test=1&name=${encodeURIComponent(reqName)}&_t=${Date.now()}`;
+    const testParam = IS_TEST_MODE ? "&test=1" : "";
+    const url = `${GOOGLE_SHEET_URL}?action=load${testParam}&name=${encodeURIComponent(reqName)}&_t=${Date.now()}`;
     const res = await fetch(url);
     const txt = await res.text();
     const data = JSON.parse(txt);
@@ -4685,15 +4754,19 @@ async function syncLoadFromCloud(manual){
       cloudSyncSupported = true;
       if(data.ok && data.syncState){
         const changed = mergeCloudState(data.syncState);
+        const needPushBack = cloudDirty || localHasExtraOverCloud(data.syncState);
         if(changed && curPhase === 1 && !selPt && polySel.length === 0){
           state.stage = getRecommendedStage(state.curId);
         }
         renderAll();
+        if(needPushBack) pushCloudSyncSilent();
         if(manual){
           if(st) st.textContent = changed
             ? `✅ ${state.name}의 다른 기기 기록을 합쳐서 불러왔어요!`
-            : `✅ 이미 최신 기록과 똑같아요! (${getDeviceTag()})`;
-          showToast(changed ? "☁️ 다른 기기 기록 동기화 완료!" : "✅ 이미 최신 상태예요!");
+            : (needPushBack
+              ? `☁️ ${state.name}의 이 기기 새 기록을 클라우드에 올렸어요! (${getDeviceTag()})`
+              : `✅ 이미 최신 기록과 똑같아요! (${getDeviceTag()})`);
+          showToast(changed ? "☁️ 다른 기기 기록 동기화 완료!" : (needPushBack ? "☁️ 이 기기 기록 업로드 완료!" : "✅ 이미 최신 상태예요!"));
         } else if(changed){
           showToast("☁️ 다른 기기에서 푼 기록을 자동으로 불러왔어요!");
         }
@@ -4723,17 +4796,20 @@ async function syncLoadFromCloud(manual){
 async function submitDateToGoogleSheet(dateKey = state.missionDate){
   const d = buildReportData(dateKey);
   try{
+    const payload = {
+      action:"submit", device:d.devTag,
+      timestamp:d.dateFull, name:d.name, stage:d.stage, flip:d.flip, time:d.timeStr,
+      solved:d.solvedCount, accuracy:d.acc, proof:d.proof, clinic:d.clinic, boss:d.boss,
+      weak:d.weak, detail:d.kakaoText, syncState:exportSyncState(dateKey)
+    };
+    if(IS_TEST_MODE) payload.isTest = true;
     await fetch(GOOGLE_SHEET_URL, {
       method:"POST", mode:"no-cors",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({
-        action:"submit", isTest:IS_TEST_MODE, device:d.devTag,
-        timestamp:d.dateFull, name:d.name, stage:d.stage, flip:d.flip, time:d.timeStr,
-        solved:d.solvedCount, accuracy:d.acc, proof:d.proof, clinic:d.clinic, boss:d.boss,
-        weak:d.weak, detail:d.kakaoText, syncState:exportSyncState(dateKey)
-      })
+      body:JSON.stringify(payload)
     });
     getDay(dateKey).submitted = true;
+    cloudDirty = false;
     saveState();
     return true;
   }catch(e){
@@ -4742,6 +4818,7 @@ async function submitDateToGoogleSheet(dateKey = state.missionDate){
 }
 
 async function submitToGoogleSheet(){
+  if(!ensureTesterName("테스트 기록 제출")) return;
   const st = document.getElementById("sheetStatus");
   const d = buildReportData(state.missionDate);
   const btn = document.getElementById("btnSendSheet");
@@ -4749,12 +4826,15 @@ async function submitToGoogleSheet(){
   const ok = await submitDateToGoogleSheet(state.missionDate);
   if(ok){
     if(state.tab === "report") renderReportView();
-    st.textContent = `✅ ${d.mLbl} 미션 제출 완료! (${d.clockStr})`;
-    showToast(`☁️ ${d.mLbl} 미션 선생님 시트에 기록 완료!`);
+    st.textContent = `✅ ${d.mLbl} ${IS_TEST_MODE ? "테스트 기록" : "미션"} 제출 완료! (${d.clockStr})`;
+    showToast(`☁️ ${d.mLbl} ${IS_TEST_MODE ? "테스트 기록 시트" : "선생님 시트"}에 기록 완료!`);
   }else{
     st.textContent = "⚠️ 전송 실패 — 인터넷 연결을 확인 후 다시 눌러주세요.";
   }
-  btn.disabled = false; btn.textContent = `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
+  btn.disabled = false;
+  btn.textContent = IS_TEST_MODE
+    ? `☁️ ${d.mLbl} 테스트 기록 시트에 제출하기`
+    : `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
 }
 
 /* =====================================================================
@@ -5060,11 +5140,12 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   };
 });
 document.getElementById("btnName").onclick = ()=>{
-  const next = prompt("학생 이름:", state.name);
+  const next = prompt(IS_TEST_MODE ? "이름(또는 닉네임):" : "학생 이름:", state.name);
   const clean = next ? next.trim().slice(0,12) : "";
   if(!clean || clean === state.name) return;
   const hasData = Object.keys(state.prog || {}).length > 0 || Object.keys(state.days || {}).some(k => state.days[k] && Object.keys(state.days[k].done || {}).length > 0);
-  if(hasData && confirm(`다른 학생(${clean})으로 전환할까요?\n\n[확인] 현재 기기 기록을 비우고 ${clean}의 기록 불러오기\n[취소] 현재 기록을 ${clean} 이름으로 그대로 이어가기`)){
+  const shouldWipe = hasData && !isBlockedTestDefaultName(state.name) && confirm(`다른 학생(${clean})으로 전환할까요?\n\n[확인] 현재 기기 기록을 비우고 ${clean}의 기록 불러오기\n[취소] 현재 기록을 ${clean} 이름으로 그대로 이어가기`);
+  if(shouldWipe){
     state.prog = {};
     state.days = {};
     state.missionDate = todayStr();
@@ -5072,11 +5153,13 @@ document.getElementById("btnName").onclick = ()=>{
   }
   state.name = clean;
   saveState(); updateNameUI();
-  renderAll();
+  if(shouldWipe) selectProblem(state.curId);
+  else renderAll();
   syncLoadFromCloud(false);
 };
 window.addEventListener("online", ()=>{
-  if(!cloudSyncSupported) syncLoadFromCloud(false);
+  if(isBlockedTestDefaultName()) return;
+  syncLoadFromCloud(false);
 });
 document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
 document.getElementById("btnSyncCloud").onclick = ()=>syncLoadFromCloud(true);
