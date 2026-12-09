@@ -1,5 +1,5 @@
 /**
- * 민지의 보조선·증명 터치 클리닉 — 구글 시트 제출 + 다른 기기 자동 동기화 스크립트
+ * 보조선·증명 터치 클리닉 — 구글 시트 제출 + 다른 기기 자동 동기화 + 테스트 탭 분리 스크립트
  *
  * [적용 방법]
  * 1. 기존 구글 스프레드시트 → 확장 프로그램 → Apps Script 열기
@@ -9,14 +9,31 @@
  */
 
 const SYNC_SHEET_NAME = "동기화백업";
+const TEST_LOG_SHEET_NAME = "테스트기록";
+const TEST_SYNC_SHEET_NAME = "테스트동기화";
+const SYSTEM_SHEETS = [SYNC_SHEET_NAME, TEST_LOG_SHEET_NAME, TEST_SYNC_SHEET_NAME];
 
-function getSyncSheet_(ss) {
-  let sh = ss.getSheetByName(SYNC_SHEET_NAME);
+function getSyncSheet_(ss, isTest) {
+  const name = isTest ? TEST_SYNC_SHEET_NAME : SYNC_SHEET_NAME;
+  let sh = ss.getSheetByName(name);
   if (!sh) {
-    sh = ss.insertSheet(SYNC_SHEET_NAME);
+    sh = ss.insertSheet(name);
     sh.appendRow(["학생이름", "마지막동기화", "기기정보", "동기화데이터(JSON)"]);
   }
   return sh;
+}
+
+function getLogSheet_(ss, isTest) {
+  if (isTest) {
+    let sh = ss.getSheetByName(TEST_LOG_SHEET_NAME);
+    if (!sh) {
+      sh = ss.insertSheet(TEST_LOG_SHEET_NAME);
+      sh.appendRow(["제출시각", "이름", "백지진행도", "반전", "풀이시간", "완료", "1트성공률", "증명", "핵심", "심화", "오답유형", "상세내역"]);
+    }
+    return sh;
+  }
+  const sheets = ss.getSheets();
+  return sheets.find((s) => SYSTEM_SHEETS.indexOf(s.getName()) === -1) || sheets[0];
 }
 
 function mergeSyncStates_(base, inc) {
@@ -57,10 +74,10 @@ function mergeSyncStates_(base, inc) {
   return out;
 }
 
-function upsertSyncState_(ss, name, device, syncState) {
+function upsertSyncState_(ss, name, device, syncState, isTest) {
   const cleanName = String(name || "").trim();
   if (!cleanName || !syncState) return;
-  const sh = getSyncSheet_(ss);
+  const sh = getSyncSheet_(ss, isTest);
   const rows = sh.getDataRange().getValues();
   const nowStr = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");
   for (let i = 1; i < rows.length; i++) {
@@ -86,11 +103,11 @@ function doPost(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const isTest = !!data.isTest;
 
-    // 1. 자동 동기화 전용 요청이 아닌 경우, 제출 시트에 기존 12열 행 추가
+    // 1. 자동 동기화 전용 요청이 아닌 경우, 일반 시트 또는 '테스트기록' 탭에 제출 행 추가
     if (data.action !== "sync") {
-      const sheets = ss.getSheets();
-      const sheet = sheets.find((s) => s.getName() !== SYNC_SHEET_NAME) || sheets[0];
+      const sheet = getLogSheet_(ss, isTest);
       sheet.appendRow([
         data.timestamp || "",
         data.name || "",
@@ -107,9 +124,9 @@ function doPost(e) {
       ]);
     }
 
-    // 2. 같은 이름의 기기 간 동기화 데이터 병합 저장
+    // 2. 같은 이름의 기기 간 동기화 데이터 병합 저장 (일반/테스트 탭 완전 분리!)
     if (data.name && data.syncState) {
-      upsertSyncState_(ss, data.name, data.device || "", data.syncState);
+      upsertSyncState_(ss, data.name, data.device || "", data.syncState, isTest);
     }
 
     return ContentService.createTextOutput(JSON.stringify({ ok: true, syncSupported: true }))
@@ -126,12 +143,13 @@ function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || "";
     const name = String((e && e.parameter && e.parameter.name) || "").trim();
+    const isTest = String((e && e.parameter && e.parameter.test) || "") === "1";
     if (action !== "load" || !name) {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true }))
         .setMimeType(ContentService.MimeType.JSON);
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sh = ss.getSheetByName(SYNC_SHEET_NAME);
+    const sh = ss.getSheetByName(isTest ? TEST_SYNC_SHEET_NAME : SYNC_SHEET_NAME);
     if (!sh) {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, empty: true }))
         .setMimeType(ContentService.MimeType.JSON);
