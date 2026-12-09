@@ -740,6 +740,7 @@ svg#geo, svg.sp-svg{
     <div class="rep-sec">
       <div class="rep-acts">
         <button class="big-btn btn-sheet" id="btnSendSheet">☁️ 오늘 숙제 선생님 시트에 제출하기</button>
+        <button class="big-btn btn-ghost" id="btnSyncCloud" style="min-height:40px;font-size:13px">🔄 다른 기기 기록 불러오기</button>
       </div>
       <div class="sheet-status" id="sheetStatus"></div>
     </div>
@@ -2910,10 +2911,31 @@ function shortDateLabel(ds){
 }
 function isLateNight(){ return new Date().getHours() < 5; }
 
+function genDeviceId(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for(let i=0;i<3;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function getDeviceTag(){
+  const ua = navigator.userAgent || "";
+  const isIpad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const dev = isIpad ? "아이패드" : (/iPhone/i.test(ua) ? "아이폰" : (/Android/i.test(ua) ? "안드로이드" : "PC"));
+  const br = /KAKAOTALK/i.test(ua) ? "카톡인앱"
+    : (/NAVER/i.test(ua) ? "네이버앱"
+    : (/SamsungBrowser/i.test(ua) ? "삼성인터넷"
+    : (/Whale/i.test(ua) ? "웨일"
+    : (/Edg/i.test(ua) ? "엣지"
+    : (/Chrome|CriOS/i.test(ua) ? "크롬"
+    : (/Safari/i.test(ua) ? "사파리" : "브라우저"))))));
+  if(!state.deviceId){ state.deviceId = genDeviceId(); saveState(); }
+  return `${dev}·${br} #${state.deviceId}`;
+}
+
 let state = loadState();
 function defaultState(){
   return {
-    name:"민지", tab:"today", stage:1, flip:false, curId:"p1",
+    name:"민지", tab:"today", stage:1, flip:false, curId:"p1", deviceId:genDeviceId(),
     missionDate:todayStr(), nightPromptedFor:"", unsubRemindedFor:"", prog:{}, days:{}
   };
 }
@@ -2939,6 +2961,7 @@ function loadState(){
       return base;
     }
     const s = Object.assign(defaultState(), JSON.parse(raw));
+    if(!s.deviceId) s.deviceId = genDeviceId();
     if(!s.days) s.days = {};
     if(!s.prog) s.prog = {};
     if(s.tab === "proof" || s.tab === "clinic" || s.tab === "report") s.tab = "today";
@@ -4045,6 +4068,7 @@ function finishProblem(prob){
   day.solveCount = (day.solveCount || 0) + 1;
   saveState();
   renderAll();
+  if(cloudSyncSupported) pushCloudSyncSilent();
   const afterMp = getMissionProgress();
   if(prevMp.totalDone < PROBLEMS.length && afterMp.totalDone === PROBLEMS.length){
     fireConfetti();
@@ -4242,8 +4266,9 @@ function buildReportData(dateKey = state.missionDate){
         ? `미션 ${mp.doneCnt}/${mp.total} (총 ${solvedAll.length}/${PROBLEMS.length}${extraRuns})`
         : `미션 ${mp.doneCnt}/${mp.total}${extraRuns}`);
 
+  const devTag = getDeviceTag();
   const sheetDetail =
-`[${state.name} ${mLbl} ${isAllClear ? "👑 올클리어" : "미션"}] (제출 ${clockStr})
+`[${state.name} ${mLbl} ${isAllClear ? "👑 올클리어" : "미션"}] (제출 ${clockStr} · ${devTag})
 ⏱ ${timeStr} | 백지 ${stage3Cnt}/${PROBLEMS.length}${state.flip?" (반전ON)":""} | 달성: ${solvedLabel} (1트 ${acc}%)
 [오늘-증명] ${rProof.detail}
 [오늘-핵심] ${rClinic.detail}
@@ -4252,7 +4277,7 @@ function buildReportData(dateKey = state.missionDate){
 👉 복습: ${weakSheet.length ? weakSheet.join(", ") : "없음 (완벽!)"}`;
 
   return {
-    dateFull, clockStr, mLbl, name:state.name, stage:`백지 ${stage3Cnt}/${PROBLEMS.length}`, flip:state.flip?"ON":"OFF",
+    dateFull, clockStr, mLbl, name:state.name, devTag, stage:`백지 ${stage3Cnt}/${PROBLEMS.length}`, flip:state.flip?"ON":"OFF",
     timeStr, solvedCount:solvedLabel, missionText:`${mp.doneCnt}/${mp.total}`, acc:`${acc}%`,
     proof:`${rProof.done}/${rProof.total}`, clinic:`${rClinic.done}/${rClinic.total}`, boss:`${rBoss.done}/${rBoss.total}`,
     weak:weakSheet.length ? weakSheet.join(", ") : "없음",
@@ -4571,6 +4596,119 @@ function renderReportView(){
   appendSection(`🔺 피타·증명 (${pythProbs.filter(p=>day.done[p.id]).length}/${pythProbs.length})`, pythProbs);
 }
 
+let cloudSyncSupported = false;
+
+function exportSyncState(){
+  const cleanDays = {};
+  for(const dk in state.days){
+    const d = state.days[dk];
+    if(!d) continue;
+    const hasDone = d.done && Object.keys(d.done).some(k => d.done[k]);
+    if(hasDone || d.submitted || (d.sec || 0) > 10){
+      cleanDays[dk] = {
+        done: d.done || {},
+        mistakes: d.mistakes || {},
+        sec: d.sec || 0,
+        solveCount: d.solveCount || 0,
+        submitted: !!d.submitted
+      };
+    }
+  }
+  return {prog: state.prog || {}, days: cleanDays};
+}
+
+function mergeCloudState(cloud){
+  if(!cloud || typeof cloud !== "object") return false;
+  let changed = false;
+  if(cloud.prog && typeof cloud.prog === "object"){
+    for(const id in cloud.prog){
+      const cp = cloud.prog[id];
+      if(!cp) continue;
+      const lp = getP(id);
+      if(cp.s1 && !lp.s1){ lp.s1 = true; changed = true; }
+      if(cp.s2 && !lp.s2){ lp.s2 = true; changed = true; }
+      if(cp.s3 && !lp.s3){ lp.s3 = true; changed = true; }
+      if((cp.mistakes || 0) > (lp.mistakes || 0)){ lp.mistakes = cp.mistakes; changed = true; }
+    }
+  }
+  if(cloud.days && typeof cloud.days === "object"){
+    for(const dk in cloud.days){
+      const cd = cloud.days[dk];
+      if(!cd || !/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+      const ld = getDay(dk);
+      if(cd.done){
+        for(const id in cd.done){
+          if(cd.done[id] && !ld.done[id]){ ld.done[id] = true; changed = true; }
+        }
+      }
+      if(cd.mistakes){
+        for(const id in cd.mistakes){
+          if((cd.mistakes[id] || 0) > (ld.mistakes[id] || 0)){ ld.mistakes[id] = cd.mistakes[id]; changed = true; }
+        }
+      }
+      if((cd.sec || 0) > (ld.sec || 0)){ ld.sec = cd.sec; changed = true; }
+      const mergedDoneCnt = Object.keys(ld.done).filter(k => ld.done[k]).length;
+      const nextSC = Math.max(ld.solveCount || 0, cd.solveCount || 0, mergedDoneCnt);
+      if(nextSC > (ld.solveCount || 0)){ ld.solveCount = nextSC; changed = true; }
+      if(cd.submitted && !ld.submitted){ ld.submitted = true; changed = true; }
+    }
+  }
+  if(changed) saveState();
+  return changed;
+}
+
+async function pushCloudSyncSilent(){
+  if(!cloudSyncSupported) return;
+  try{
+    await fetch(GOOGLE_SHEET_URL, {
+      method:"POST", mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({
+        action:"sync", name:state.name, device:getDeviceTag(),
+        syncState:exportSyncState()
+      })
+    });
+  }catch(_){}
+}
+
+async function syncLoadFromCloud(manual){
+  const btn = document.getElementById("btnSyncCloud");
+  const st = document.getElementById("sheetStatus");
+  if(manual && btn){ btn.disabled = true; btn.textContent = "불러오는 중..."; }
+  try{
+    const url = `${GOOGLE_SHEET_URL}?action=load&name=${encodeURIComponent(state.name)}&_t=${Date.now()}`;
+    const res = await fetch(url, {cache:"no-store"});
+    const txt = await res.text();
+    const data = JSON.parse(txt);
+    if(data && data.syncSupported){
+      cloudSyncSupported = true;
+      if(data.ok && data.syncState){
+        const changed = mergeCloudState(data.syncState);
+        renderAll();
+        if(manual){
+          if(st) st.textContent = changed
+            ? `✅ ${state.name}의 다른 기기 기록을 합쳐서 불러왔어요!`
+            : `✅ 이미 최신 기록과 똑같아요! (${getDeviceTag()})`;
+          showToast(changed ? "☁️ 다른 기기 기록 동기화 완료!" : "✅ 이미 최신 상태예요!");
+        } else if(changed){
+          showToast("☁️ 다른 기기에서 푼 기록을 자동으로 불러왔어요!");
+        }
+      } else if(manual){
+        if(st) st.textContent = `ℹ️ '${state.name}' 이름으로 저장된 클라우드 기록이 아직 없어요.`;
+        showToast("아직 저장된 클라우드 기록이 없어요");
+      }
+    } else if(manual){
+      if(st) st.textContent = "ℹ️ 기기 동기화 스크립트가 아직 연결되지 않았어요 (제출은 정상 작동!)";
+    }
+  }catch(_){
+    if(manual && st){
+      st.textContent = "ℹ️ 기기 동기화 스크립트 업데이트 후 다른 기기 불러오기가 활성화돼요!";
+    }
+  }finally{
+    if(manual && btn){ btn.disabled = false; btn.textContent = "🔄 다른 기기 기록 불러오기"; }
+  }
+}
+
 async function submitDateToGoogleSheet(dateKey = state.missionDate){
   const d = buildReportData(dateKey);
   try{
@@ -4578,9 +4716,10 @@ async function submitDateToGoogleSheet(dateKey = state.missionDate){
       method:"POST", mode:"no-cors",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify({
+        action:"submit", device:d.devTag,
         timestamp:d.dateFull, name:d.name, stage:d.stage, flip:d.flip, time:d.timeStr,
         solved:d.solvedCount, accuracy:d.acc, proof:d.proof, clinic:d.clinic, boss:d.boss,
-        weak:d.weak, detail:d.kakaoText
+        weak:d.weak, detail:d.kakaoText, syncState:exportSyncState()
       })
     });
     getDay(dateKey).submitted = true;
@@ -4906,9 +5045,11 @@ document.getElementById("btnName").onclick = ()=>{
     state.name = next.trim().slice(0,12);
     saveState(); updateNameUI();
     if(state.tab === "report") renderReportView();
+    syncLoadFromCloud(false);
   }
 };
 document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
+document.getElementById("btnSyncCloud").onclick = ()=>syncLoadFromCloud(true);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
 document.querySelectorAll(".modal-bg").forEach(bg=>bg.onclick=(e)=>{ if(e.target===bg) closeModal(bg.id); });
 
@@ -4952,6 +5093,7 @@ setRulesTab("sim");
 openModal("rulesModal");
 checkClockAndNightPrompt();
 loadExtraProblems();
+syncLoadFromCloud(false);
 </script>
 </body>
 </html>
