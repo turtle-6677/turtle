@@ -617,33 +617,49 @@ svg#geo, svg.sp-svg{
     </div>
     <div class="rules-pane on" id="rulesPaneSim">
       <div style="background:var(--blue-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:var(--blue)">① 중점 2개 보이면</b> → <b>점 + 점 터치</b> (중점연결정리!)
+        <b style="color:var(--blue)">① 중점 2개가 보이면</b><br>
+        <b>두 중점을 바로 이으세요!</b> 밑변과 평행해지고 길이는 딱 절반이 됩니다. (중점연결정리)
       </div>
       <div style="background:var(--red-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:var(--red)">② 중점 1개 + 비율 보이면</b> → <b>중점 + 변 터치</b> (평행선!)
+        <b style="color:var(--red)">② 중점 1개 + 비율이 보이면</b><br>
+        <b>중점에서 밑변(또는 기준선)에 평행선!</b> 모래시계 닮음이나 합동 삼각형이 바로 생겨요.
       </div>
       <div style="background:#f5f3ff;padding:10px 11px;border-radius:12px">
-        <b style="color:var(--purple)">③ 3등분·대각선·중선 보이면</b> → <b>꼭짓점 잇기</b> (숨은 무게중심!)
+        <b style="color:var(--purple)">③ 3등분 · 중선이 보이면</b><br>
+        <b>꼭짓점을 이어 삼각형을 만드세요!</b> 숨어 있던 <b>무게중심(2 : 1)</b>이 한눈에 보입니다.
       </div>
       <div style="background:var(--gold-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:#b45309">④ 내각·외각 이등분선 증명</b> → 둘 다 <b>점 C + 변 AD 터치</b> (평행선 → 이등변!)
+        <b style="color:#b45309">④ 내각 · 외각 이등분선 증명</b><br>
+        둘 다 똑같이 <b>꼭짓점에서 이등분선에 평행선!</b> 엇각·동위각으로 <b>이등변삼각형</b>을 만들어 변의 비를 옮겨요.
       </div>
       <div style="background:var(--green-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:var(--green)">⑤ 평행사변형·사각형 중점</b> → <b>대각선 긋기!</b> (넓이비 1:4 · 대각선 3등분 · 둘레 = AC + BD)
+        <b style="color:var(--green)">⑤ 평행사변형 · 사각형 중점</b><br>
+        <b>대각선을 먼저 그어 삼각형 2개로 쪼개기!</b> 그러면 무게중심(대각선 3등분)과 중점연결정리가 바로 풀려요.
       </div>
     </div>
     <div class="rules-pane" id="rulesPanePyth">
       <div style="background:var(--red-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:var(--red)">① 유클리드 증명 (∠C=90°)</b> → 평행선 등적 → <b>SAS 합동</b>(△ABE≡△AFC, △ABH≡△GBC) → 평행선 등적 ⇒ <b>□ACDE=□AFML, □BHIC=□LMGB</b>
+        <b style="color:var(--red)">① 유클리드 증명 — "위 정사각형을 아래 직사각형으로 넓이 이사!"</b><br>
+        빗변 정사각형을 수선으로 둘로 가른 뒤, 삼각형을 <b>평행선 밀기 → 90° 돌려 SAS 합동 → 다시 평행선 밀기</b> 3단계로 옮겨 위·아래 사각형 넓이가 같음을 보여요.
       </div>
       <div style="background:var(--blue-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:var(--blue)">② 피타고라스 · 바스카라</b> → (a+b)² = c² + 2ab / c² = 2ab + (b-a)² ⇒ <b>a² + b² = c²</b>
+        <b style="color:var(--blue)">② 피타고라스 · 바스카라 — "정사각형 넓이를 두 방식으로 계산!"</b><br>
+        • <b>피타고라스</b>: 큰 정사각형 안에 합동 직각삼각형 4개를 둘러 <b>가운데 기울어진 정사각형</b>을 남기기.<br>
+        • <b>바스카라</b>: 빗변 정사각형을 직각삼각형 4개 + <b>가운데 작은 정사각형(긴 변 − 짧은 변)</b>으로 쪼개기.
       </div>
       <div style="background:var(--gold-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:#b45309">③ 도형 성질 3종</b> → 내부선분 <b>DE²+BC²=BE²+CD²</b> · 직사각형 점 P <b>AP²+CP²=BP²+DP²</b>(평행선) · 등변사다리꼴 양쪽 수선(<b>÷2 주의!</b>)
+        <b style="color:#b45309">③ 제곱의 합 짝짓기 — "가로·세로 재료가 똑같다!"</b><br>
+        • <b>직각삼각형 내부 선분</b>: 안쪽 선분² + 빗변² = <b>X자 교차 선분 두 개의 제곱 합</b>.<br>
+        • <b>직사각형 안의 점 P</b>: 점 P에서 변에 평행선을 그으면 <b>마주 보는 대각선 꼭짓점끼리</b> 거리 제곱 합이 같아요!
+      </div>
+      <div style="background:#f5f3ff;padding:10px 11px;border-radius:12px">
+        <b style="color:var(--purple)">④ 빗변에 내린 수선 (소공식) — "직각삼각형 3개가 모두 닮음!"</b><br>
+        직각 꼭짓점에서 빗변에 수선을 내리면 닮음 덕분에 <b>옆변² = 가까운 조각×전체 빗변</b>, <b>높이² = 양쪽 조각의 곱</b>, 넓이 비교로 <b>빗변×높이 = 두 직각변의 곱</b>이 성립해요.
       </div>
       <div style="background:var(--green-soft);padding:10px 11px;border-radius:12px">
-        <b style="color:var(--green)">④ 빗변 수선 소공식 &amp; 히포크라테스</b> → <b>c²=ax, b²=ay, h²=xy, ah=bc</b> · 두 초승달 합 = <b>△ABC = ½ab</b> (π 계산 금지!)
+        <b style="color:var(--green)">⑤ 히포크라테스 원 · 등변사다리꼴</b><br>
+        • <b>히포크라테스 원</b>: 작은 반원 2개 합 = 큰 반원이라 서로 사라져요! <b>초승달 2개 합 = 가운데 직각삼각형 넓이</b> (π 계산 금지!).<br>
+        • <b>등변사다리꼴</b>: 윗변 양쪽 끝에서 <b>수선 2개</b>를 내려 합동 직각삼각형 만들기 (양쪽 대칭이라 <b>밑변 차이 ÷ 2</b> 주의!).
       </div>
     </div>
     <button class="big-btn" id="btnRulesStart" style="margin-top:12px;background:var(--blue);color:#fff">✓ 규칙 읽었어요 · 문제 풀기 시작!</button>
