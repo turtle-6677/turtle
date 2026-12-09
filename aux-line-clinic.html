@@ -295,14 +295,25 @@ button:disabled{opacity:.45;cursor:default}
 .weak-list{display:grid;gap:6px}
 .weak-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:#fff8f8;border:1px solid #fecdd3;border-radius:11px;padding:8px 10px;
+  background:#f8faff;border:1px solid #dbeafe;border-radius:11px;padding:8px 10px;
 }
 .weak-row b{font-size:13px;color:var(--ink)}
-.weak-row span{font-size:11.5px;color:var(--red);font-weight:700;margin-left:5px}
+.weak-row span{font-size:11.5px;color:var(--blue);font-weight:700;margin-left:5px}
 .weak-go{
   font-size:11.5px;font-weight:900;padding:5px 10px;border-radius:8px;
-  background:var(--red);color:#fff;white-space:nowrap;flex-shrink:0;
+  background:var(--blue);color:#fff;white-space:nowrap;flex-shrink:0;
 }
+.good-wrap{display:grid;gap:8px}
+.good-block{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;padding:8px 10px}
+.good-block.gold{background:#fffbeb;border-color:#fde68a}
+.good-lbl{font-size:11.5px;font-weight:900;color:#065f46;margin-bottom:5px}
+.good-block.gold .good-lbl{color:#92400e}
+.good-chips{display:flex;flex-wrap:wrap;gap:4px}
+.good-chip{
+  font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:8px;
+  background:#fff;border:1px solid #86efac;color:#065f46;
+}
+.good-chip.gold{border-color:#fcd34d;color:#92400e}
 
 /* Main Card — fits in 1 screen! */
 .card{
@@ -696,18 +707,23 @@ svg#geo, svg.sp-svg{
     </div>
 
     <div class="rep-sec">
+      <h3 class="rep-sec-hd">🌟 내가 잘한 기록 <span>민지의 자신감 배지!</span></h3>
+      <div class="good-wrap" id="goodList"></div>
+    </div>
+
+    <div class="rep-sec">
       <h3 class="rep-sec-hd">🗓️ 요일별 학습 이력 <span>문제를 누르면 바로 복습!</span></h3>
       <div class="hist-list" id="histList"></div>
     </div>
 
     <div class="rep-sec">
-      <h3 class="rep-sec-hd">🔥 누적 오답 집중 복습 <span>실수가 많았던 유형</span></h3>
-      <div class="weak-list" id="weakList"></div>
+      <h3 class="rep-sec-hd">🏅 전체 28유형 도장판 <span>금테 = 실전(백지) 정복!</span></h3>
+      <div class="stamp-board" id="stampBoard" style="margin-bottom:0" title="칸을 누르면 해당 문제로 바로 이동해요"></div>
     </div>
 
     <div class="rep-sec">
-      <h3 class="rep-sec-hd">🏅 전체 28유형 도장판 <span>금테 = 3단계 백지 정복!</span></h3>
-      <div class="stamp-board" id="stampBoard" style="margin-bottom:0" title="칸을 누르면 해당 문제로 바로 이동해요"></div>
+      <h3 class="rep-sec-hd">🌱 한 번 더 보면 완벽해질 유형 <span>가볍게 다시 도전!</span></h3>
+      <div class="weak-list" id="weakList"></div>
     </div>
   </section>
 </main>
@@ -4230,9 +4246,21 @@ function renderReportView(){
   document.getElementById("repSolved").textContent = d.isAllClear ? `${PROBLEMS.length}/${PROBLEMS.length}` : (d.missionDone >= d.missionTotal ? `${d.solvedNum}/${PROBLEMS.length}` : d.missionText);
   document.getElementById("repAcc").textContent = d.acc;
   document.getElementById("repTime").textContent = d.timeStr;
+  const todayFirstTry = PROBLEMS.filter(p => day.done[p.id] && !(day.mistakes[p.id] > 0));
+  const todaySolvedAll = PROBLEMS.filter(p => day.done[p.id]);
+  let praiseLine = "";
+  if(todayFirstTry.length > 0){
+    const topNames = todayFirstTry.slice(0, 4).map(p => p.short).join(", ") + (todayFirstTry.length > 4 ? ` 외 ${todayFirstTry.length - 4}개` : "");
+    praiseLine = `✨ 1트 바로 통과: <b>${topNames}</b>`;
+  } else if(todaySolvedAll.length > 0){
+    const topNames = todaySolvedAll.slice(0, 4).map(p => p.short).join(", ") + (todaySolvedAll.length > 4 ? ` 외 ${todaySolvedAll.length - 4}개` : "");
+    praiseLine = `👏 끝까지 해결 완료: <b>${topNames}</b>`;
+  } else {
+    praiseLine = `💪 오늘 ${d.missionTotal}문제로 가볍게 워밍업 시작해 볼까요?`;
+  }
   document.getElementById("repSummary").innerHTML =
     `🎯 ${d.mLbl} 오늘${d.missionTotal} <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/${PROBLEMS.length}</b> (풀이 <b>${d.solveCount}회</b> · 백지 <b>${d.stage3Cnt}/${PROBLEMS.length}</b>)<br>` +
-    `👉 오늘 실수한 유형: <b>${d.weakStudent}</b>`;
+    praiseLine;
 
   const sendBtn = document.getElementById("btnSendSheet");
   sendBtn.textContent = `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
@@ -4260,6 +4288,39 @@ function renderReportView(){
     <div class="cum-cell"><b>${totalSolves}회</b><span>누적 풀이</span></div>
     <div class="cum-cell"><b>${d.stage3Cnt}/${PROBLEMS.length}</b><span>백지 정복</span></div>
     <div class="cum-cell"><b>${cumAcc}%</b><span>누적 1트율</span></div>`;
+
+  // 1b. Strengths & Achievements Section (내가 잘한 기록 FIRST!)
+  const goodBox = document.getElementById("goodList");
+  goodBox.innerHTML = "";
+  const s3Probs = PROBLEMS.filter(p => getP(p.id).s3);
+  const cleanProbs = PROBLEMS.filter(p => {
+    const pr = getP(p.id);
+    return (pr.s1 || pr.s2 || pr.s3) && (pr.mistakes || 0) === 0;
+  });
+  if(s3Probs.length === 0 && cleanProbs.length === 0 && todaySolvedAll.length === 0){
+    goodBox.innerHTML = `<div class="hist-empty" style="padding:4px 2px">✨ 문제를 1트 통과하거나 백지로 정복하면 여기에 민지의 잘한 기록이 차곡차곡 쌓여요!</div>`;
+  } else {
+    const addGoodBlock = (cls, label, arr, icon) => {
+      if(!arr.length) return;
+      const blk = document.createElement("div");
+      blk.className = "good-block" + (cls ? " " + cls : "");
+      blk.innerHTML = `<div class="good-lbl">${label} (${arr.length}개)</div><div class="good-chips"></div>`;
+      const box = blk.querySelector(".good-chips");
+      arr.forEach(p=>{
+        const ch = document.createElement("button");
+        ch.className = "good-chip" + (cls ? " " + cls : "");
+        ch.textContent = `${icon} ${p.short}`;
+        ch.onclick = ()=>jumpToProblemFromReport(p.id);
+        box.appendChild(ch);
+      });
+      goodBox.appendChild(blk);
+    };
+    addGoodBlock("gold", "👑 실전(백지)까지 완벽 정복", s3Probs, "👑");
+    addGoodBlock("", "✨ 실수 없이 1트 클리어한 유형", cleanProbs, "✓");
+    if(!s3Probs.length && !cleanProbs.length){
+      addGoodBlock("", "👏 오늘 끝까지 포기 않고 해결한 유형", todaySolvedAll, "✓");
+    }
+  }
 
   // 2. Day-by-Day / Weekday Study History
   const histBox = document.getElementById("histList");
@@ -4297,11 +4358,12 @@ function renderReportView(){
     if(solvedProbs.length === 0){
       chipsBox.innerHTML = `<span class="hist-empty">아직 푼 문제가 없어요 · 오늘 ${mp.total} 탭에서 시작해 보세요!</span>`;
     } else {
-      solvedProbs.forEach(p=>{
+      const sortedProbs = [...solvedProbs].sort((a,b) => (dd.mistakes[a.id]||0) - (dd.mistakes[b.id]||0));
+      sortedProbs.forEach(p=>{
         const m = dd.mistakes[p.id] || 0;
         const ch = document.createElement("button");
         ch.className = "hist-chip" + (m > 0 ? " warn" : "");
-        ch.textContent = m === 0 ? `✓ ${p.short}` : `△ ${p.short}(${m})`;
+        ch.textContent = m === 0 ? `✓ ${p.short}` : `↻ ${p.short}`;
         ch.onclick = ()=>jumpToProblemFromReport(p.id);
         chipsBox.appendChild(ch);
       });
@@ -4330,7 +4392,7 @@ function renderReportView(){
     histBox.appendChild(cardEl);
   });
 
-  // 3. Cumulative Weak Types TOP 5
+  // 3. Gentle Review Suggestions (placed at the bottom, encouraging tone!)
   const weakBox = document.getElementById("weakList");
   weakBox.innerHTML = "";
   const weakTop = PROBLEMS
@@ -4338,17 +4400,17 @@ function renderReportView(){
     .sort((a,b) => (getP(b.id).mistakes || 0) - (getP(a.id).mistakes || 0))
     .slice(0, 5);
   if(weakTop.length === 0){
-    weakBox.innerHTML = `<div class="hist-empty" style="padding:4px 2px">🎉 아직 누적 실수가 없어요! 아주 잘하고 있어요!</div>`;
+    weakBox.innerHTML = `<div class="hist-empty" style="padding:4px 2px">🎉 지금은 다시 볼 유형이 없어요! 정말 잘하고 있어요!</div>`;
   } else {
     weakTop.forEach(p=>{
       const pr = getP(p.id);
-      const stTxt = pr.s3 ? "3단계 완료" : (pr.s2 ? "2단계 완료" : (pr.s1 ? "1단계 완료" : "도전중"));
+      const stTxt = pr.s3 ? "실전 정복 완료" : (pr.s2 ? "보통 완료" : (pr.s1 ? "쉬움 완료" : "도전중"));
       const row = document.createElement("div");
       row.className = "weak-row";
-      row.innerHTML = `<div><b>${p.short}</b><span>누적 실수 ${pr.mistakes}회</span><div style="font-size:11px;color:var(--mut)">${p.title} · ${stTxt}</div></div>`;
+      row.innerHTML = `<div><b>${p.short}</b><span>한 번 더 연습하면 완벽!</span><div style="font-size:11px;color:var(--mut)">${p.title} · ${stTxt}</div></div>`;
       const go = document.createElement("button");
       go.className = "weak-go";
-      go.textContent = "복습 →";
+      go.textContent = "다시 보기 →";
       go.onclick = ()=>jumpToProblemFromReport(p.id);
       row.appendChild(go);
       weakBox.appendChild(row);
