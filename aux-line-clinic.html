@@ -177,6 +177,23 @@ button:disabled{opacity:.45;cursor:default}
 .r-aux-glow{stroke:#2563eb;stroke-width:6.5;stroke-linecap:round;animation:ruleAuxGlow 2.4s ease-in-out infinite}
 .r-aux-draw{stroke:#2563eb;stroke-width:3;stroke-linecap:round;stroke-dasharray:120;animation:ruleAuxDraw 2.4s ease-in-out infinite}
 .r-aux-ext{stroke:#60a5fa;stroke-width:1.8;stroke-dasharray:3 2;stroke-linecap:round;animation:ruleAuxGlow 2.4s ease-in-out infinite}
+@keyframes pairA{
+  0%,44%{opacity:1}
+  50%,94%{opacity:.16}
+  100%{opacity:1}
+}
+@keyframes pairB{
+  0%,44%{opacity:.16}
+  50%,94%{opacity:1}
+  100%{opacity:.16}
+}
+.r-pair-a{animation:pairA 3.6s ease-in-out infinite}
+.r-pair-b{animation:pairB 3.6s ease-in-out infinite}
+.rcard-tip{
+  font-size:11.6px;font-weight:700;color:#92400e;
+  background:rgba(255,255,255,.72);border:1px dashed #f59e0b;
+  border-radius:8px;padding:5px 8px;margin-top:2px;
+}
 .sb-sec{grid-column:1 / -1;font-size:11px;font-weight:900;color:var(--mut);padding:3px 2px 1px;text-align:left}
 .sb-cell{position:relative}
 .sb-cell.s3{box-shadow:inset 0 0 0 1.5px #f59e0b}
@@ -868,50 +885,94 @@ svg#geo, svg.sp-svg{
 
         <div class="rcard" style="background:var(--gold-soft)">
           <div class="rcard-hd" style="color:#b45309">③ 제곱의 합 짝짓기 (내부선분 · 점 P)</div>
-          <div class="rcard-sub">"같은 색 두 선분의 제곱 합이 항상 같아요!"</div>
+          <div class="rcard-sub">"깜빡이는 직각변(가로·세로 재료)이 분홍·파랑 둘 다 똑같아요!"</div>
           <div class="rcard-figs">
             <div class="rfig">
               <svg viewBox="0 0 92 72" aria-hidden="true">
-                <polygon points="36,12 12,60 82,60" fill="#f8fafc" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/>
-                <line x1="25" y1="34" x2="58" y2="35" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
-                <line x1="12" y1="60" x2="82" y2="60" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
-                <line x1="12" y1="60" x2="58" y2="35" stroke="#2563eb" stroke-width="2.1" stroke-dasharray="3 2"/>
-                <line x1="25" y1="34" x2="82" y2="60" stroke="#2563eb" stroke-width="2.1" stroke-dasharray="3 2"/>
+                <!-- Exact 3-4-5 right triangle: A(36.2,26.4), B(11,60), C(81,60), D(23.1,43.9), E(58.6,43.2) -->
+                <polygon points="36.2,26.4 11,60 81,60" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round"/>
+                <!-- Right angle mark at A -->
+                <polyline points="32.6,31.2 37.4,34.8 41.0,30.0" fill="none" stroke="#334155" stroke-width="1.3"/>
+                <!-- Phase A (Pink): hypotenuses DE & BC + their 4 legs (AD,AE & AB,AC) -->
+                <g class="r-pair-a">
+                  <polygon points="36.2,26.4 23.1,43.9 58.6,43.2" fill="rgba(244,63,94,.18)"/>
+                  <line x1="36.2" y1="26.4" x2="11" y2="60" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="36.2" y1="26.4" x2="81" y2="60" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="23.1" y1="43.9" x2="58.6" y2="43.2" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="11" y1="60" x2="81" y2="60" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <!-- Phase B (Blue): crossed hypotenuses BE & CD + the EXACT SAME 4 legs (AB,AE & AD,AC) -->
+                <g class="r-pair-b">
+                  <polygon points="36.2,26.4 11,60 58.6,43.2" fill="rgba(37,99,235,.12)"/>
+                  <polygon points="36.2,26.4 23.1,43.9 81,60" fill="rgba(37,99,235,.12)"/>
+                  <line x1="36.2" y1="26.4" x2="11" y2="60" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="36.2" y1="26.4" x2="81" y2="60" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="11" y1="60" x2="58.6" y2="43.2" stroke="#2563eb" stroke-width="2.3" stroke-dasharray="3 2" stroke-linecap="round"/>
+                  <line x1="23.1" y1="43.9" x2="81" y2="60" stroke="#2563eb" stroke-width="2.3" stroke-dasharray="3 2" stroke-linecap="round"/>
+                </g>
+                <circle cx="23.1" cy="43.9" r="2.1" fill="#1e293b"/>
+                <circle cx="58.6" cy="43.2" r="2.1" fill="#1e293b"/>
               </svg>
-              <span>안쪽·빗변(분홍) = X교차(파랑)</span>
+              <span>분홍² 합 = 파랑² 합 (같은 직각변!)</span>
             </div>
             <div class="rfig">
               <svg viewBox="0 0 92 72" aria-hidden="true">
-                <rect x="12" y="10" width="68" height="52" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
-                <line x1="36" y1="10" x2="36" y2="62" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <line x1="12" y1="32" x2="80" y2="32" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <line x1="12" y1="10" x2="36" y2="32" stroke="#e11d48" stroke-width="2.2"/>
-                <line x1="80" y1="62" x2="36" y2="32" stroke="#e11d48" stroke-width="2.2"/>
-                <line x1="12" y1="62" x2="36" y2="32" stroke="#2563eb" stroke-width="2.2"/>
-                <line x1="80" y1="10" x2="36" y2="32" stroke="#2563eb" stroke-width="2.2"/>
+                <rect x="12" y="10" width="68" height="52" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+                <line x1="36" y1="10" x2="36" y2="62" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <line x1="12" y1="32" x2="80" y2="32" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <!-- Right angle marks on parallel aux lines -->
+                <polyline points="36,15 41,15 41,10" fill="none" stroke="#334155" stroke-width="1.2"/>
+                <polyline points="17,32 17,37 12,37" fill="none" stroke="#334155" stroke-width="1.2"/>
+                <polyline points="36,27 41,27 41,32" fill="none" stroke="#334155" stroke-width="1.2"/>
+                <!-- Phase A (Pink): PA & PC + their horizontal/vertical leg pieces (left, top, right, bottom) -->
+                <g class="r-pair-a">
+                  <polygon points="12,10 36,10 36,32" fill="rgba(244,63,94,.16)"/>
+                  <polygon points="36,32 80,32 80,62" fill="rgba(244,63,94,.16)"/>
+                  <line x1="12" y1="10" x2="36" y2="10" stroke="#f43f5e" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="36" y1="10" x2="36" y2="32" stroke="#f43f5e" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="36" y1="32" x2="80" y2="32" stroke="#f43f5e" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="80" y1="32" x2="80" y2="62" stroke="#f43f5e" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="12" y1="10" x2="36" y2="32" stroke="#e11d48" stroke-width="2.3"/>
+                  <line x1="80" y1="62" x2="36" y2="32" stroke="#e11d48" stroke-width="2.3"/>
+                </g>
+                <!-- Phase B (Blue): PB & PD + the EXACT SAME 4 horizontal/vertical leg lengths! -->
+                <g class="r-pair-b">
+                  <polygon points="12,62 36,62 36,32" fill="rgba(37,99,235,.15)"/>
+                  <polygon points="36,32 80,32 80,10" fill="rgba(37,99,235,.15)"/>
+                  <line x1="12" y1="62" x2="36" y2="62" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="36" y1="32" x2="36" y2="62" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="36" y1="32" x2="80" y2="32" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="80" y1="10" x2="80" y2="32" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+                  <line x1="12" y1="62" x2="36" y2="32" stroke="#2563eb" stroke-width="2.3"/>
+                  <line x1="80" y1="10" x2="36" y2="32" stroke="#2563eb" stroke-width="2.3"/>
+                </g>
                 <circle cx="36" cy="32" r="3" fill="#1e293b"/>
-                <text x="44" y="27" font-size="9.5" font-weight="900" fill="#1e293b">P</text>
+                <text x="45" y="25" font-size="9.5" font-weight="900" fill="#1e293b">P</text>
               </svg>
               <span>점 P: 대각선 짝끼리 같다!</span>
             </div>
           </div>
+          <div class="rcard-tip">💡 <b>시험 팁:</b> 점 P가 직사각형 <b>바깥</b>에 있어도 대각선 짝끼리 제곱 합이 똑같이 성립해요!</div>
         </div>
 
         <div class="rcard" style="background:#f5f3ff">
           <div class="rcard-row">
             <svg class="rcard-svg lg" viewBox="0 0 104 74" aria-hidden="true">
-              <polygon points="38,14 10,56 38,56" fill="rgba(251,191,36,.32)"/>
-              <polygon points="38,14 38,56 94,56" fill="rgba(37,99,235,.15)"/>
-              <polygon points="38,14 10,56 94,56" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linejoin="round"/>
-              <line x1="38" y1="14" x2="38" y2="56" class="r-aux-ghost"/>
-              <line x1="38" y1="14" x2="38" y2="56" class="r-aux-glow"/>
-              <line x1="38" y1="14" x2="38" y2="56" class="r-aux-draw"/>
-              <polyline points="38,50 44,50 44,56" fill="none" stroke="#334155" stroke-width="1.3"/>
-              <text x="20" y="31" font-size="9.5" font-weight="900" fill="#0f172a">c</text>
-              <text x="68" y="31" font-size="9.5" font-weight="900" fill="#0f172a">b</text>
-              <text x="42" y="40" font-size="9.5" font-weight="900" fill="#2563eb">h</text>
-              <text x="24" y="67" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b45309">x</text>
-              <text x="66" y="67" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1d4ed8">y</text>
+              <!-- Exact 3-4-5 right triangle: A(40.6,15.2), B(10,56), C(95,56), H(40.6,56) -->
+              <polygon points="40.6,15.2 10,56 40.6,56" fill="rgba(251,191,36,.32)"/>
+              <polygon points="40.6,15.2 40.6,56 95,56" fill="rgba(37,99,235,.15)"/>
+              <polygon points="40.6,15.2 10,56 95,56" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linejoin="round"/>
+              <!-- Right angle marks at BOTH A and H! -->
+              <polyline points="36.7,20.4 41.9,24.3 45.8,19.1" fill="none" stroke="#334155" stroke-width="1.3"/>
+              <polyline points="40.6,50 46.6,50 46.6,56" fill="none" stroke="#334155" stroke-width="1.3"/>
+              <line x1="40.6" y1="15.2" x2="40.6" y2="56" class="r-aux-ghost"/>
+              <line x1="40.6" y1="15.2" x2="40.6" y2="56" class="r-aux-glow"/>
+              <line x1="40.6" y1="15.2" x2="40.6" y2="56" class="r-aux-draw"/>
+              <text x="20" y="32" font-size="9.5" font-weight="900" fill="#0f172a">c</text>
+              <text x="71" y="32" font-size="9.5" font-weight="900" fill="#0f172a">b</text>
+              <text x="45" y="40" font-size="9.5" font-weight="900" fill="#2563eb">h</text>
+              <text x="25" y="67" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b45309">x</text>
+              <text x="68" y="67" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1d4ed8">y</text>
             </svg>
             <div class="rcard-txt">
               <div class="rcard-hd" style="color:var(--purple)">④ 빗변 수선 (소공식)</div>
