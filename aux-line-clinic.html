@@ -45,7 +45,7 @@ button:disabled{opacity:.45;cursor:default}
 .topbar-in{max-width:520px;margin:0 auto;padding:8px 12px 7px}
 .brand-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
 .brand-left{display:flex;align-items:center;gap:6px}
-.brand-title{font-size:19px;margin:0;line-height:1}
+.brand-title{font-size:19px;margin:0;line-height:1;white-space:nowrap}
 .dday{background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px}
 .date-btn{background:#eef2ff;border:1.5px solid #c7d2fe;color:#3730a3;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;white-space:nowrap}
 .date-btn.night{background:#1e1b4b;border-color:#4338ca;color:#fde047}
@@ -195,11 +195,11 @@ button:disabled{opacity:.45;cursor:default}
 .rl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;vertical-align:middle;margin-right:3px}
 .rl-line{display:inline-block;width:18px;height:3.5px;border-radius:99px;background:#2563eb;box-shadow:0 0 6px rgba(37,99,235,.55);vertical-align:middle;margin-right:4px}
 @keyframes ruleAuxDraw{
-  0%{stroke-dashoffset:120;opacity:.35}
+  0%{stroke-dashoffset:100;opacity:.35}
   42%{stroke-dashoffset:0;opacity:1}
   78%{stroke-dashoffset:0;opacity:1}
   92%{stroke-dashoffset:0;opacity:.2}
-  100%{stroke-dashoffset:120;opacity:.35}
+  100%{stroke-dashoffset:100;opacity:.35}
 }
 @keyframes ruleAuxGlow{
   0%,100%{opacity:.1}
@@ -207,7 +207,7 @@ button:disabled{opacity:.45;cursor:default}
 }
 .r-aux-ghost{stroke:rgba(37,99,235,.22);stroke-width:2.2;stroke-dasharray:3 3;stroke-linecap:round}
 .r-aux-glow{stroke:#2563eb;stroke-width:6.5;stroke-linecap:round;animation:ruleAuxGlow 2.4s ease-in-out infinite}
-.r-aux-draw{stroke:#2563eb;stroke-width:3;stroke-linecap:round;stroke-dasharray:120;animation:ruleAuxDraw 2.4s ease-in-out infinite}
+.r-aux-draw{stroke:#2563eb;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;animation:ruleAuxDraw 2.4s ease-in-out infinite}
 .r-aux-ext{stroke:#60a5fa;stroke-width:1.8;stroke-dasharray:3 2;stroke-linecap:round;animation:ruleAuxGlow 2.4s ease-in-out infinite}
 @keyframes pairA{
   0%,44%{opacity:1}
@@ -751,7 +751,7 @@ svg#geo, svg.sp-svg{
     </div>
 
     <div class="rep-sec">
-      <h3 class="rep-sec-hd">🌟 내가 잘한 기록 <span>민지의 자신감 배지!</span></h3>
+      <h3 class="rep-sec-hd">🌟 내가 잘한 기록 <span id="goodSub">자신감 배지!</span></h3>
       <div class="good-wrap" id="goodList"></div>
     </div>
 
@@ -761,7 +761,7 @@ svg#geo, svg.sp-svg{
     </div>
 
     <div class="rep-sec">
-      <h3 class="rep-sec-hd">🏅 전체 28유형 도장판 <span>금테 = 실전(백지) 정복!</span></h3>
+      <h3 class="rep-sec-hd">🏅 전체 28유형 도장판 <span>오늘 완료(초록) · 금테 = 실전 정복!</span></h3>
       <div class="stamp-board" id="stampBoard" style="margin-bottom:0" title="칸을 누르면 해당 문제로 바로 이동해요"></div>
     </div>
 
@@ -810,7 +810,7 @@ svg#geo, svg.sp-svg{
               <!-- Animated aux line -->
               <line x1="30" y1="36" x2="66" y2="36" class="r-aux-ghost"/>
               <line x1="30" y1="36" x2="66" y2="36" class="r-aux-glow"/>
-              <line x1="30" y1="36" x2="66" y2="36" class="r-aux-draw"/>
+              <line x1="30" y1="36" x2="66" y2="36" pathLength="100" class="r-aux-draw"/>
               <circle cx="30" cy="36" r="3.8" fill="#e11d48" stroke="#fff" stroke-width="1.3"/>
               <circle cx="66" cy="36" r="3.8" fill="#e11d48" stroke="#fff" stroke-width="1.3"/>
               <text x="48" y="30" text-anchor="middle" font-size="9.5" font-weight="900" fill="#2563eb">1</text>
@@ -837,7 +837,7 @@ svg#geo, svg.sp-svg{
               <line x1="15.5" y1="47.5" x2="20.5" y2="50" stroke="#64748b" stroke-width="1.3"/>
               <line x1="24" y1="36" x2="36" y2="36" class="r-aux-ghost"/>
               <line x1="24" y1="36" x2="36" y2="36" class="r-aux-glow"/>
-              <line x1="24" y1="36" x2="36" y2="36" class="r-aux-draw"/>
+              <line x1="24" y1="36" x2="36" y2="36" pathLength="100" class="r-aux-draw"/>
               <circle cx="24" cy="36" r="3.8" fill="#e11d48" stroke="#fff" stroke-width="1.3"/>
             </svg>
             <div class="rcard-txt">
@@ -857,7 +857,7 @@ svg#geo, svg.sp-svg{
               <line x1="67" y1="36" x2="24.7" y2="44.7" stroke="#1e293b" stroke-width="1.5"/>
               <line x1="24.7" y1="44.7" x2="84" y2="62" class="r-aux-ghost"/>
               <line x1="24.7" y1="44.7" x2="84" y2="62" class="r-aux-glow"/>
-              <line x1="24.7" y1="44.7" x2="84" y2="62" class="r-aux-draw"/>
+              <line x1="24.7" y1="44.7" x2="84" y2="62" pathLength="100" class="r-aux-draw"/>
               <circle cx="24.7" cy="44.7" r="3.5" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
               <circle cx="84" cy="62" r="3.5" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
               <circle cx="52.9" cy="38.9" r="3.2" fill="#7c3aed" stroke="#fff" stroke-width="1.1"/>
@@ -875,13 +875,13 @@ svg#geo, svg.sp-svg{
         <div class="rcard" style="background:var(--gold-soft)">
           <div class="rcard-row">
             <svg class="rcard-svg" viewBox="0 0 96 72" aria-hidden="true">
-              <polygon points="44,32 62,62 67.3,7.1" fill="rgba(251,191,36,.32)"/>
+              <polygon points="44,32 62,62 68.7,7.3" fill="rgba(251,191,36,.32)"/>
               <polygon points="44,32 14,62 62,62" fill="#f8fafc" stroke="#1e293b" stroke-width="1.9" stroke-linejoin="round"/>
-              <line x1="44" y1="32" x2="41.2" y2="62" stroke="#1e293b" stroke-width="1.6"/>
-              <line x1="44" y1="32" x2="67.3" y2="7.1" class="r-aux-ext"/>
-              <line x1="62" y1="62" x2="67.3" y2="7.1" class="r-aux-ghost"/>
-              <line x1="62" y1="62" x2="67.3" y2="7.1" class="r-aux-glow"/>
-              <line x1="62" y1="62" x2="67.3" y2="7.1" class="r-aux-draw"/>
+              <line x1="44" y1="32" x2="40.3" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+              <line x1="44" y1="32" x2="68.7" y2="7.3" class="r-aux-ext"/>
+              <line x1="62" y1="62" x2="68.7" y2="7.3" class="r-aux-ghost"/>
+              <line x1="62" y1="62" x2="68.7" y2="7.3" class="r-aux-glow"/>
+              <line x1="62" y1="62" x2="68.7" y2="7.3" pathLength="100" class="r-aux-draw"/>
               <circle cx="62" cy="62" r="3.6" fill="#e11d48" stroke="#fff" stroke-width="1.2"/>
               <circle cx="40" cy="42" r="1.8" fill="#1e293b"/><circle cx="47" cy="42" r="1.8" fill="#1e293b"/>
             </svg>
@@ -909,7 +909,7 @@ svg#geo, svg.sp-svg{
                 <!-- Animated blue parallel diagonal (length 2) -->
                 <line x1="10" y1="58" x2="80" y2="12" class="r-aux-ghost"/>
                 <line x1="10" y1="58" x2="80" y2="12" class="r-aux-glow"/>
-                <line x1="10" y1="58" x2="80" y2="12" class="r-aux-draw"/>
+                <line x1="10" y1="58" x2="80" y2="12" pathLength="100" class="r-aux-draw"/>
                 <circle cx="38" cy="58" r="2.6" fill="#d97706" stroke="#fff" stroke-width="1"/>
                 <circle cx="73" cy="35" r="2.6" fill="#d97706" stroke="#fff" stroke-width="1"/>
                 <circle cx="10" cy="58" r="3.2" fill="#e11d48" stroke="#fff" stroke-width="1.1"/>
@@ -930,7 +930,7 @@ svg#geo, svg.sp-svg{
                 <!-- Aux diagonal AC wakes centroids P, Q on BD! -->
                 <line x1="24" y1="12" x2="66" y2="58" class="r-aux-ghost"/>
                 <line x1="24" y1="12" x2="66" y2="58" class="r-aux-glow"/>
-                <line x1="24" y1="12" x2="66" y2="58" class="r-aux-draw"/>
+                <line x1="24" y1="12" x2="66" y2="58" pathLength="100" class="r-aux-draw"/>
                 <circle cx="24" cy="12" r="3.2" fill="#e11d48" stroke="#fff" stroke-width="1.1"/>
                 <circle cx="66" cy="58" r="3.2" fill="#e11d48" stroke="#fff" stroke-width="1.1"/>
                 <circle cx="33.3" cy="42.7" r="2.6" fill="#059669"/>
@@ -1119,7 +1119,7 @@ svg#geo, svg.sp-svg{
               <polyline points="40.6,50 46.6,50 46.6,56" fill="none" stroke="#334155" stroke-width="1.3"/>
               <line x1="40.6" y1="15.2" x2="40.6" y2="56" class="r-aux-ghost"/>
               <line x1="40.6" y1="15.2" x2="40.6" y2="56" class="r-aux-glow"/>
-              <line x1="40.6" y1="15.2" x2="40.6" y2="56" class="r-aux-draw"/>
+              <line x1="40.6" y1="15.2" x2="40.6" y2="56" pathLength="100" class="r-aux-draw"/>
               <text x="20" y="32" font-size="9.5" font-weight="900" fill="#0f172a">c</text>
               <text x="71" y="32" font-size="9.5" font-weight="900" fill="#0f172a">b</text>
               <text x="45" y="40" font-size="9.5" font-weight="900" fill="#2563eb">h</text>
@@ -1147,6 +1147,7 @@ svg#geo, svg.sp-svg{
                 <path d="M 39.6 25.2 A 24 24 0 0 1 78 54 Z" fill="rgba(251,191,36,.52)" stroke="#d97706" stroke-width="1.5"/>
                 <path d="M 18 54 A 30 30 0 0 1 78 54 Z" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
                 <polygon points="18,54 39.6,25.2 78,54" fill="rgba(37,99,235,.20)" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/>
+                <polyline points="36.6,29.2 40.6,32.2 43.6,28.2" fill="none" stroke="#334155" stroke-width="1.1"/>
               </svg>
               <span>초승달 합 = 파란 △ (π 금지!)</span>
             </div>
@@ -1155,10 +1156,14 @@ svg#geo, svg.sp-svg{
                 <polygon points="30,18 62,18 82,58 10,58" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
                 <polygon points="30,18 10,58 30,58" fill="rgba(251,191,36,.34)"/>
                 <polygon points="62,18 82,58 62,58" fill="rgba(251,191,36,.34)"/>
+                <polyline points="30,53 25,53 25,58" fill="none" stroke="#334155" stroke-width="1.1"/>
+                <polyline points="62,53 67,53 67,58" fill="none" stroke="#334155" stroke-width="1.1"/>
                 <line x1="30" y1="18" x2="30" y2="58" class="r-aux-ghost"/>
-                <line x1="30" y1="18" x2="30" y2="58" class="r-aux-draw"/>
+                <line x1="30" y1="18" x2="30" y2="58" class="r-aux-glow"/>
+                <line x1="30" y1="18" x2="30" y2="58" pathLength="100" class="r-aux-draw"/>
                 <line x1="62" y1="18" x2="62" y2="58" class="r-aux-ghost"/>
-                <line x1="62" y1="18" x2="62" y2="58" class="r-aux-draw"/>
+                <line x1="62" y1="18" x2="62" y2="58" class="r-aux-glow"/>
+                <line x1="62" y1="18" x2="62" y2="58" pathLength="100" class="r-aux-draw"/>
               </svg>
               <span>수선 2개 → 양쪽 대칭(÷2!)</span>
             </div>
@@ -2690,7 +2695,7 @@ const VARIANT_BUILDERS = {
       ],
       prompt:"바스카라 증명! 가운데 작은 정사각형 꼭짓점 4개 터치!",
       guide:"직각삼각형 4개 사이의 <b>가운데 작은 정사각형 꼭짓점 4개</b>를 터치!",
-      hint:"한 변이 (b - a)인 가운데 작은 정사각형 P·Q·R·S를 터치하세요!",
+      hint:"직각삼각형 4개에 둘러싸인 가운데 작은 정사각형 P·Q·R·S를 터치하세요!",
       wrongMsg:"바깥 정사각형이 아니라 가운데 작은 정사각형 꼭짓점 4개예요!"
     };
     const pool = [
@@ -2927,7 +2932,8 @@ function getDeviceTag(){
     : (/Whale/i.test(ua) ? "웨일"
     : (/Edg/i.test(ua) ? "엣지"
     : (/Chrome|CriOS/i.test(ua) ? "크롬"
-    : (/Safari/i.test(ua) ? "사파리" : "브라우저"))))));
+    : (/Firefox|FxiOS/i.test(ua) ? "파이어폭스"
+    : (/Safari/i.test(ua) ? "사파리" : "브라우저")))))));
   if(!state.deviceId){ state.deviceId = genDeviceId(); saveState(); }
   return `${dev}·${br} #${state.deviceId}`;
 }
@@ -4372,6 +4378,7 @@ function renderReportView(){
     <div class="cum-cell"><b>${cumAcc}%</b><span>누적 1트율</span></div>`;
 
   // 1b. Strengths & Achievements Section (내가 잘한 기록 FIRST!)
+  document.getElementById("goodSub").textContent = `${d.name}의 자신감 배지!`;
   const goodBox = document.getElementById("goodList");
   goodBox.innerHTML = "";
   const s3Probs = PROBLEMS.filter(p => getP(p.id).s3);
@@ -4380,7 +4387,7 @@ function renderReportView(){
     return (pr.s1 || pr.s2 || pr.s3) && (pr.mistakes || 0) === 0;
   });
   if(s3Probs.length === 0 && cleanProbs.length === 0 && todaySolvedAll.length === 0){
-    goodBox.innerHTML = `<div class="hist-empty" style="padding:4px 2px">✨ 문제를 1트 통과하거나 백지로 정복하면 여기에 민지의 잘한 기록이 차곡차곡 쌓여요!</div>`;
+    goodBox.innerHTML = `<div class="hist-empty" style="padding:4px 2px">✨ 문제를 1트 통과하거나 백지로 정복하면 여기에 ${d.name}의 잘한 기록이 차곡차곡 쌓여요!</div>`;
   } else {
     const addGoodBlock = (cls, label, arr, icon) => {
       if(!arr.length) return;
@@ -4487,7 +4494,7 @@ function renderReportView(){
   const cardEl = document.createElement("div");
   cardEl.className = "hist-card" + (dk === state.missionDate ? " cur" : "");
   const statusCls = (dd && dd.submitted) ? "ok" : (solvedProbs.length > 0 ? "warn" : "");
-  const statusTxt = (dd && dd.submitted) ? "✅ 제출완료" : (solvedProbs.length > 0 ? "📌 미제출" : (isExam ? "🎯 시험일" : (isFuture ? "예정" : "기록 없음")));
+  const statusTxt = (dd && dd.submitted) ? "✅ 제출완료" : (solvedProbs.length > 0 ? "📌 미제출" : (isFuture ? "예정" : "기록 없음"));
 
   cardEl.innerHTML = `
     <div class="hist-top">
@@ -4598,21 +4605,29 @@ function renderReportView(){
 
 let cloudSyncSupported = false;
 
-function exportSyncState(){
+function exportSyncState(markSubmittedKey){
   const cleanDays = {};
   for(const dk in state.days){
     const d = state.days[dk];
     if(!d) continue;
+    const isMarked = markSubmittedKey && dk === markSubmittedKey;
     const hasDone = d.done && Object.keys(d.done).some(k => d.done[k]);
-    if(hasDone || d.submitted || (d.sec || 0) > 10){
+    if(hasDone || d.submitted || isMarked || (d.sec || 0) > 10){
       cleanDays[dk] = {
         done: d.done || {},
         mistakes: d.mistakes || {},
         sec: d.sec || 0,
         solveCount: d.solveCount || 0,
-        submitted: !!d.submitted
+        submitted: !!(d.submitted || isMarked)
       };
     }
+  }
+  if(markSubmittedKey && !cleanDays[markSubmittedKey]){
+    const d = getDay(markSubmittedKey);
+    cleanDays[markSubmittedKey] = {
+      done: d.done || {}, mistakes: d.mistakes || {}, sec: d.sec || 0,
+      solveCount: d.solveCount || 0, submitted: true
+    };
   }
   return {prog: state.prog || {}, days: cleanDays};
 }
@@ -4674,16 +4689,21 @@ async function pushCloudSyncSilent(){
 async function syncLoadFromCloud(manual){
   const btn = document.getElementById("btnSyncCloud");
   const st = document.getElementById("sheetStatus");
+  const reqName = state.name;
   if(manual && btn){ btn.disabled = true; btn.textContent = "불러오는 중..."; }
   try{
-    const url = `${GOOGLE_SHEET_URL}?action=load&name=${encodeURIComponent(state.name)}&_t=${Date.now()}`;
-    const res = await fetch(url, {cache:"no-store"});
+    const url = `${GOOGLE_SHEET_URL}?action=load&name=${encodeURIComponent(reqName)}&_t=${Date.now()}`;
+    const res = await fetch(url);
     const txt = await res.text();
     const data = JSON.parse(txt);
+    if(state.name !== reqName) return; // student name changed while request was in flight
     if(data && data.syncSupported){
       cloudSyncSupported = true;
       if(data.ok && data.syncState){
         const changed = mergeCloudState(data.syncState);
+        if(changed && curPhase === 1 && !selPt && polySel.length === 0){
+          state.stage = getRecommendedStage(state.curId);
+        }
         renderAll();
         if(manual){
           if(st) st.textContent = changed
@@ -4693,9 +4713,16 @@ async function syncLoadFromCloud(manual){
         } else if(changed){
           showToast("☁️ 다른 기기에서 푼 기록을 자동으로 불러왔어요!");
         }
-      } else if(manual){
-        if(st) st.textContent = `ℹ️ '${state.name}' 이름으로 저장된 클라우드 기록이 아직 없어요.`;
-        showToast("아직 저장된 클라우드 기록이 없어요");
+      } else {
+        // Cloud row doesn't exist yet for this student; push local progress if any exists
+        const hasLocal = Object.keys(state.prog || {}).length > 0 || Object.keys(state.days || {}).some(k => state.days[k] && Object.keys(state.days[k].done || {}).length > 0);
+        if(hasLocal) pushCloudSyncSilent();
+        if(manual){
+          if(st) st.textContent = hasLocal
+            ? `☁️ '${state.name}'의 현재 기기 기록을 클라우드에 백업했어요!`
+            : `ℹ️ '${state.name}' 이름으로 저장된 클라우드 기록이 아직 없어요.`;
+          showToast(hasLocal ? "☁️ 현재 기록 클라우드 백업 완료!" : "아직 저장된 클라우드 기록이 없어요");
+        }
       }
     } else if(manual){
       if(st) st.textContent = "ℹ️ 기기 동기화 스크립트가 아직 연결되지 않았어요 (제출은 정상 작동!)";
@@ -4719,7 +4746,7 @@ async function submitDateToGoogleSheet(dateKey = state.missionDate){
         action:"submit", device:d.devTag,
         timestamp:d.dateFull, name:d.name, stage:d.stage, flip:d.flip, time:d.timeStr,
         solved:d.solvedCount, accuracy:d.acc, proof:d.proof, clinic:d.clinic, boss:d.boss,
-        weak:d.weak, detail:d.kakaoText, syncState:exportSyncState()
+        weak:d.weak, detail:d.kakaoText, syncState:exportSyncState(dateKey)
       })
     });
     getDay(dateKey).submitted = true;
@@ -4737,9 +4764,9 @@ async function submitToGoogleSheet(){
   btn.disabled = true; btn.textContent = "전송 중...";
   const ok = await submitDateToGoogleSheet(state.missionDate);
   if(ok){
+    if(state.tab === "report") renderReportView();
     st.textContent = `✅ ${d.mLbl} 미션 제출 완료! (${d.clockStr})`;
     showToast(`☁️ ${d.mLbl} 미션 선생님 시트에 기록 완료!`);
-    if(state.tab === "report") renderReportView();
   }else{
     st.textContent = "⚠️ 전송 실패 — 인터넷 연결을 확인 후 다시 눌러주세요.";
   }
@@ -4753,10 +4780,15 @@ function openModal(id){ document.getElementById(id).classList.add("open"); }
 function closeModal(id){
   document.getElementById(id).classList.remove("open");
   if(id === "speedModal"){ clearInterval(spTimer); clearTimeout(spNextTimer); renderStrip(); }
-  if(id === "rulesModal" && pendingNightMode){
-    const m = pendingNightMode;
-    pendingNightMode = "";
-    setTimeout(()=>openNightModal(m), 120);
+  if(id === "rulesModal"){
+    if(curPhase === 1 && !selPt && polySel.length === 0 && wrongTriedKeys.size === 0){
+      probStartTs = Date.now();
+    }
+    if(pendingNightMode){
+      const m = pendingNightMode;
+      pendingNightMode = "";
+      setTimeout(()=>openNightModal(m), 120);
+    }
   }
 }
 let toastTimer = null;
@@ -4800,13 +4832,15 @@ document.querySelectorAll(".stage-seg button").forEach(b=>{
       updateStripFade();
     }
   });
-  window.addEventListener("mouseup", ()=>{
+  const endDrag = ()=>{
     if(!down) return;
     down = false;
     strip.classList.remove("dragging");
     if(dragged) suppressUntil = Date.now() + 80;
     dragged = false;
-  });
+  };
+  window.addEventListener("mouseup", endDrag);
+  window.addEventListener("blur", endDrag);
   strip.addEventListener("click", (e)=>{
     if(Date.now() < suppressUntil){
       e.stopPropagation();
@@ -4836,6 +4870,8 @@ function setRulesTab(tab){
   document.querySelectorAll(".rules-seg button").forEach(b=>b.classList.toggle("on", b.dataset.rtab === t));
   document.getElementById("rulesPaneSim").classList.toggle("on", t === "sim");
   document.getElementById("rulesPanePyth").classList.toggle("on", t === "pyth");
+  const sc = document.querySelector("#rulesModal .rules-scroll");
+  if(sc) sc.scrollTop = 0;
 }
 document.querySelectorAll(".rules-seg button").forEach(b=>{
   b.onclick = ()=>setRulesTab(b.dataset.rtab);
@@ -5041,13 +5077,23 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
 });
 document.getElementById("btnName").onclick = ()=>{
   const next = prompt("학생 이름:", state.name);
-  if(next && next.trim()){
-    state.name = next.trim().slice(0,12);
-    saveState(); updateNameUI();
-    if(state.tab === "report") renderReportView();
-    syncLoadFromCloud(false);
+  const clean = next ? next.trim().slice(0,12) : "";
+  if(!clean || clean === state.name) return;
+  const hasData = Object.keys(state.prog || {}).length > 0 || Object.keys(state.days || {}).some(k => state.days[k] && Object.keys(state.days[k].done || {}).length > 0);
+  if(hasData && confirm(`다른 학생(${clean})으로 전환할까요?\n\n[확인] 현재 기기 기록을 비우고 ${clean}의 기록 불러오기\n[취소] 현재 기록을 ${clean} 이름으로 그대로 이어가기`)){
+    state.prog = {};
+    state.days = {};
+    state.missionDate = todayStr();
+    repSelectedDate = state.missionDate;
   }
+  state.name = clean;
+  saveState(); updateNameUI();
+  renderAll();
+  syncLoadFromCloud(false);
 };
+window.addEventListener("online", ()=>{
+  if(!cloudSyncSupported) syncLoadFromCloud(false);
+});
 document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
 document.getElementById("btnSyncCloud").onclick = ()=>syncLoadFromCloud(true);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));

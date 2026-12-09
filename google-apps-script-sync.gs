@@ -58,12 +58,13 @@ function mergeSyncStates_(base, inc) {
 }
 
 function upsertSyncState_(ss, name, device, syncState) {
-  if (!name || !syncState) return;
+  const cleanName = String(name || "").trim();
+  if (!cleanName || !syncState) return;
   const sh = getSyncSheet_(ss);
   const rows = sh.getDataRange().getValues();
   const nowStr = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");
   for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]).trim() === String(name).trim()) {
+    if (String(rows[i][0]).trim() === cleanName) {
       let existing = null;
       try { existing = JSON.parse(rows[i][3]); } catch (_) {}
       const merged = mergeSyncStates_(existing, syncState);
@@ -71,19 +72,25 @@ function upsertSyncState_(ss, name, device, syncState) {
       return;
     }
   }
-  sh.appendRow([String(name).trim(), nowStr, device || "", JSON.stringify(syncState)]);
+  const normalized = mergeSyncStates_(null, syncState);
+  sh.appendRow([cleanName, nowStr, device || "", JSON.stringify(normalized)]);
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.tryLock(10000);
+  const locked = lock.tryLock(10000);
+  if (!locked) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, error: "busy" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
 
-    // 1. 자동 동기화 전용 요청이 아닌 경우, 첫 번째 시트에 기존 제출 행 추가
+    // 1. 자동 동기화 전용 요청이 아닌 경우, 제출 시트에 기존 12열 행 추가
     if (data.action !== "sync") {
-      const sheet = ss.getSheets()[0];
+      const sheets = ss.getSheets();
+      const sheet = sheets.find((s) => s.getName() !== SYNC_SHEET_NAME) || sheets[0];
       sheet.appendRow([
         data.timestamp || "",
         data.name || "",
@@ -111,7 +118,7 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
       .setMimeType(ContentService.MimeType.JSON);
   } finally {
-    lock.releaseLock();
+    if (locked) lock.releaseLock();
   }
 }
 
@@ -124,7 +131,11 @@ function doGet(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sh = getSyncSheet_(ss);
+    const sh = ss.getSheetByName(SYNC_SHEET_NAME);
+    if (!sh) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, syncSupported: true, empty: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
     const rows = sh.getDataRange().getValues();
     for (let i = 1; i < rows.length; i++) {
       if (String(rows[i][0]).trim() === name) {
