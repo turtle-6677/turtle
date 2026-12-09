@@ -129,6 +129,66 @@ button:disabled{opacity:.45;cursor:default}
 .rules-pane{display:none;gap:8px;font-size:13.2px;line-height:1.5}
 .rules-pane.on{display:grid}
 .sb-sec{grid-column:1 / -1;font-size:11px;font-weight:900;color:var(--mut);padding:3px 2px 1px;text-align:left}
+.sb-cell{position:relative}
+.sb-cell.s3{box-shadow:inset 0 0 0 1.5px #f59e0b}
+.rep-view{display:none}
+.rep-view.show{display:block}
+.rep-sec{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:12px 13px;margin-bottom:10px;
+  box-shadow:0 4px 14px rgba(20,27,52,.04);
+}
+.rep-sec-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin:0 0 9px;font-size:14px;font-weight:900;color:var(--ink);
+}
+.rep-sec-hd span{font-size:11.5px;font-weight:700;color:var(--mut)}
+.cum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cum-cell{
+  background:#f8faff;border:1px solid var(--line);border-radius:11px;
+  padding:8px 4px;text-align:center;
+}
+.cum-cell b{display:block;font-family:"Do Hyeon",sans-serif;font-size:18px;color:var(--blue);line-height:1.1}
+.cum-cell span{font-size:10.5px;font-weight:700;color:var(--mut)}
+.hist-list{display:grid;gap:8px}
+.hist-card{
+  background:#f8faff;border:1.5px solid var(--line);border-radius:13px;padding:10px 11px;
+}
+.hist-card.cur{border-color:#93c5fd;background:#eff6ff}
+.hist-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.hist-date{font-size:13.5px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:5px}
+.hist-badge{
+  font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;
+  background:#e2e8f0;color:#475569;white-space:nowrap;
+}
+.hist-badge.ok{background:var(--green-soft);color:#065f46}
+.hist-badge.warn{background:#fef3c7;color:#92400e}
+.hist-badge.today{background:var(--blue);color:#fff}
+.hist-meta{font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:7px}
+.hist-chips{display:flex;flex-wrap:wrap;gap:4px}
+.hist-chip{
+  font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;
+  background:var(--green-soft);border:1px solid #6ee7b7;color:#065f46;
+}
+.hist-chip.warn{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.hist-empty{font-size:12px;color:var(--mut)}
+.hist-act{margin-top:8px;display:flex;gap:6px}
+.hist-btn{
+  font-size:11.5px;font-weight:900;padding:5px 10px;border-radius:8px;
+  background:var(--green);color:#fff;
+}
+.hist-btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.weak-list{display:grid;gap:6px}
+.weak-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#fff8f8;border:1px solid #fecdd3;border-radius:11px;padding:8px 10px;
+}
+.weak-row b{font-size:13px;color:var(--ink)}
+.weak-row span{font-size:11.5px;color:var(--red);font-weight:700;margin-left:5px}
+.weak-go{
+  font-size:11.5px;font-weight:900;padding:5px 10px;border-radius:8px;
+  background:var(--red);color:#fff;white-space:nowrap;flex-shrink:0;
+}
 
 /* Main Card — fits in 1 screen! */
 .card{
@@ -418,7 +478,7 @@ svg#geo, svg.sp-svg{
         <button class="name-btn" id="btnName"><b id="nameDisp">민지</b> ✎</button>
       </div>
     </div>
-    <div class="ctrl-row">
+    <div class="ctrl-row" id="ctrlRow">
       <div class="stage-seg" role="group" aria-label="클리닉 단계">
         <button data-st="1" class="on">1 점선</button>
         <button data-st="2">2 빨간점</button>
@@ -431,59 +491,107 @@ svg#geo, svg.sp-svg{
 </header>
 
 <main class="wrap">
-  <div class="mission-bar">
-    <div class="m-prog-wrap">
-      <span id="missionBarLabel" style="white-space:nowrap">🎯 오늘 미션</span>
-      <div class="m-track"><div class="m-fill" id="missionFill"></div></div>
-      <span class="m-cnt" id="missionCnt">0/7</span>
+  <div id="studyView">
+    <div class="mission-bar">
+      <div class="m-prog-wrap">
+        <span id="missionBarLabel" style="white-space:nowrap">🎯 오늘 미션</span>
+        <div class="m-track"><div class="m-fill" id="missionFill"></div></div>
+        <span class="m-cnt" id="missionCnt">0/7</span>
+      </div>
     </div>
+    <div class="sub-filter" id="subFilter"></div>
+    <div class="p-strip" id="pStrip"></div>
+
+    <section class="card">
+      <div class="cond-head">
+        <div class="cond-top">
+          <h2 class="cond-title" id="pTitle"></h2>
+          <div class="st-dots" id="stDots"></div>
+        </div>
+        <div class="cond-pills" id="condPills"></div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-bar">
+          <span class="touch-status" id="touchStatus">파란 점선을 터치!</span>
+          <div class="mini-tools">
+            <button class="mini-btn" id="btnCompare" style="display:none">🔍 비교</button>
+            <button class="mini-btn gray" id="btnPad" aria-pressed="false" title="손글씨 연습장 열기">✍️ 연습장</button>
+            <button class="mini-btn gray" id="btnResetProb" title="새 숫자로 다시 풀기">🎲 새 숫자</button>
+          </div>
+        </div>
+        <svg id="geo" viewBox="0 0 360 250" aria-label="터치해서 보조선을 긋는 도형"></svg>
+      </div>
+
+      <div class="pad-wrap" id="padWrap">
+        <div class="pad-bar">
+          <div class="pad-colors">
+            <button class="pad-dot on" data-col="#1e293b" style="background:#1e293b" aria-label="검정 펜"></button>
+            <button class="pad-dot" data-col="#2563eb" style="background:#2563eb" aria-label="파랑 펜"></button>
+            <button class="pad-dot" data-col="#e11d48" style="background:#e11d48" aria-label="빨강 펜"></button>
+            <button class="pad-tbtn" id="padEraser" aria-pressed="false" title="지우개">🧹</button>
+          </div>
+          <div class="pad-tools">
+            <button class="pad-tbtn" id="padUndo" title="되돌리기">↩</button>
+            <button class="pad-tbtn" id="padTall" title="연습장 높이 조절">↕ 넓게</button>
+            <button class="pad-tbtn" id="padClear" title="전체 지우기">지우기</button>
+            <button class="pad-tbtn" id="padClose" title="연습장 닫기" aria-label="연습장 닫기">✕</button>
+          </div>
+        </div>
+        <div class="pad-canvas-box" id="padBox">
+          <canvas id="scratchPad" aria-label="손가락으로 계산을 적는 연습장"></canvas>
+          <span class="pad-hint" id="padHint">손가락으로 계산식을 자유롭게 적어보세요 ✍️</span>
+        </div>
+      </div>
+
+      <div class="action-area" id="actionArea"></div>
+    </section>
   </div>
-  <div class="sub-filter" id="subFilter"></div>
-  <div class="p-strip" id="pStrip"></div>
 
-  <section class="card">
-    <div class="cond-head">
-      <div class="cond-top">
-        <h2 class="cond-title" id="pTitle"></h2>
-        <div class="st-dots" id="stDots"></div>
+  <!-- Full-Tab Report View (민지 학습 보고서) -->
+  <section class="rep-view" id="reportView" aria-label="학습 보고서">
+    <div class="stamp-card" id="repStampCard">
+      <div class="stamp-top">
+        <div>
+          <div style="font-size:11.5px;opacity:.88" id="repDateLine"></div>
+          <div class="stamp-title" id="repHeadline">민지의 학습 보고서</div>
+        </div>
+        <div class="stamp-seal" id="repSeal">연습중</div>
       </div>
-      <div class="cond-pills" id="condPills"></div>
+      <div class="stat-grid">
+        <div class="stat-cell"><b id="repSolved">0/7</b><span>오늘 완료</span></div>
+        <div class="stat-cell"><b id="repAcc">0%</b><span>1트 성공률</span></div>
+        <div class="stat-cell"><b id="repTime">0초</b><span>풀이시간</span></div>
+      </div>
+      <div class="weak-box" id="repSummary"></div>
     </div>
 
-    <div class="stage-wrap">
-      <div class="stage-bar">
-        <span class="touch-status" id="touchStatus">파란 점선을 터치!</span>
-        <div class="mini-tools">
-          <button class="mini-btn" id="btnCompare" style="display:none">🔍 비교</button>
-          <button class="mini-btn gray" id="btnPad" aria-pressed="false" title="손글씨 연습장 열기">✍️ 연습장</button>
-          <button class="mini-btn gray" id="btnResetProb" title="새 숫자로 다시 풀기">🎲 새 숫자</button>
-        </div>
+    <div class="rep-sec">
+      <div class="rep-acts">
+        <button class="big-btn btn-sheet" id="btnSendSheet">☁️ 오늘 숙제 선생님 시트에 제출하기</button>
       </div>
-      <svg id="geo" viewBox="0 0 360 250" aria-label="터치해서 보조선을 긋는 도형"></svg>
+      <div class="sheet-status" id="sheetStatus"></div>
     </div>
 
-    <div class="pad-wrap" id="padWrap">
-      <div class="pad-bar">
-        <div class="pad-colors">
-          <button class="pad-dot on" data-col="#1e293b" style="background:#1e293b" aria-label="검정 펜"></button>
-          <button class="pad-dot" data-col="#2563eb" style="background:#2563eb" aria-label="파랑 펜"></button>
-          <button class="pad-dot" data-col="#e11d48" style="background:#e11d48" aria-label="빨강 펜"></button>
-          <button class="pad-tbtn" id="padEraser" aria-pressed="false" title="지우개">🧹</button>
-        </div>
-        <div class="pad-tools">
-          <button class="pad-tbtn" id="padUndo" title="되돌리기">↩</button>
-          <button class="pad-tbtn" id="padTall" title="연습장 높이 조절">↕ 넓게</button>
-          <button class="pad-tbtn" id="padClear" title="전체 지우기">지우기</button>
-          <button class="pad-tbtn" id="padClose" title="연습장 닫기" aria-label="연습장 닫기">✕</button>
-        </div>
-      </div>
-      <div class="pad-canvas-box" id="padBox">
-        <canvas id="scratchPad" aria-label="손가락으로 계산을 적는 연습장"></canvas>
-        <span class="pad-hint" id="padHint">손가락으로 계산식을 자유롭게 적어보세요 ✍️</span>
-      </div>
+    <div class="rep-sec">
+      <h3 class="rep-sec-hd">📈 누적 전체 통계 <span id="cumSub">지금까지 기록</span></h3>
+      <div class="cum-grid" id="cumGrid"></div>
     </div>
 
-    <div class="action-area" id="actionArea"></div>
+    <div class="rep-sec">
+      <h3 class="rep-sec-hd">🗓️ 요일별 학습 이력 <span>문제를 누르면 바로 복습!</span></h3>
+      <div class="hist-list" id="histList"></div>
+    </div>
+
+    <div class="rep-sec">
+      <h3 class="rep-sec-hd">🔥 누적 오답 집중 복습 <span>실수가 많았던 유형</span></h3>
+      <div class="weak-list" id="weakList"></div>
+    </div>
+
+    <div class="rep-sec">
+      <h3 class="rep-sec-hd">🏅 전체 28유형 도장판 <span>금테 = 3단계 백지 정복!</span></h3>
+      <div class="stamp-board" id="stampBoard" style="margin-bottom:0" title="칸을 누르면 해당 문제로 바로 이동해요"></div>
+    </div>
   </section>
 </main>
 
@@ -492,7 +600,7 @@ svg#geo, svg.sp-svg{
     <button class="nav-btn on" data-tab="today"><span class="ico">🎯</span><span id="todayTabLbl">오늘 7</span></button>
     <button class="nav-btn" data-tab="sim"><span class="ico">📐</span><span id="simTabLbl">닮음 20</span></button>
     <button class="nav-btn" data-tab="pyth"><span class="ico">🔺</span><span id="pythTabLbl">피타 8</span></button>
-    <button class="nav-btn rep" id="btnOpenReport"><span class="ico">📊</span><span>제출</span></button>
+    <button class="nav-btn" data-tab="report"><span class="ico">📊</span><span>리포트</span></button>
   </div>
 </nav>
 
@@ -538,6 +646,7 @@ svg#geo, svg.sp-svg{
         <b style="color:var(--green)">④ 빗변 수선 소공식 &amp; 히포크라테스</b> → <b>c²=ax, b²=ay, h²=xy, ah=bc</b> · 두 초승달 합 = <b>△ABC = ½ab</b> (π 계산 금지!)
       </div>
     </div>
+    <button class="big-btn" id="btnRulesStart" style="margin-top:12px;background:var(--blue);color:#fff">✓ 규칙 읽었어요 · 문제 풀기 시작!</button>
   </div>
 </div>
 
@@ -581,36 +690,6 @@ svg#geo, svg.sp-svg{
     </div>
     <p style="margin:0 0 11px;font-size:13px;color:var(--mut);line-height:1.45" id="nightDesc"></p>
     <div style="display:grid;gap:8px" id="nightOpts"></div>
-  </div>
-</div>
-
-<!-- Report Modal -->
-<div class="modal-bg" id="reportModal">
-  <div class="modal">
-    <div class="modal-hd">
-      <h2 class="dh">📊 오늘의 훈련 리포트</h2>
-      <button class="close-x" data-close="reportModal">✕</button>
-    </div>
-    <div class="stamp-card">
-      <div class="stamp-top">
-        <div>
-          <div style="font-size:11.5px;opacity:.88" id="repDateLine"></div>
-          <div class="stamp-title" id="repHeadline">민지의 훈련 도장</div>
-        </div>
-        <div class="stamp-seal" id="repSeal">연습중</div>
-      </div>
-      <div class="stat-grid">
-        <div class="stat-cell"><b id="repSolved">0/28</b><span>오늘 완료</span></div>
-        <div class="stat-cell"><b id="repAcc">0%</b><span>1트 성공률</span></div>
-        <div class="stat-cell"><b id="repTime">0초</b><span>풀이시간</span></div>
-      </div>
-      <div class="weak-box" id="repSummary"></div>
-    </div>
-    <div class="stamp-board" id="stampBoard" title="빈 칸을 누르면 해당 문제로 바로 이동해요"></div>
-    <div class="rep-acts">
-      <button class="big-btn btn-sheet" id="btnSendSheet">☁️ 선생님 구글 시트에 자동 제출하기</button>
-    </div>
-    <div class="sheet-status" id="sheetStatus"></div>
   </div>
 </div>
 
@@ -2341,7 +2420,7 @@ function loadState(){
     const s = Object.assign(defaultState(), JSON.parse(raw));
     if(!s.days) s.days = {};
     if(!s.prog) s.prog = {};
-    if(s.tab === "proof" || s.tab === "clinic") s.tab = "today";
+    if(s.tab === "proof" || s.tab === "clinic" || s.tab === "report") s.tab = "today";
     else if(s.tab === "all" || (s.tab !== "today" && s.tab !== "sim" && s.tab !== "pyth")) s.tab = "sim";
     // Daytime auto-advance to today if missionDate is older than yesterday (or yesterday during daytime >= 05:00)
     const t = todayStr(), y = yesterdayStr();
@@ -2421,6 +2500,15 @@ let solvedElapsed = 0;
 let animateAuxOnce = false;
 let solOpen = false;
 let manualYesterdayFor = "";
+let pendingNightMode = "";
+
+function triggerNightPrompt(mode){
+  if(document.getElementById("rulesModal").classList.contains("open")){
+    pendingNightMode = mode;
+    return;
+  }
+  openNightModal(mode);
+}
 
 function checkClockAndNightPrompt(){
   const t = todayStr(), y = yesterdayStr();
@@ -2434,7 +2522,7 @@ function checkClockAndNightPrompt(){
     if(state.nightPromptedFor !== t){
       state.nightPromptedFor = t;
       saveState();
-      openNightModal("night");
+      triggerNightPrompt("night");
     }
   } else {
     const yProg = getMissionProgress(y);
@@ -2448,7 +2536,7 @@ function checkClockAndNightPrompt(){
     if(yProg.totalDone > 0 && !yProg.submitted && state.unsubRemindedFor !== t){
       state.unsubRemindedFor = t;
       saveState();
-      openNightModal("unsubmitted");
+      triggerNightPrompt("unsubmitted");
     }
   }
 }
@@ -2458,10 +2546,13 @@ document.addEventListener("visibilitychange", ()=>{
 });
 setInterval(()=>{
   if(document.visibilityState === "visible"){
-    const day = getDay();
-    day.sec += 1;
-    if(day.sec % 10 === 0) saveState();
-    if(day.sec % 30 === 0) checkClockAndNightPrompt();
+    const rulesOpen = document.getElementById("rulesModal").classList.contains("open");
+    if(state.tab !== "report" && !rulesOpen){
+      const day = getDay();
+      day.sec += 1;
+      if(day.sec % 10 === 0) saveState();
+      if(day.sec % 30 === 0) checkClockAndNightPrompt();
+    }
   }
 }, 1000);
 
@@ -3162,6 +3253,17 @@ function getShuffled(arr, seedStr){
 }
 
 function renderAll(errMsg){
+  const isReport = state.tab === "report";
+  document.getElementById("studyView").style.display = isReport ? "none" : "block";
+  document.getElementById("reportView").classList.toggle("show", isReport);
+  document.getElementById("ctrlRow").style.display = isReport ? "none" : "flex";
+  if(isReport){
+    updateDateBadge();
+    updateNavLabels();
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === "report"));
+    renderReportView();
+    return;
+  }
   renderStrip();
   const prob = getCurrentProblem();
   const pr = getP(prob.id);
@@ -3615,22 +3717,159 @@ function buildReportData(dateKey = state.missionDate){
   };
 }
 
-function openReportModal(){
+function fmtSec(sec){
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m > 0 ? `${m}분 ${r}초` : `${r}초`;
+}
+
+function jumpToProblemFromReport(id){
+  const day = getDay();
+  const p = PROBLEMS.find(x => x.id === id);
+  if(!p) return;
+  state.tab = day.missionIds.includes(p.id) ? "today" : probDomain(p);
+  if(state.tab === "sim") simFilter = "all";
+  selectProblem(p.id);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderReportView(){
   const d = buildReportData();
   const day = getDay();
-  const card = document.querySelector(".stamp-card");
+  const card = document.getElementById("repStampCard");
   card.classList.toggle("allclear", d.isAllClear);
-  document.getElementById("repDateLine").textContent = `${d.mLbl} 미션 · 제출시각 ${d.clockStr}`;
-  document.getElementById("repHeadline").textContent = d.isAllClear ? `👑 ${d.name}의 올클리어 도장!` : `${d.name}의 ${d.mLbl} 도장`;
+  document.getElementById("repDateLine").textContent = `${d.mLbl} 미션 · 기준시각 ${d.clockStr}`;
+  document.getElementById("repHeadline").textContent = d.isAllClear ? `👑 ${d.name}의 올클리어 리포트!` : `${d.name}의 ${d.mLbl} 학습 리포트`;
   document.getElementById("repSeal").textContent = d.isAllClear ? "👑 올클리어!" : (d.missionDone >= d.missionTotal ? "미션 완료!" : (d.solvedNum > 0 ? "진행중" : "시작 전"));
   document.getElementById("repSolved").textContent = d.isAllClear ? `${PROBLEMS.length}/${PROBLEMS.length}` : (d.missionDone >= d.missionTotal ? `${d.solvedNum}/${PROBLEMS.length}` : d.missionText);
   document.getElementById("repAcc").textContent = d.acc;
   document.getElementById("repTime").textContent = d.timeStr;
   document.getElementById("repSummary").innerHTML =
-    `🎯 ${d.mLbl} 오늘${d.missionTotal} <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/${PROBLEMS.length}</b> (총 <b>${d.solveCount}회</b> · 백지 <b>${d.stage3Cnt}/${PROBLEMS.length}</b>)<br>` +
-    `👉 실수한 유형: <b>${d.weakStudent}</b>`;
+    `🎯 ${d.mLbl} 오늘${d.missionTotal} <b>${d.missionText}</b> · 전체 <b>${d.solvedNum}/${PROBLEMS.length}</b> (풀이 <b>${d.solveCount}회</b> · 백지 <b>${d.stage3Cnt}/${PROBLEMS.length}</b>)<br>` +
+    `👉 오늘 실수한 유형: <b>${d.weakStudent}</b>`;
 
-  // 28-stamp collection board grouped by 닮음·사각형 vs 피타·증명!
+  const sendBtn = document.getElementById("btnSendSheet");
+  sendBtn.textContent = `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
+  document.getElementById("sheetStatus").textContent = day.submitted
+    ? `✅ ${d.mLbl} 숙제 제출 완료! (추가로 풀고 다시 제출해도 업데이트돼요)`
+    : "버튼 한 번으로 선생님 구글 시트에 오늘 기록이 전송됩니다.";
+
+  // 1. Cumulative Stats across ALL recorded days
+  const allDateKeys = Object.keys(state.days).sort().reverse();
+  if(!allDateKeys.includes(state.missionDate)) allDateKeys.unshift(state.missionDate);
+  let studyDays = 0, totalSolves = 0, totalEntries = 0, totalFirstTry = 0, totalSec = 0;
+  allDateKeys.forEach(dk=>{
+    const dd = getDay(dk);
+    const solvedIds = PROBLEMS.filter(p => dd.done[p.id]).map(p => p.id);
+    if(solvedIds.length > 0) studyDays++;
+    totalSolves += (dd.solveCount || solvedIds.length);
+    totalEntries += solvedIds.length;
+    totalFirstTry += solvedIds.filter(id => !(dd.mistakes[id] > 0)).length;
+    totalSec += (dd.sec || 0);
+  });
+  const cumAcc = totalEntries ? Math.round((totalFirstTry / totalEntries) * 100) : 0;
+  document.getElementById("cumSub").textContent = `총 학습시간 ${fmtSec(totalSec)}`;
+  document.getElementById("cumGrid").innerHTML = `
+    <div class="cum-cell"><b>${studyDays}일</b><span>학습 일수</span></div>
+    <div class="cum-cell"><b>${totalSolves}회</b><span>누적 풀이</span></div>
+    <div class="cum-cell"><b>${d.stage3Cnt}/${PROBLEMS.length}</b><span>백지 정복</span></div>
+    <div class="cum-cell"><b>${cumAcc}%</b><span>누적 1트율</span></div>`;
+
+  // 2. Day-by-Day / Weekday Study History
+  const histBox = document.getElementById("histList");
+  histBox.innerHTML = "";
+  const tKey = todayStr();
+  const visibleDays = allDateKeys.filter(dk => {
+    const dd = getDay(dk);
+    return dk === state.missionDate || dk === tKey || Object.keys(dd.done).some(id => dd.done[id]);
+  });
+  visibleDays.forEach(dk=>{
+    const dd = getDay(dk);
+    const mp = getMissionProgress(dk);
+    const solvedProbs = PROBLEMS.filter(p => dd.done[p.id]);
+    const ok1 = solvedProbs.filter(p => !(dd.mistakes[p.id] > 0)).length;
+    const dAcc = solvedProbs.length ? Math.round((ok1 / solvedProbs.length) * 100) : 0;
+    const cardEl = document.createElement("div");
+    cardEl.className = "hist-card" + (dk === state.missionDate ? " cur" : "");
+
+    const isToday = dk === tKey;
+    const statusCls = dd.submitted ? "ok" : (solvedProbs.length > 0 ? "warn" : "");
+    const statusTxt = dd.submitted ? "✅ 제출완료" : (solvedProbs.length > 0 ? "📌 미제출" : "시작 전");
+
+    cardEl.innerHTML = `
+      <div class="hist-top">
+        <div class="hist-date">
+          <span>${shortDateLabel(dk)}</span>
+          ${isToday ? '<span class="hist-badge today">오늘</span>' : ''}
+        </div>
+        <span class="hist-badge ${statusCls}">${statusTxt}</span>
+      </div>
+      <div class="hist-meta">미션 ${mp.doneCnt}/${mp.total} · 총 ${solvedProbs.length}문제 (${mp.solveCount}회) · 1트 ${dAcc}% · ${fmtSec(dd.sec)}</div>
+      <div class="hist-chips"></div>`;
+
+    const chipsBox = cardEl.querySelector(".hist-chips");
+    if(solvedProbs.length === 0){
+      chipsBox.innerHTML = `<span class="hist-empty">아직 푼 문제가 없어요 · 오늘 ${mp.total} 탭에서 시작해 보세요!</span>`;
+    } else {
+      solvedProbs.forEach(p=>{
+        const m = dd.mistakes[p.id] || 0;
+        const ch = document.createElement("button");
+        ch.className = "hist-chip" + (m > 0 ? " warn" : "");
+        ch.textContent = m === 0 ? `✓ ${p.short}` : `△ ${p.short}(${m})`;
+        ch.onclick = ()=>jumpToProblemFromReport(p.id);
+        chipsBox.appendChild(ch);
+      });
+    }
+
+    if(!isToday && solvedProbs.length > 0 && !dd.submitted){
+      const act = document.createElement("div");
+      act.className = "hist-act";
+      const subB = document.createElement("button");
+      subB.className = "hist-btn";
+      subB.textContent = `☁️ ${shortDateLabel(dk)} 숙제 제출`;
+      subB.onclick = async ()=>{
+        subB.disabled = true; subB.textContent = "전송 중...";
+        const ok = await submitDateToGoogleSheet(dk);
+        if(ok){
+          showToast(`☁️ ${shortDateLabel(dk)} 숙제 제출 완료!`);
+          renderReportView();
+        } else {
+          subB.disabled = false; subB.textContent = `☁️ ${shortDateLabel(dk)} 다시 시도`;
+          showToast("⚠️ 전송 실패 — 인터넷 연결을 확인해 주세요");
+        }
+      };
+      act.appendChild(subB);
+      cardEl.appendChild(act);
+    }
+    histBox.appendChild(cardEl);
+  });
+
+  // 3. Cumulative Weak Types TOP 5
+  const weakBox = document.getElementById("weakList");
+  weakBox.innerHTML = "";
+  const weakTop = PROBLEMS
+    .filter(p => (getP(p.id).mistakes || 0) > 0)
+    .sort((a,b) => (getP(b.id).mistakes || 0) - (getP(a.id).mistakes || 0))
+    .slice(0, 5);
+  if(weakTop.length === 0){
+    weakBox.innerHTML = `<div class="hist-empty" style="padding:4px 2px">🎉 아직 누적 실수가 없어요! 아주 잘하고 있어요!</div>`;
+  } else {
+    weakTop.forEach(p=>{
+      const pr = getP(p.id);
+      const stTxt = pr.s3 ? "3단계 완료" : (pr.s2 ? "2단계 완료" : (pr.s1 ? "1단계 완료" : "도전중"));
+      const row = document.createElement("div");
+      row.className = "weak-row";
+      row.innerHTML = `<div><b>${p.short}</b><span>누적 실수 ${pr.mistakes}회</span><div style="font-size:11px;color:var(--mut)">${p.title} · ${stTxt}</div></div>`;
+      const go = document.createElement("button");
+      go.className = "weak-go";
+      go.textContent = "복습 →";
+      go.onclick = ()=>jumpToProblemFromReport(p.id);
+      row.appendChild(go);
+      weakBox.appendChild(row);
+    });
+  }
+
+  // 4. 28-stamp collection board grouped by 닮음·사각형 vs 피타·증명!
   const board = document.getElementById("stampBoard");
   board.innerHTML = "";
   const appendSection = (label, arr) => {
@@ -3641,15 +3880,11 @@ function openReportModal(){
     arr.forEach(p=>{
       const done = !!day.done[p.id];
       const m = day.mistakes[p.id] || 0;
+      const isS3 = !!getP(p.id).s3;
       const cell = document.createElement("button");
-      cell.className = "sb-cell" + (done ? (m === 0 ? " ok" : " warn") : "");
+      cell.className = "sb-cell" + (done ? (m === 0 ? " ok" : " warn") : "") + (isS3 ? " s3" : "");
       cell.textContent = (done ? (m === 0 ? "✓ " : "△ ") : "") + p.short;
-      cell.onclick = ()=>{
-        closeModal("reportModal");
-        state.tab = day.missionIds.includes(p.id) ? "today" : probDomain(p);
-        if(state.tab === "sim") simFilter = "all";
-        selectProblem(p.id);
-      };
+      cell.onclick = ()=>jumpToProblemFromReport(p.id);
       board.appendChild(cell);
     });
   };
@@ -3657,11 +3892,6 @@ function openReportModal(){
   const pythProbs = PROBLEMS.filter(p => probDomain(p) === "pyth");
   appendSection(`📐 닮음·사각형 (${simProbs.filter(p=>day.done[p.id]).length}/${simProbs.length})`, simProbs);
   appendSection(`🔺 피타·증명 (${pythProbs.filter(p=>day.done[p.id]).length}/${pythProbs.length})`, pythProbs);
-
-  document.getElementById("sheetStatus").textContent = day.submitted
-    ? "✅ 이미 제출한 미션입니다 (추가로 풀고 다시 제출해도 업데이트돼요!)"
-    : "버튼 한 번으로 선생님 구글 시트에 자동 기록됩니다.";
-  openModal("reportModal");
 }
 
 async function submitDateToGoogleSheet(dateKey = state.missionDate){
@@ -3693,10 +3923,11 @@ async function submitToGoogleSheet(){
   if(ok){
     st.textContent = `✅ ${d.mLbl} 미션 제출 완료! (${d.clockStr})`;
     showToast(`☁️ ${d.mLbl} 미션 선생님 시트에 기록 완료!`);
+    if(state.tab === "report") renderReportView();
   }else{
     st.textContent = "⚠️ 전송 실패 — 인터넷 연결을 확인 후 다시 눌러주세요.";
   }
-  btn.disabled = false; btn.textContent = "☁️ 선생님 구글 시트에 자동 제출하기";
+  btn.disabled = false; btn.textContent = `☁️ ${d.mLbl} 숙제 선생님 시트에 제출하기`;
 }
 
 /* =====================================================================
@@ -3706,6 +3937,11 @@ function openModal(id){ document.getElementById(id).classList.add("open"); }
 function closeModal(id){
   document.getElementById(id).classList.remove("open");
   if(id === "speedModal"){ clearInterval(spTimer); clearTimeout(spNextTimer); renderStrip(); }
+  if(id === "rulesModal" && pendingNightMode){
+    const m = pendingNightMode;
+    pendingNightMode = "";
+    setTimeout(()=>openNightModal(m), 120);
+  }
 }
 let toastTimer = null;
 function showToast(msg){
@@ -3746,7 +3982,7 @@ document.getElementById("btnRules").onclick = ()=>{
   setRulesTab(probDomain(getCurrentProblem()));
   openModal("rulesModal");
 };
-document.getElementById("btnOpenReport").onclick = openReportModal;
+document.getElementById("btnRulesStart").onclick = ()=>closeModal("rulesModal");
 document.getElementById("missionDateBtn").onclick = ()=>openNightModal("manual");
 document.getElementById("btnCompare").onclick = ()=>{
   openModal("cmpModal");
@@ -3926,16 +4162,27 @@ document.getElementById("btnResetProb").onclick = ()=>{
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
   b.onclick = ()=>{
     state.tab = b.dataset.tab;
+    if(state.tab === "report"){
+      saveState();
+      renderAll();
+      window.scrollTo({top:0, behavior:"smooth"});
+      return;
+    }
     if(state.tab === "sim") simFilter = "all";
     const day = getDay();
     const list = getTabProblems();
     const target = list.find(p => !day.done[p.id]) || list[0];
     if(target) selectProblem(target.id);
+    window.scrollTo({top:0, behavior:"smooth"});
   };
 });
 document.getElementById("btnName").onclick = ()=>{
   const next = prompt("학생 이름:", state.name);
-  if(next && next.trim()){ state.name = next.trim().slice(0,12); saveState(); updateNameUI(); }
+  if(next && next.trim()){
+    state.name = next.trim().slice(0,12);
+    saveState(); updateNameUI();
+    if(state.tab === "report") renderReportView();
+  }
 };
 document.getElementById("btnSendSheet").onclick = submitToGoogleSheet;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
@@ -3977,6 +4224,8 @@ if(!initList.some(p => p.id === state.curId) && initList.length) state.curId = i
 state.stage = getRecommendedStage(state.curId);
 if(getCurrentProblem().noAux) curPhase = 2;
 renderAll();
+setRulesTab("sim");
+openModal("rulesModal");
 checkClockAndNightPrompt();
 loadExtraProblems();
 </script>
