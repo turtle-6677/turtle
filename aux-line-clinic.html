@@ -90,20 +90,52 @@ button:disabled{opacity:.45;cursor:default}
 .name-btn b{color:var(--ink)}
 
 .ctrl-row{display:flex;align-items:center;gap:5px}
-.stage-seg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#e4eaf8;padding:3px;border-radius:11px}
-.stage-seg button{min-height:32px;border-radius:8px;font-size:12px;font-weight:700;color:var(--mut);transition:.15s}
-.stage-seg button.on[data-st="1"]{background:var(--blue);color:#fff}
-.stage-seg button.on[data-st="2"]{background:var(--red);color:#fff}
+.diff-box{
+  flex:1;min-width:0;display:flex;align-items:center;gap:5px;
+  background:var(--paper);border:1.5px solid var(--line);border-radius:11px;
+  padding:2px 3px 2px 7px;
+}
+.diff-lbl{font-size:10.5px;font-weight:900;color:var(--mut);white-space:nowrap;flex-shrink:0}
+.stage-seg{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.stage-seg button{
+  min-height:32px;padding:2px 2px;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:var(--mut);transition:.15s;line-height:1;
+}
+.stage-seg button b{font-size:11.5px;font-weight:900}
+.stage-seg button em{font-style:normal;font-size:9px;font-weight:700;opacity:.78}
+.stage-seg button.on[data-st="1"]{background:var(--green-soft);color:#065f46;box-shadow:inset 0 0 0 1.4px #34d399}
+.stage-seg button.on[data-st="2"]{background:#fff7ed;color:#c2410c;box-shadow:inset 0 0 0 1.4px #fb923c}
 .stage-seg button.on[data-st="3"]{background:var(--ink);color:#fff}
-.icon-btn{min-height:36px;padding:0 9px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);font-size:12px;font-weight:700;white-space:nowrap}
+.stage-seg button.on em{opacity:.92}
+.icon-btn{min-height:38px;padding:0 8px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);font-size:11.5px;font-weight:700;white-space:nowrap;flex-shrink:0}
 .icon-btn.on{background:var(--purple);border-color:var(--purple);color:#fff}
 
 /* Main */
 .wrap{max-width:520px;margin:0 auto;padding:8px 12px 12px}
 
-/* Problem Strip */
-.p-strip{display:flex;gap:5px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+/* Problem Strip (Horizontal touch + mouse drag + wheel scroll, hidden scrollbar) */
+.p-strip-wrap{position:relative}
+.p-strip-wrap::after{
+  content:"";position:absolute;top:0;right:0;bottom:8px;width:22px;pointer-events:none;
+  background:linear-gradient(to right, rgba(243,246,252,0), rgba(243,246,252,.95));
+  transition:opacity .15s;
+}
+.p-strip-wrap.at-end::after{opacity:0}
+.p-strip{
+  display:flex;gap:5px;overflow-x:auto;padding:0 16px 8px 0;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  cursor:grab;user-select:none;touch-action:pan-x;
+}
+.p-strip.dragging{cursor:grabbing}
 .p-strip::-webkit-scrollbar{display:none}
+.lv-badge{
+  font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;
+  background:#f1f5f9;color:var(--mut);white-space:nowrap;flex-shrink:0;
+}
+.lv-badge.s1{background:var(--green-soft);color:#065f46}
+.lv-badge.s2{background:#fff7ed;color:#c2410c}
+.lv-badge.s3{background:#fef3c7;color:#92400e;box-shadow:inset 0 0 0 1px #f59e0b}
 .p-chip{
   flex:0 0 auto;min-height:34px;padding:0 10px;border-radius:10px;
   background:var(--paper);border:1.5px solid var(--line);
@@ -561,10 +593,13 @@ svg#geo, svg.sp-svg{
       </div>
     </div>
     <div class="ctrl-row" id="ctrlRow">
-      <div class="stage-seg" role="group" aria-label="클리닉 단계">
-        <button data-st="1" class="on">1 점선</button>
-        <button data-st="2">2 빨간점</button>
-        <button data-st="3">3 백지</button>
+      <div class="diff-box" role="group" aria-label="난이도 조절">
+        <span class="diff-lbl">난이도</span>
+        <div class="stage-seg">
+          <button data-st="1" class="on" title="쉬움: 점선 힌트 표시"><b>쉬움</b><em>점선</em></button>
+          <button data-st="2" title="보통: 출발 빨간점만 표시"><b>보통</b><em>빨간점</em></button>
+          <button data-st="3" title="실전: 힌트 없는 백지"><b>실전</b><em>백지</em></button>
+        </div>
       </div>
       <button class="icon-btn" id="btnFlip" aria-pressed="false">🔄 반전</button>
       <button class="icon-btn" id="btnSpeed">⚡ 10초</button>
@@ -582,7 +617,7 @@ svg#geo, svg.sp-svg{
       </div>
     </div>
     <div class="sub-filter" id="subFilter"></div>
-    <div class="p-strip" id="pStrip"></div>
+    <div class="p-strip-wrap" id="pStripWrap"><div class="p-strip" id="pStrip"></div></div>
 
     <section class="card">
       <div class="cond-head">
@@ -3430,6 +3465,15 @@ function updateNavLabels(){
   if(pEl) pEl.textContent = `피타 ${pythCnt}`;
 }
 
+let lastStripKey = "";
+function updateStripFade(){
+  const strip = document.getElementById("pStrip");
+  const wrap = document.getElementById("pStripWrap");
+  if(!strip || !wrap) return;
+  const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+  wrap.classList.toggle("at-end", atEnd);
+}
+
 function renderStrip(){
   updateDateBadge();
   updateNavLabels();
@@ -3499,6 +3543,7 @@ function renderStrip(){
   const list = getTabProblems();
   if(list.length && !list.some(p => p.id === state.curId)) state.curId = list[0].id;
   const strip = document.getElementById("pStrip");
+  const prevScroll = strip.scrollLeft;
   strip.innerHTML = "";
   list.forEach(p=>{
     const done = !!day.done[p.id];
@@ -3512,8 +3557,14 @@ function renderStrip(){
     b.onclick = ()=>selectProblem(p.id);
     strip.appendChild(b);
   });
-  const curChip = strip.querySelector(".p-chip.cur");
-  if(curChip && curChip.scrollIntoView) curChip.scrollIntoView({inline:"center",block:"nearest"});
+  strip.scrollLeft = prevScroll;
+  const curKey = `${state.tab}:${simFilter}:${state.curId}`;
+  if(lastStripKey !== curKey){
+    lastStripKey = curKey;
+    const curChip = strip.querySelector(".p-chip.cur");
+    if(curChip && curChip.scrollIntoView) curChip.scrollIntoView({inline:"nearest",block:"nearest"});
+  }
+  requestAnimationFrame(updateStripFade);
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === state.tab));
 }
 
@@ -3704,7 +3755,14 @@ function renderAll(errMsg){
   flipBtn.setAttribute("aria-pressed", String(state.flip));
 
   document.getElementById("pTitle").textContent = prob.title;
-  document.getElementById("stDots").innerHTML = `<i class="${pr.s1?'s1':''}">1</i><i class="${pr.s2?'s2':''}">2</i><i class="${pr.s3?'s3':''}">3</i>`;
+  const badgeHtml = prob.noAux
+    ? `<span class="lv-badge ${pr.s1?'s1':''}">${pr.s1?'✓ 완료':'바로 풀이'}</span>`
+    : (pr.s3
+        ? `<span class="lv-badge s3">👑 백지 정복</span>`
+        : (pr.s2
+            ? `<span class="lv-badge s2">✓ 보통 완료</span>`
+            : (pr.s1 ? `<span class="lv-badge s1">✓ 쉬움 완료</span>` : `<span class="lv-badge">도전 전</span>`)));
+  document.getElementById("stDots").innerHTML = badgeHtml;
   const askTxt = (curPhase === 1 && prob.askPhase1) ? prob.askPhase1 : prob.ask;
   document.getElementById("condPills").innerHTML =
     prob.conds.map(c=>`<span class="cpill">${c}</span>`).join("") +
@@ -3874,7 +3932,7 @@ function renderActionArea(prob){
     bar.className = "done-bar show";
     const upLabel = prob.noAux
       ? (state.flip ? "원래 방향" : "🔄 좌우반전")
-      : (state.stage === 1 ? "2단계(빨간점)" : (state.stage === 2 ? "3단계(백지)!" : (state.flip ? "원래 방향" : "🔄 좌우반전")));
+      : (state.stage === 1 ? "🎯 보통(빨간점) 도전" : (state.stage === 2 ? "🔥 실전(백지) 도전!" : (state.flip ? "원래 방향" : "🔄 좌우반전")));
     const listNow = getTabProblems();
     const mpNow = getMissionProgress();
     const isEndOfToday = state.tab === "today" && listNow.findIndex(p=>p.id===state.curId) === listNow.length - 1;
@@ -3884,7 +3942,8 @@ function renderActionArea(prob){
       : (isEndOfToday
           ? (mpNow.doneCnt < mpNow.total ? "🎯 남은 오늘 문제 →" : `📚 나머지 ${remAll}문제 더 풀기 →`)
           : "다음 문제 →");
-    const stageMeta = prob.noAux ? `바로 풀이 · ${elapsed}초` : `${state.stage}단계 · ${elapsed}초`;
+    const diffNames = {1:"쉬움(점선)", 2:"보통(빨간점)", 3:"실전(백지)"};
+    const stageMeta = prob.noAux ? `바로 풀이 · ${elapsed}초` : `${diffNames[state.stage]} · ${elapsed}초`;
     bar.innerHTML = `
       <div class="done-row">
         <b>${curRunMistakes === 0 ? "🎉 1트 통과!" : `👏 완료 (실수 ${curRunMistakes}회)`}</b>
@@ -4383,12 +4442,58 @@ document.querySelectorAll(".stage-seg button").forEach(b=>{
     if(getCurrentProblem().noAux) return;
     const nextSt = Number(b.dataset.st);
     if(state.stage === nextSt) return;
-    const rec = getRecommendedStage(state.curId);
+    const names = {1:"쉬움(점선 힌트)", 2:"보통(빨간점 힌트)", 3:"실전(백지)"};
     selectProblem(state.curId, nextSt);
-    if(nextSt < rec) showToast(`💡 이번 문제만 ${nextSt}단계로 내려서 연습해요`);
-    else if(nextSt > rec) showToast(`🔥 ${nextSt}단계 바로 도전!`);
+    showToast(`🎚️ 난이도 변경: ${names[nextSt]}`);
   };
 });
+
+// Problem strip: seamless mouse drag + mouse wheel horizontal scroll (touch swipe works natively!)
+(function initStripDrag(){
+  const strip = document.getElementById("pStrip");
+  if(!strip) return;
+  let down = false, startX = 0, startScroll = 0, dragged = false, suppressUntil = 0;
+  strip.addEventListener("mousedown", (e)=>{
+    if(e.button !== 0) return;
+    down = true; dragged = false;
+    startX = e.clientX; startScroll = strip.scrollLeft;
+  });
+  window.addEventListener("mousemove", (e)=>{
+    if(!down) return;
+    const dx = e.clientX - startX;
+    if(!dragged && Math.abs(dx) > 5){
+      dragged = true;
+      strip.classList.add("dragging");
+    }
+    if(dragged){
+      strip.scrollLeft = startScroll - dx;
+      updateStripFade();
+    }
+  });
+  window.addEventListener("mouseup", ()=>{
+    if(!down) return;
+    down = false;
+    strip.classList.remove("dragging");
+    if(dragged) suppressUntil = Date.now() + 80;
+    dragged = false;
+  });
+  strip.addEventListener("click", (e)=>{
+    if(Date.now() < suppressUntil){
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+  strip.addEventListener("wheel", (e)=>{
+    if(strip.scrollWidth <= strip.clientWidth) return;
+    if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+      e.preventDefault();
+      strip.scrollLeft += e.deltaY;
+      updateStripFade();
+    }
+  }, {passive:false});
+  strip.addEventListener("scroll", updateStripFade, {passive:true});
+  window.addEventListener("resize", updateStripFade);
+})();
 document.getElementById("btnFlip").onclick = ()=>{
   state.flip = !state.flip;
   clearTimeout(wrongFlashTimer); wrongFlash = null;
