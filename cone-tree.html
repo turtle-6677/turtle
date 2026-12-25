@@ -12,9 +12,13 @@ p{margin:0}button,input{font:inherit}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{display:grid;min-height:100vh;min-height:100svh;grid-template-rows:auto 1fr}
 .stage{height:46vh;height:46svh;min-height:300px;position:sticky;top:0;z-index:2;background:var(--bg);overflow:hidden}
-.stage header{position:absolute;z-index:1;left:18px;top:14px;right:18px;pointer-events:none}
+.stage header{transition:opacity .2s;position:absolute;z-index:1;left:18px;top:14px;right:18px;pointer-events:none}
 h1{font-size:clamp(26px,6vw,44px)}header p{font-size:14px;color:var(--soft);margin-top:4px}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}canvas:active{cursor:grabbing}
+.stage{--mw:96px}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}#cv:active{cursor:grabbing}
+.stage.duo #cv{width:calc(100% - var(--mw))}
+#side{position:absolute;right:8px;bottom:12px;width:var(--mw);margin:0;text-align:center;pointer-events:none}
+#mini{display:block;width:100%;height:min(calc(var(--mw)*2.35),calc(46svh - 118px))}
+#side figcaption{font-size:13px;line-height:1.35;color:var(--soft)}#side b{display:block;color:var(--gold);font-size:15px}
 #lab{position:absolute;inset:0;pointer-events:none}
 #lab span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;text-shadow:0 0 4px var(--dark),0 0 4px var(--dark),0 0 2px var(--dark)}
 #msg{position:absolute;inset:auto 18px 18px;font-weight:600}
@@ -28,21 +32,25 @@ button[aria-pressed=true]{background:var(--ink);color:var(--dark);font-weight:60
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;color:var(--soft);font-size:15px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 .say{color:var(--soft)}.say b{color:var(--ink)}.arc{color:var(--arc);font-weight:600}.rib{color:#ffe45e;font-weight:600}
-.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px;margin-top:4px}.bar i{display:block;height:12px;border-radius:6px;background:#ffe45e}.bar i.s{background:var(--ink)}
+.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px;margin-top:4px}.bar i{display:block;height:12px;border-radius:6px;background:#ffe45e}.bar i.s{background:var(--ink)}.min #b1{background:#ff3d9a}#big{position:absolute;left:18px;bottom:12px;margin:0;font-size:14px;color:var(--soft);pointer-events:none}#grip{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#grip[hidden]{display:none}#grip:active{cursor:grabbing}
+#grip i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffe45e;color:var(--dark);box-shadow:0 0 0 3px var(--dark)}#grip.on i{background:#ff3d9a;color:#fff}
+#grip b{position:absolute;top:50px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:600;line-height:1;padding:7px 11px;border-radius:8px;background:var(--dark);color:var(--ink);pointer-events:none}
+#tip{margin-left:6px;color:var(--soft);font-size:15px}.top2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}#found{margin:0;color:#ffb3d6;font-weight:600;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.pop #b1{animation:pop .45s}@keyframes pop{30%{transform:scaleY(2)}60%{transform:scaleY(.8)}}}
 .ask{border-top:1px solid #a8485a;padding-top:16px;display:grid;gap:10px}
 .ask p{min-height:0}#hint{color:var(--soft)}#ans{color:var(--gold);font-weight:600;font-size:17px}
-@media(min-width:860px){html,body,main{height:100%}main{grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:none}.stage{height:100%;position:relative}.stage header{left:36px;top:28px}header p{font-size:16px}.panel{padding:28px;overflow-y:auto;gap:24px}#lab span{font-size:17px}}
+@media(min-width:860px){html,body,main{height:100%}main{grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:none}.stage{height:100%;position:relative}.stage header{left:36px;top:28px}header p{font-size:16px}.panel{padding:28px;overflow-y:auto;gap:24px}#lab span{font-size:17px}#big{left:36px;bottom:34px;font-size:16px}.stage{--mw:176px}#side{right:22px;bottom:34px}#mini{height:calc(var(--mw)*2.35)}#side figcaption{font-size:15px}#side b{font-size:18px}}
 </style></head><body>
 <main>
 <section class="stage"><header><h1>펼쳐 보는 원뿔 트리</h1><p>중학교 2학년 2학기, 도형의 닮음과 피타고라스 정리</p></header>
-<canvas id="cv" aria-label="원뿔 3D 그림. 끌어서 돌려 보세요."></canvas><div id="lab"></div><p id="msg">입체를 불러오는 중이에요…</p></section>
+<canvas id="cv" aria-label="원뿔 3D 그림. 끌어서 돌려 보세요."></canvas><div id="lab"></div><p id="big"></p><div id="grip" hidden aria-hidden="true"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7.5 7.5 3 12l4.500 4.500M16.500 7.500 21 12l-4.500 4.500"/></svg></i><b>끌어 보세요</b></div><figure id="side"><canvas id="mini" aria-label="돌아가는 전체 트리. 고른 층만 선명하게 보여요."></canvas><figcaption>전체 트리<b id="sideN"></b></figcaption></figure><p id="msg">입체를 불러오는 중이에요…</p></section>
 <section class="panel">
 <div class="tabs" id="tabs"></div>
 <div id="layBox"><h2>어느 층을 볼까요?</h2><div class="chips" id="lays"></div></div>
 <div id="openBox"><h2>옆면 펼치기</h2><div class="row"><span>원뿔</span><input type="range" id="open" min="0" max="100" value="0" aria-label="펼친 정도"><span>전개도</span></div>
-<button class="go" id="play">펼치기</button> <button id="roll">밑면을 호 위에서 굴리기</button></div>
+<button class="go" id="play">펼치기</button> <button id="roll">밑면을 호 위에서 굴리기</button> <span id="tip" hidden>펼치면 리본을 움직일 수 있어요</span></div>
 <div id="simBox"><h2>세 원뿔 놓아 보기</h2><div class="chips" id="sims"></div></div>
-<div id="bendBox"><h2>리본 길 바꿔 보기</h2><div class="row"><span>안쪽</span><input type="range" id="bend" min="-100" max="100" value="0" aria-label="리본을 휘는 정도"><span>바깥쪽</span></div>
+<div id="bendBox"><div class="top2"><h2>리본 길 바꿔 보기</h2><p id="found" aria-live="polite"></p></div><div class="row"><span>안쪽</span><input type="range" id="bend" min="-100" max="100" value="0" aria-label="리본을 휘는 정도"><span>바깥쪽</span></div>
 <div class="bar"><span>지금 길</span><i id="b1"></i><span>가장 짧은 길</span><i class="s" id="b2"></i></div></div>
 <p class="say" id="say"></p>
 <div class="ask"><p id="q"></p><div class="chips"><button id="bh">힌트 보기</button><button id="ba">답 보기</button></div><p id="hint" aria-live="polite"></p><p id="ans" aria-live="polite"></p></div>
@@ -54,7 +62,7 @@ const $=i=>document.getElementById(i),msg=$('msg'),PI=Math.PI;
 // l 모선, r 밑면의 반지름, b = OB, x = 리본 AB
 const LAY={lo:{n:'아래층',l:12,r:3,b:5,x:13,c:0x3fa75e},mid:{n:'가운데층',l:8,r:2,b:6,x:10,c:0x62c17c},top:{n:'꼭대기층',l:4,r:1,b:3,x:5,c:0xa4e3ae}};
 const TAB={net:'전개도',sim:'닮음',rib:'리본'},SIM={side:'나란히',nest:'꼭짓점 맞추기',flat:'펼쳐서 겹치기'};
-let tab='net',lay='lo',sim='side',t=0,nest=0,roll=-1,bend=0,yaw=0,pitch=0,zoom=1,raf=0;
+let hv=null,used=false,tab='net',lay='lo',sim='side',t=0,nest=0,roll=-1,bend=0,snap=true,seen=false,glow=0,sr=0,yaw=0,pitch=0,zoom=1,raf=0;
 const chips=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}">${v.n||v}</button>`).join('');
 chips('tabs',TAB);chips('lays',LAY);chips('sims',SIM);
 let ren;try{ren=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true})}catch(e){}
@@ -63,7 +71,8 @@ else{
 msg.hidden=true;ren.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,400),root=new THREE.Group();scene.add(root);
 scene.add(new THREE.HemisphereLight(0xfff4e6,0x8a5a50,.95));const sun=new THREE.DirectionalLight(0xffffff,.5);scene.add(sun);
-let labs=[],box;
+let labs=[],box,real=null,gs=1,gr=0;
+const hi=Q=>Math.sqrt(Q.l*Q.l-Q.r*Q.r),ghost=new THREE.Group();scene.add(ghost); // ghost: 크기 비교용 아래층 원뿔
 const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
 const TH=PI/2; // 세 층 모두 전개도의 중심각이 같다
 const ease=u=>u*u*(3-2*u);
@@ -96,9 +105,9 @@ function cone(L,u,sh=[0,0,0],off=0,o={}){
  return f}
 const LX={side:{lo:-5.2,mid:1.6,top:6.2}};
 function build(){
- root.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});root.clear();labs=[];box=new THREE.Box3();
- const L=LAY[lay],k=L.l/12;
- if(tab==='sim'){
+ root.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});root.clear();ghost.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});ghost.clear();real=null;labs=[];box=new THREE.Box3();
+ const L=LAY[lay],k=L.l/12;hv=null;
+ if(tab==='sim'){$('big').textContent='';
   const e=ease(nest);
   Object.entries(LAY).forEach(([id,Q],i)=>{const h=Math.sqrt(Q.l*Q.l-Q.r*Q.r),H=Math.sqrt(135),x=LX.side[id]*(1-e),y=(h-H)*(1-e)*(1-t);
    const f=cone(Q,t,[x,y,0],i*.05*e,{w:.07});
@@ -109,6 +118,12 @@ function build(){
  }else{
   const f=cone(L,t,[0,0,0],0,{w:.075*Math.max(k,.55)}),W=.075*Math.max(k,.55);
   if(tab==='net')for(const a of[0,PI/2,-PI/2])see(base(L,L.r,a,t));
+  // 원뿔일 때는 세 층을 실제 비율로 보여 주고, 펼치면 서서히 크게 당겨 본다
+  const Z=LAY.lo,H=hi(Z),h=hi(L);real=new THREE.Box3(new THREE.Vector3(-Z.r,-h,-Z.r),new THREE.Vector3(Z.r,H-h,Z.r));
+  if(lay!=='lo'&&t<.3){const o=1-t/.3,add=(g,y,op)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff6ec,transparent:true,opacity:op*o,depthWrite:false}));m.position.y=y;m.renderOrder=2;m.userData.op=op*o;ghost.add(m)};
+   add(new THREE.ConeGeometry(Z.r,H,64,1,true),H/2-h,.13);add(new THREE.TorusGeometry(Z.r,.05,8,64).rotateX(PI/2),-h,.5);
+   if(t<.05)labs.push({p:[0,H-h,0],x:'아래층 크기',c:'#f6d3cb',dx:0,dy:-14,fix:1})}
+  $('big').textContent=lay!=='lo'&&t>.6&&(tab==='net'||used)?`${12/L.l}배로 확대한 그림`:'';
   say(f(0,0),'O','#fff6ec',0,-16);
   if(tab==='net'){
    for(const q of[0,TH])see(flatPt((L.l+2*L.r)*t+.001,q).map(v=>v*1));
@@ -128,50 +143,70 @@ function build(){
    const pts=rng(90).map(s=>{const w=mx*Math.sin(PI*s);return[Math.max(0,A[0]*(1-s)+nx*w),Math.max(0,L.b*s+ny*w)]});
    let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
    const map=(p,q)=>f(Math.min(L.l,Math.hypot(...p)),Math.atan2(p[1],p[0]),q);
-   if(Math.abs(bend)>.01)tube(rng(30).map(s=>map([A[0]*(1-s),L.b*s],.05*k+.03)),W*.55,0xfff6ec);
-   tube(pts.map(p=>map(p,.06*k+.04)),W*1.25,0xffe45e);
+   if(snap)seen=true;
+   if(seen&&Math.abs(bend)>.01)tube(rng(30).map(s=>map([A[0]*(1-s),L.b*s],.05*k+.03)),W*.55,0xfff6ec);
+   const path=pts.map(p=>map(p,.06*k+.04));
+   if(t>.95){const q=.1*L.l;hv={p:path[45],a:map([A[0]/2,L.b/2],0),b:map([A[0]/2+nx*q,L.b/2+ny*q],0),out:q/(L.l*.3),in:q/(Math.min(L.b,L.l)*.52)}}
+   tube(path,W*(snap?1.6+glow*.9:1.25),snap?0xff3d9a:0xffe45e);
+   if(glow>0){const g=tube(path,W*(2.5+(1-glow)*7),0xffffff);g.material.transparent=true;g.material.opacity=glow*.6;g.material.depthWrite=false}
+   $('bendBox').classList.toggle('min',snap);$('found').textContent=snap?'가장 짧은 길이에요!':'';
    $('b1').style.width=Math.min(100,len/L.x*72)+'%';$('b2').style.width='72%';
-   const a=f(L.l,0,.05),b=f(L.b,TH,.05);ball(a,W*2.4,0xe8435a);ball(b,W*2.4,0xe8435a);
+   const a=f(L.l,0,.05),b=f(L.b,TH,.05);for(const p of[a,b])ball(p,W*(2.4+glow*2),0xe8435a);
    say(a,'A','#fff6ec',-16,8);say(b,'B','#fff6ec',t>.5?16:-14,-6);
    if(t>.3)say(f(L.l,TH),'A′','#fff6ec',18,8);
-   if(t<.05||t>.95){say(f(L.l*(t>.5?.5:.62),0),`OA = ${L.l} cm`,'#8cc4ff',-62,-4);if(t>.95){say(f(L.b*.5,TH),`OB = ${L.b} cm`,'#8cc4ff',62,-6);if(!bend)say(flatPt(...(()=>{const p=[A[0]*.5,L.b*.5];return[Math.hypot(...p),Math.atan2(p[1],p[0])]})()),'x cm','#ffe45e',8,20)}}
+   if(t<.05||t>.95){say(f(L.l*(t>.5?.5:.62),0),`OA = ${L.l} cm`,'#8cc4ff',t<.05?-62-(1-k)*30:-62,-4);if(t>.95){say(f(L.b*.5,TH),`OB = ${L.b} cm`,'#8cc4ff',62,-6);if(snap)say(flatPt(...(()=>{const p=[A[0]*.74,L.b*.26];return[Math.hypot(...p),Math.atan2(p[1],p[0])]})()),'x cm','#ffb3d6',8,22)}}
   }}
  draw()}
 function draw(){
- const c=$('cv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;
- const s=box.getSize(new THREE.Vector3()),m=box.getCenter(new THREE.Vector3()),T=Math.tan(cam.fov*PI/360),flat=t,pt=pitch+.24*(1-flat);
- const top=w<600?84:112,bot=w<600?30:44,use=(h-top-bot)/h; // 제목 자리를 비워 둔다
- const D=Math.max(s.y/2/T/use,(s.x/2)/T/cam.aspect/(w<600?.72:.76))*zoom+s.z*.5;
+ const c=$('cv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const sm=innerWidth<860;ren.setSize(w,h,false);cam.aspect=w/h;
+ const s=box.getSize(new THREE.Vector3()),m=box.getCenter(new THREE.Vector3());
+ if(real){const e=1-ease(Math.min(1,t/.8)),r=LAY[lay].l/12,S=real.getSize(new THREE.Vector3());
+  // 확대할수록 중심을 고른 층으로 옮긴다. 비교용 아래층은 화면 밖으로 잘려도 된다
+  const c=e*(r<1?1-Math.min(1,Math.max(0,(1-zoom)/(1-r))):1),sz=s.z+(S.z-s.z)*c;s.lerp(S,e);s.z=sz;m.lerp(real.getCenter(new THREE.Vector3()),c);
+  // 화면보다 크게 확대하면 밑면을 붙잡아 두고 꼭대기 쪽이 잘리게 한다
+  m.y-=hi(LAY[lay])/2*(1-Math.min(1,zoom/r))*e;
+  ghost.children.forEach(o=>o.material.opacity=o.userData.op*c)}
+ document.querySelector('.stage header').style.opacity=real&&t<.4&&zoom<LAY[lay].l/12*.93?0:1;
+ const hh=hi(LAY[lay])*(gs-1);root.scale.setScalar(gs);root.position.y=hh;
+ const T=Math.tan(cam.fov*PI/360),flat=t,pt=pitch+.24*(1-flat);
+ const top=sm?84:124,bot=sm?30:44,use=(h-top-bot)/h; // 제목 자리를 비워 둔다
+ const D=Math.max(s.y/2/T/use,(s.x/2)/T/cam.aspect/(sm?(tab==='sim'?.72:.66):.74))*zoom+s.z*.5;
  const cy=m.y+(top-bot)/2/h*2*T*D;
  cam.position.set(m.x+D*Math.sin(yaw)*Math.cos(pt),cy+D*Math.sin(pt),m.z+D*Math.cos(yaw)*Math.cos(pt));cam.lookAt(m.x,cy,m.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();
  sun.position.set(cam.position.x+D*.4,cy+D*.8,cam.position.z);ren.render(scene,cam);
  const box2=$('lab');while(box2.children.length<labs.length)box2.append(document.createElement('span'));while(box2.children.length>labs.length)box2.lastChild.remove();
- labs.forEach((l,i)=>{const v=V(l.p).project(cam),e=box2.children[i],z=w<600?.86:1.1;e.textContent=l.x;e.style.color=l.c;e.style.transform=`translate(${(v.x+1)/2*w+l.dx*z}px,${(1-v.y)/2*h+l.dy*z}px) translate(-50%,-50%)`})}
+ labs.forEach((l,i)=>{let e0=true;const q=V(l.p);if(l.fix)e0=zoom>.93;else{q.multiplyScalar(gs);q.y+=hh}const v=q.project(cam),e=box2.children[i],z=sm?.86:1.1;e.textContent=l.x;e.style.visibility=e0?'':'hidden';e.style.color=l.c;const hw=e.offsetWidth/2+4,x=Math.max(hw,Math.min(w-hw,(v.x+1)/2*w+l.dx*z));e.style.transform=`translate(${x}px,${(1-v.y)/2*h+l.dy*z}px) translate(-50%,-50%)`});
+ const G=$('grip');G.hidden=!hv;if(hv){const px=p=>{const v=V(p).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h]},p=px(hv.p),a=hv.A=px(hv.a),b=hv.B=px(hv.b);
+  G.style.transform=`translate(${p[0]}px,${p[1]}px)`;G.classList.toggle('on',snap);G.firstChild.style.transform=`rotate(${Math.atan2(b[1]-a[1],b[0]-a[0])}rad)`;G.lastChild.hidden=used}
+ $('tip').hidden=tab!=='rib'||t>.95}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function go(ms,fn,end){cancelAnimationFrame(raf);const y0=yaw,p0=pitch;if(calm.matches){yaw=pitch=0;fn(1);build();end&&end();return}
  const t0=performance.now(),f=n=>{const u=Math.min(1,Math.max(0,(n-t0)/ms));yaw=y0*(1-u);pitch=p0*(1-u);fn(u);build();if(u<1)raf=requestAnimationFrame(f);else end&&end()};raf=requestAnimationFrame(f)}
-const setT=v=>{t=v;$('open').value=Math.round(v*100);$('play').textContent=v>.5?'다시 원뿔로 접기':'펼치기'};
+const setT=v=>{if(v>t&&zoom<1&&lay!=='lo')zoom+=(1-zoom)*(v-t)/(1-t);t=v;$('open').value=Math.round(v*100);$('play').textContent=v>.5?'다시 원뿔로 접기':'펼치기'};
 function text(){const L=LAY[lay],D={
  net:{s:'펼친 다음 밑면을 굴려 보세요. 밑면이 한 바퀴 돌면 <span class="arc">호</span>의 끝에 딱 도착해요.',
   q:`${L.n}의 중심각을 x°라고 하면 어떤 식을 세울 수 있을까요?`,
-  h:'밑면이 한 바퀴 구른 길이는 부채꼴의 어디와 같나요? 부채꼴은 반지름이 모선인 원의 x/360이에요.',
+  h:`① 밑면을 한 바퀴 굴리면 호의 끝에 딱 도착해요. 그럼 호의 길이는 무엇과 같을까요?<br>② 부채꼴은 반지름이 ${L.l} cm인 큰 원에서 잘라 낸 조각이에요. 중심각이 x°이면 큰 원 전체의 x/360이에요.`,
   a:`호의 길이 = 밑면의 둘레<br>${2*L.l}π × x/360 = ${2*L.r}π, &nbsp;x = 90`},
  sim:{s:'“꼭짓점 맞추기”와 “펼쳐서 겹치기”를 눌러 세 원뿔을 비교해 보세요. 무엇이 같고 무엇이 다른가요?',
   q:'세 층(아래층, 가운데층, 꼭대기층)의 닮음비와 옆넓이의 비는 얼마일까요?',
   h:'모선끼리 비교하면 닮음비를 알 수 있어요. 넓이의 비는 닮음비의 제곱의 비와 같아요.',
   a:'닮음비 3 : 2 : 1<br>옆넓이의 비 9 : 4 : 1'},
- rib:{s:'<span class="rib">리본</span>은 A에서 옆면을 한 바퀴 감아 B까지 가요. 길을 휘어 보고, 펼쳤을 때 가장 짧은 길이 어떤 모양인지 찾아보세요.',
+ rib:{s:'<span class="rib">리본</span>은 A에서 옆면을 한 바퀴 감아 B까지 가요. 옆면을 펼친 다음 리본의 동그란 손잡이를 끌어 보세요. 가장 짧은 길은 어떤 모양인가요?',
   q:`${L.n} 리본 AB의 길이를 x cm라고 하면 어떤 식을 세울 수 있을까요?`,
   h:'펼친 그림에서 삼각형 OAB는 어떤 삼각형인가요? 빗변은 어느 변인가요?',
   a:`x² = ${L.l}² + ${L.b}² = ${L.x*L.x} = ${L.x}²<br>x = ${L.x}, 리본의 길이는 ${L.x} cm`}}[tab];
  $('say').innerHTML=D.s;$('q').textContent=D.q;$('hint').textContent='';$('ans').textContent='';$('bh').hidden=$('ba').hidden=false;
- $('bh').onclick=()=>{$('hint').textContent=D.h;$('bh').hidden=true};$('ba').onclick=()=>{$('ans').innerHTML=D.a;$('ba').hidden=true}}
-function ui(){for(const[id,v]of[['tabs',tab],['lays',lay],['sims',sim]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));
+ $('bh').onclick=()=>{$('hint').innerHTML=D.h;$('bh').hidden=true};$('ba').onclick=()=>{$('ans').innerHTML=D.a;$('ba').hidden=true}}
+function ui(){document.querySelector('.stage').classList.toggle('duo',tab!=='sim'&&!!$('side'));if($('side')){$('side').hidden=tab==='sim';$('sideN').textContent=LAY[lay].n}
+ for(const[id,v]of[['tabs',tab],['lays',lay],['sims',sim]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));
  $('layBox').hidden=$('openBox').hidden=tab==='sim';$('simBox').hidden=tab!=='sim';$('bendBox').hidden=tab!=='rib';$('roll').hidden=tab!=='net';text();build()}
 const pick=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){cancelAnimationFrame(raf);fn(b.dataset.k)}};
-const reset=()=>{roll=-1;bend=0;$('bend').value=0;yaw=pitch=0;zoom=1};
-pick('tabs',k=>{tab=k;sim='side';nest=0;reset();setT(0);ui()});
-pick('lays',k=>{lay=k;reset();ui()});
+const reset=()=>{cancelAnimationFrame(sr);glow=0;snap=held=tab!=='rib';seen=false;$('bendBox').classList.remove('pop');roll=-1;bend=held?0:.7;$('bend').value=bend*100;yaw=pitch=0;zoom=1};
+pick('tabs',k=>{cancelAnimationFrame(gr);gs=1;tab=k;sim='side';nest=0;reset();setT(0);ui()});
+pick('lays',k=>{const g0=LAY[lay].l/LAY[k].l*gs;lay=k;reset();cancelAnimationFrame(gr);gs=1;
+ if(t<.05&&g0!==1&&!calm.matches){gs=g0;const t0=performance.now(),f=n=>{const u=Math.min(1,Math.max(0,(n-t0)/550));gs=t>.05?1:g0+(1-g0)*ease(u);if(u===1)gs=1;draw();if(gs!==1)gr=requestAnimationFrame(f)};gr=requestAnimationFrame(f)}
+ ui()});
 pick('sims',k=>{sim=k;ui();const n0=nest,t0=t,n1=k==='side'?0:1,t1=k==='flat'?1:0;
  // 펼칠 때는 먼저 겹친 다음 펼치고, 되돌릴 때는 먼저 접는다
  go(1700,u=>{const a=Math.min(1,u*2),b=Math.max(0,u*2-1);if(t1>=t0){nest=n0+(n1-n0)*a;t=t0+(t1-t0)*ease(b)}else{t=t0+(t1-t0)*ease(a);nest=n0+(n1-n0)*b}})});
@@ -179,14 +214,62 @@ $('open').oninput=e=>{cancelAnimationFrame(raf);roll=-1;setT(e.target.value/100)
 const open_=(to,end)=>{roll=-1;const a=t;go(1700,u=>setT(a+(to-a)*ease(u)),end)};
 $('play').onclick=()=>open_(t>.5?0:1);
 $('roll').onclick=()=>{const r=()=>go(3600,u=>{roll=u});if(t<1)open_(1,r);else r()};
-$('bend').oninput=e=>{let v=e.target.value/100;if(Math.abs(v)<.05)v=0;bend=v;build()};
-const ptr=new Map();let gap=0;const cv=$('cv'),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+// 리본 자석: 가장 짧은 길 가까이 오면 끌려가 붙고, 조금 더 세게 당겨야 떨어진다
+const PULL=.18,HOLD=.24;
+function spring(from,to){cancelAnimationFrame(sr);if(calm.matches){snap=!to;bend=to;glow=0;build();return}
+ const t0=performance.now(),f=n=>{const u=Math.max(0,n-t0);
+  if(to){const p=Math.min(1,u/140);bend=from+(to-from)*p;build();if(p<1)sr=requestAnimationFrame(f);return}
+  // 65ms쯤에 처음 닿는 순간 색이 바뀌고 빛이 번진다
+  const p=Math.min(1,u/650);bend=p<1?from*Math.exp(-u/120)*Math.cos(u/41):0;
+  if(!snap&&u>=64){snap=true;$('bendBox').classList.add('pop');try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+  glow=snap?Math.max(0,1-(u-64)/520):0;if(p>=1)glow=0;build();if(p<1)sr=requestAnimationFrame(f)};sr=requestAnimationFrame(f)}
+let held=true;
+function setBend(v){used=true;
+ if(Math.abs(v)<(held?HOLD:PULL)){$('bend').value=0;if(!held){held=true;spring(bend,0)}return}
+ $('bend').value=Math.round(v*100);
+ if(held){held=false;snap=false;glow=0;$('bendBox').classList.remove('pop');spring(0,v)}
+ else{cancelAnimationFrame(sr);bend=v;build()}}
+$('bend').oninput=e=>setBend(e.target.value/100);
+// 그림 속 손잡이: 리본과 수직인 방향으로 끈 만큼 리본이 휜다
+{const G=$('grip');let off=null;
+ const at=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const val=q=>{const d=[hv.B[0]-hv.A[0],hv.B[1]-hv.A[1]],m=((q[0]-hv.A[0])*d[0]+(q[1]-hv.A[1])*d[1])/(d[0]*d[0]+d[1]*d[1]);return Math.max(-1,Math.min(1,m*(m>0?hv.out:hv.in)))};
+ G.onpointerdown=e=>{if(!hv||off!==null)return;e.preventDefault();G.setPointerCapture(e.pointerId);cancelAnimationFrame(sr);if(!held){bend=$('bend').value/100}else{bend=0;glow=0;snap=true}used=true;build();off=val(at(e))-bend};
+ G.onpointermove=e=>{if(off!==null&&hv)setBend(Math.max(-1,Math.min(1,val(at(e))-off)))};
+ G.onpointerup=G.onpointercancel=()=>{off=null};
+ // 아직 끌어 보지 않았으면 리본이 살짝 흔들린다
+ let next=0,left=4;setInterval(()=>{const n=performance.now();if(tab!=='rib'||t<1||used||calm.matches||!left||held){next=0;return}
+  if(!next)next=n+400;if(n<next)return;next=n+3200;left--;
+  const b0=bend,s0=n,f=m=>{const u=Math.min(1,Math.max(0,(m-s0)/1100));bend=b0+.2*Math.sin(u*PI*4)*(1-u);build();if(u<1&&!used)sr=requestAnimationFrame(f);else if(!used){bend=b0;build()}};sr=requestAnimationFrame(f)},200)}
+$('bend').onkeydown=e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d&&held){e.preventDefault();setBend(d*.26)}};
+const near=()=>tab!=='sim'&&t<.4?.6*LAY[lay].l/12:.45,ptr=new Map();let gap=0;const cv=$('cv'),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);gap=0};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
- if(ptr.size===1){yaw-=dx*.009;pitch=lim(pitch+dy*.009,-1.4,1.2)}else{const[a,b]=[...ptr.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom=lim(zoom*gap/g,.45,1.8);gap=g}draw()};
+ if(ptr.size===1){yaw-=dx*.009;pitch=lim(pitch+dy*.009,-1.4,1.2)}else{const[a,b]=[...ptr.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom=lim(zoom*gap/g,near(),1.8);gap=g}draw()};
 cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);gap=0};
-cv.onwheel=e=>{e.preventDefault();zoom=lim(zoom*Math.exp(e.deltaY*.001),.45,1.8);draw()};
+cv.onwheel=e=>{e.preventDefault();zoom=lim(zoom*Math.exp(e.deltaY*.001),near(),1.8);draw()};
 const ro=new ResizeObserver(draw);ro.observe(cv);
+// ---- 옆에서 도는 전체 트리: 고른 층만 선명하게. 세 층의 크기는 실제 비율
+let mini;try{mini=new THREE.WebGLRenderer({canvas:$('mini'),antialias:true,alpha:true})}catch(e){}
+if(mini){
+ mini.setPixelRatio(Math.min(devicePixelRatio,2));
+ const sc=new THREE.Scene(),mc=new THREE.PerspectiveCamera(20,1,1,300),tree=new THREE.Group(),parts=[];sc.add(tree);
+ sc.add(new THREE.HemisphereLight(0xfff4e6,0x8a5a50,.95));const s2=new THREE.DirectionalLight(0xffffff,.5);s2.position.set(20,40,60);sc.add(s2);
+ const add=(g,color,y,key,flat)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.8,transparent:true,opacity:.2,flatShading:!!flat}));m.position.y=y;tree.add(m);parts.push([m,key]);return m};
+ add(new THREE.CylinderGeometry(3,2,2.83,40),0xd9905a,-3.4);add(new THREE.CylinderGeometry(1,1,4,32),0xa9764a,-2);
+ for(const[k,y]of[['lo',0],['mid',6.4],['top',11.1]]){const L=LAY[k],h=Math.sqrt(L.l*L.l-L.r*L.r),ca=h/L.l;
+  add(new THREE.ConeGeometry(L.r,h,56),L.c,y+h/2,k);
+  const pt=(rho,az,o)=>new THREE.Vector3((rho/4+o)*Math.sin(az),h-rho*ca,(rho/4+o)*Math.cos(az));
+  const curve=rng(70).map(s=>{const a=L.l*(1-s),b=L.b*s;return pt(Math.hypot(a,b),4*Math.atan2(b,a),.07)});
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve),140,.17,8),0xffe45e,y,k);
+  add(new THREE.TorusGeometry(L.r,.13,8,56).rotateX(PI/2),0xff9a3c,y,k)}
+ add(new THREE.OctahedronGeometry(.95),0xffd25e,15.9,'',1);
+ const paint=now=>parts.forEach(([m,k])=>{const on=k===lay,to=on?1:.2,q=m.material;q.opacity=now?to:q.opacity+(to-q.opacity)*.14;if(Math.abs(q.opacity-to)<.01)q.opacity=to;q.depthWrite=on;m.renderOrder=on?0:1});
+ const show=()=>{const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;mini.setSize(w,h,false);mc.aspect=w/h;const T=Math.tan(mc.fov*PI/360),D=Math.max(11.4/T,3.5/T/mc.aspect);mc.position.set(0,6+D*.16,D);mc.lookAt(0,6,0);mc.updateProjectionMatrix();mini.render(sc,mc)};
+ paint(1);let last=0;
+ const spin=n=>{requestAnimationFrame(spin);if(tab==='sim'||n-last<30)return;const dt=Math.min(80,n-last);last=n;if(calm.matches)paint(1);else{tree.rotation.y+=dt*.0007;paint()}show()};
+ requestAnimationFrame(spin)}
+else $('side').remove();
 ui();
 }}
 </script></body></html>
