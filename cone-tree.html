@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>펼쳐 보는 원뿔 트리</title>
+<meta name="description" content="크리스마스 트리의 세 원뿔을 부채꼴로 펼치고, 겹쳐 보고, 리본을 감아 보는 중학교 2학년 수학 페이지. 도형의 닮음, 피타고라스 정리.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#861a2b;--deep:#6b1020;--ink:#fff6ec;--soft:#f6d3cb;--gold:#ffd25e;--dark:#3a0810;--arc:#ff9a3c;--slant:#8cc4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.1}
+p{margin:0}button,input{font:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{display:grid;min-height:100vh;min-height:100svh;grid-template-rows:auto 1fr}
+.stage{height:46vh;height:46svh;min-height:300px;position:sticky;top:0;z-index:2;background:var(--bg);overflow:hidden}
+.stage header{position:absolute;z-index:1;left:18px;top:14px;right:18px;pointer-events:none}
+h1{font-size:clamp(26px,6vw,44px)}header p{font-size:14px;color:var(--soft);margin-top:4px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}canvas:active{cursor:grabbing}
+#lab{position:absolute;inset:0;pointer-events:none}
+#lab span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;text-shadow:0 0 4px var(--dark),0 0 4px var(--dark),0 0 2px var(--dark)}
+#msg{position:absolute;inset:auto 18px 18px;font-weight:600}
+.panel{background:var(--deep);padding:16px 18px 32px;display:grid;gap:18px;align-content:start}
+h2{font-size:20px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--dark);font-weight:600}
+.go{background:var(--gold);color:var(--dark);font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.tabs button{border-radius:8px 8px 0 0;padding:8px 4px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;color:var(--soft);font-size:15px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.say{color:var(--soft)}.say b{color:var(--ink)}.arc{color:var(--arc);font-weight:600}.rib{color:#ffe45e;font-weight:600}
+.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px;margin-top:4px}.bar i{display:block;height:12px;border-radius:6px;background:#ffe45e}.bar i.s{background:var(--ink)}
+.ask{border-top:1px solid #a8485a;padding-top:16px;display:grid;gap:10px}
+.ask p{min-height:0}#hint{color:var(--soft)}#ans{color:var(--gold);font-weight:600;font-size:17px}
+@media(min-width:860px){html,body,main{height:100%}main{grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:none}.stage{height:100%;position:relative}.stage header{left:36px;top:28px}header p{font-size:16px}.panel{padding:28px;overflow-y:auto;gap:24px}#lab span{font-size:17px}}
+</style></head><body>
+<main>
+<section class="stage"><header><h1>펼쳐 보는 원뿔 트리</h1><p>중학교 2학년 2학기, 도형의 닮음과 피타고라스 정리</p></header>
+<canvas id="cv" aria-label="원뿔 3D 그림. 끌어서 돌려 보세요."></canvas><div id="lab"></div><p id="msg">입체를 불러오는 중이에요…</p></section>
+<section class="panel">
+<div class="tabs" id="tabs"></div>
+<div id="layBox"><h2>어느 층을 볼까요?</h2><div class="chips" id="lays"></div></div>
+<div id="openBox"><h2>옆면 펼치기</h2><div class="row"><span>원뿔</span><input type="range" id="open" min="0" max="100" value="0" aria-label="펼친 정도"><span>전개도</span></div>
+<button class="go" id="play">펼치기</button> <button id="roll">밑면을 호 위에서 굴리기</button></div>
+<div id="simBox"><h2>세 원뿔 놓아 보기</h2><div class="chips" id="sims"></div></div>
+<div id="bendBox"><h2>리본 길 바꿔 보기</h2><div class="row"><span>안쪽</span><input type="range" id="bend" min="-100" max="100" value="0" aria-label="리본을 휘는 정도"><span>바깥쪽</span></div>
+<div class="bar"><span>지금 길</span><i id="b1"></i><span>가장 짧은 길</span><i class="s" id="b2"></i></div></div>
+<p class="say" id="say"></p>
+<div class="ask"><p id="q"></p><div class="chips"><button id="bh">힌트 보기</button><button id="ba">답 보기</button></div><p id="hint" aria-live="polite"></p><p id="ans" aria-live="polite"></p></div>
+</section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),msg=$('msg'),PI=Math.PI;
+// l 모선, r 밑면의 반지름, b = OB, x = 리본 AB
+const LAY={lo:{n:'아래층',l:12,r:3,b:5,x:13,c:0x3fa75e},mid:{n:'가운데층',l:8,r:2,b:6,x:10,c:0x62c17c},top:{n:'꼭대기층',l:4,r:1,b:3,x:5,c:0xa4e3ae}};
+const TAB={net:'전개도',sim:'닮음',rib:'리본'},SIM={side:'나란히',nest:'꼭짓점 맞추기',flat:'펼쳐서 겹치기'};
+let tab='net',lay='lo',sim='side',t=0,nest=0,roll=-1,bend=0,yaw=0,pitch=0,zoom=1,raf=0;
+const chips=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}">${v.n||v}</button>`).join('');
+chips('tabs',TAB);chips('lays',LAY);chips('sims',SIM);
+let ren;try{ren=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true})}catch(e){}
+if(!ren)msg.textContent=window.THREE?'이 기기에서는 3D 그림을 볼 수 없어요. 다른 브라우저로 열어 보세요.':'3D 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
+else{
+msg.hidden=true;ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,400),root=new THREE.Group();scene.add(root);
+scene.add(new THREE.HemisphereLight(0xfff4e6,0x8a5a50,.95));const sun=new THREE.DirectionalLight(0xffffff,.5);scene.add(sun);
+let labs=[],box;
+const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+const TH=PI/2; // 세 층 모두 전개도의 중심각이 같다
+const ease=u=>u*u*(3-2*u);
+// 옆면 위의 점 (O에서 거리 rho, 부채꼴 각 phi)를 펼친 정도 u에 따라 옮긴다. 거리는 언제나 그대로다.
+function at(L,rho,phi,u,off=0){
+ const s0=L.r/L.l,sb=s0+(1-s0)*u,cb=Math.sqrt(Math.max(0,1-sb*sb)),mid=(-55+145*ease(u))*PI/180,ps=mid+(TH/2-phi)/sb;
+ return tilt([(rho*sb+off*cb)*Math.cos(ps),-rho*cb+off*sb,(rho*sb+off*cb)*Math.sin(ps)],u)}
+function tilt([x,y,z],u){const a=PI/2*u,c=Math.cos(a),s=Math.sin(a);return[x,y*c-z*s,y*s+z*c]}
+// 밑면: 호의 한가운데에 붙어 있다가 펼치면 같은 평면으로 내려온다
+function base(L,k,a,u){
+ const s0=L.r/L.l,sb=s0+(1-s0)*u,cb=Math.sqrt(Math.max(0,1-sb*sb)),m=(-55+145*ease(u))*PI/180,g=Math.atan2(-cb,sb)-(PI/2+Math.asin(s0))*(1-u);
+ const d=L.r+k*Math.cos(a),q=k*Math.sin(a),e=L.l*sb+d*Math.cos(g),y=-L.l*cb+d*Math.sin(g);
+ return tilt([e*Math.cos(m)-q*Math.sin(m),y,e*Math.sin(m)+q*Math.cos(m)],u)}
+const flatPt=(rho,phi)=>{const p=PI/2+TH/2-phi;return[rho*Math.cos(p),-rho*Math.sin(p),0]};
+const rolled=(L,k,a,f)=>{const ph=TH*f,c=flatPt(L.l+L.r,ph),d=Math.atan2(-c[1],-c[0])+a;return[c[0]+k*Math.cos(d),c[1]+k*Math.sin(d),.03]};
+function sheet(fn,nu,nv,color,op=1){const p=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)p.push(...fn(i/nu,j/nv));
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,a+1,b,b+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.85,side:THREE.DoubleSide,transparent:op<1,opacity:op}));root.add(m);return m}
+function tube(pts,rad,color){const c=new THREE.CatmullRomCurve3(pts.map(V)),m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(2,pts.length*2),rad,8),new THREE.MeshBasicMaterial({color}));root.add(m);return m}
+function ball(p,rad,color){const m=new THREE.Mesh(new THREE.SphereGeometry(rad,18,14),new THREE.MeshBasicMaterial({color}));m.position.set(...p);root.add(m)}
+const say=(p,x,c,dx=0,dy=0)=>labs.push({p,x,c,dx,dy}),rng=n=>Array.from({length:n+1},(_,i)=>i/n);
+const see=p=>box.expandByPoint(V(p));
+function cone(L,u,sh=[0,0,0],off=0,o={}){
+ const f=(r,p,q=off)=>{const a=at(L,r,p,u,q);return[a[0]+sh[0],a[1]+sh[1],a[2]+sh[2]]};
+ sheet((i,j)=>f(L.l*i,TH*j),16,72,L.c);
+ for(const i of rng(24))see(f(L.l,TH*i));see(f(0,0));
+ const w=o.w||.075;
+ tube(rng(48).map(i=>f(L.l,TH*i,off+.02)),w,0xff9a3c);tube([f(.02,0,off+.02),f(L.l,0,off+.02)],w,0x8cc4ff);tube([f(.02,TH,off+.02),f(L.l,TH,off+.02)],w,0x8cc4ff);
+ return f}
+const LX={side:{lo:-5.2,mid:1.6,top:6.2}};
+function build(){
+ root.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});root.clear();labs=[];box=new THREE.Box3();
+ const L=LAY[lay],k=L.l/12;
+ if(tab==='sim'){
+  const e=ease(nest);
+  Object.entries(LAY).forEach(([id,Q],i)=>{const h=Math.sqrt(Q.l*Q.l-Q.r*Q.r),H=Math.sqrt(135),x=LX.side[id]*(1-e),y=(h-H)*(1-e)*(1-t);
+   const f=cone(Q,t,[x,y,0],i*.05*e,{w:.07});
+   sheet((a,b)=>{const p=base(Q,Q.r*a,2*PI*b,0);return[p[0]+x,p[1]+y,p[2]]},1,48,0xfbdcae,t>0?0.0001:1);
+   if(nest<.05){const p=[x,y-h,0];say(p,`${Q.n}`,'#fff6ec',0,i===0?32:26);const m=[x+Q.r*.5,y-h/2,Q.r*.5];say([x+Q.r*.62,y-h*.5,0],`${Q.l} cm`,'#8cc4ff',34,0)}
+   else if(nest>.95){const p=t>.95?flatPt(Q.l,0):[-Q.r,-h,0];say(p,Q.n,'#fff6ec',-38,t>.95?-8:0)}});
+  if(nest>.95)say([0,0,0],'O','#fff6ec',0,-16)
+ }else{
+  const f=cone(L,t,[0,0,0],0,{w:.075*Math.max(k,.55)}),W=.075*Math.max(k,.55);
+  if(tab==='net')for(const a of[0,PI/2,-PI/2])see(base(L,L.r,a,t));
+  say(f(0,0),'O','#fff6ec',0,-16);
+  if(tab==='net'){
+   for(const q of[0,TH])see(flatPt((L.l+2*L.r)*t+.001,q).map(v=>v*1));
+   const B=roll<0?(r,a)=>base(L,r,a,t):(r,a)=>rolled(L,r,a,roll);
+   sheet((a,b)=>B(L.r*a,2*PI*b),1,64,0xfbdcae);tube(rng(64).map(i=>B(L.r,2*PI*i)),W,0xff9a3c);
+   if(roll>=0){if(roll>.01)tube(rng(40).map(i=>{const p=flatPt(L.l,TH*roll*i);p[2]=.09;return p}),W*1.7,0xffffff);
+    if(roll>.01)tube(rng(60).map(i=>{const p=rolled(L,L.r,2*PI*roll*(1-i)*0+(-2*PI*roll)*i,roll);p[2]=.1;return p}),W*1.7,0xffffff);
+    const M=rolled(L,L.r,-2*PI*roll,roll);M[2]=.15;ball(M,W*2.6,0xe8435a)}
+   else{const c=base(L,0,0,t),e=base(L,L.r,PI/2,t);if(t>.6||t<.05)say(c,'밑면','#ffd9a8',0,t>.6?0:32)}
+   if(t<.05||t>.95){const p=f(L.l*.5,0);say(p,`모선 ${L.l} cm`,'#8cc4ff',-58,-6);
+    if(t>.95&&roll<0){const p1=flatPt(L.l,TH*.86);say(p1,'호','#ff9a3c',12,12);say(base(L,L.r,PI/2,t),`반지름 ${L.r} cm`,'#ffd9a8',-64,0)}
+    if(t<.05)say([L.r,-Math.sqrt(L.l*L.l-L.r*L.r),0],`반지름 ${L.r} cm`,'#ffd9a8',58,4);
+    if(t>.95)say(flatPt(L.l*.16,TH/2),'x°','#fff6ec')}
+  }else{
+   const A=[L.l,0],B=[0,L.b],n=Math.hypot(...A,...B),nx=B[1]/n,ny=A[0]/n; // 부채꼴 좌표: phi=0 쪽이 x축, phi=90° 쪽이 y축
+   const mx=bend>0?L.l*.3*bend:Math.min(L.b,L.l)*.52*bend;
+   const pts=rng(90).map(s=>{const w=mx*Math.sin(PI*s);return[Math.max(0,A[0]*(1-s)+nx*w),Math.max(0,L.b*s+ny*w)]});
+   let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+   const map=(p,q)=>f(Math.min(L.l,Math.hypot(...p)),Math.atan2(p[1],p[0]),q);
+   if(Math.abs(bend)>.01)tube(rng(30).map(s=>map([A[0]*(1-s),L.b*s],.05*k+.03)),W*.55,0xfff6ec);
+   tube(pts.map(p=>map(p,.06*k+.04)),W*1.25,0xffe45e);
+   $('b1').style.width=Math.min(100,len/L.x*72)+'%';$('b2').style.width='72%';
+   const a=f(L.l,0,.05),b=f(L.b,TH,.05);ball(a,W*2.4,0xe8435a);ball(b,W*2.4,0xe8435a);
+   say(a,'A','#fff6ec',-16,8);say(b,'B','#fff6ec',t>.5?16:-14,-6);
+   if(t>.3)say(f(L.l,TH),'A′','#fff6ec',18,8);
+   if(t<.05||t>.95){say(f(L.l*(t>.5?.5:.62),0),`OA = ${L.l} cm`,'#8cc4ff',-62,-4);if(t>.95){say(f(L.b*.5,TH),`OB = ${L.b} cm`,'#8cc4ff',62,-6);if(!bend)say(flatPt(...(()=>{const p=[A[0]*.5,L.b*.5];return[Math.hypot(...p),Math.atan2(p[1],p[0])]})()),'x cm','#ffe45e',8,20)}}
+  }}
+ draw()}
+function draw(){
+ const c=$('cv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;
+ const s=box.getSize(new THREE.Vector3()),m=box.getCenter(new THREE.Vector3()),T=Math.tan(cam.fov*PI/360),flat=t,pt=pitch+.24*(1-flat);
+ const top=w<600?84:112,bot=w<600?30:44,use=(h-top-bot)/h; // 제목 자리를 비워 둔다
+ const D=Math.max(s.y/2/T/use,(s.x/2)/T/cam.aspect/(w<600?.72:.76))*zoom+s.z*.5;
+ const cy=m.y+(top-bot)/2/h*2*T*D;
+ cam.position.set(m.x+D*Math.sin(yaw)*Math.cos(pt),cy+D*Math.sin(pt),m.z+D*Math.cos(yaw)*Math.cos(pt));cam.lookAt(m.x,cy,m.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ sun.position.set(cam.position.x+D*.4,cy+D*.8,cam.position.z);ren.render(scene,cam);
+ const box2=$('lab');while(box2.children.length<labs.length)box2.append(document.createElement('span'));while(box2.children.length>labs.length)box2.lastChild.remove();
+ labs.forEach((l,i)=>{const v=V(l.p).project(cam),e=box2.children[i],z=w<600?.86:1.1;e.textContent=l.x;e.style.color=l.c;e.style.transform=`translate(${(v.x+1)/2*w+l.dx*z}px,${(1-v.y)/2*h+l.dy*z}px) translate(-50%,-50%)`})}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function go(ms,fn,end){cancelAnimationFrame(raf);const y0=yaw,p0=pitch;if(calm.matches){yaw=pitch=0;fn(1);build();end&&end();return}
+ const t0=performance.now(),f=n=>{const u=Math.min(1,Math.max(0,(n-t0)/ms));yaw=y0*(1-u);pitch=p0*(1-u);fn(u);build();if(u<1)raf=requestAnimationFrame(f);else end&&end()};raf=requestAnimationFrame(f)}
+const setT=v=>{t=v;$('open').value=Math.round(v*100);$('play').textContent=v>.5?'다시 원뿔로 접기':'펼치기'};
+function text(){const L=LAY[lay],D={
+ net:{s:'펼친 다음 밑면을 굴려 보세요. 밑면이 한 바퀴 돌면 <span class="arc">호</span>의 끝에 딱 도착해요.',
+  q:`${L.n}의 중심각을 x°라고 하면 어떤 식을 세울 수 있을까요?`,
+  h:'밑면이 한 바퀴 구른 길이는 부채꼴의 어디와 같나요? 부채꼴은 반지름이 모선인 원의 x/360이에요.',
+  a:`호의 길이 = 밑면의 둘레<br>${2*L.l}π × x/360 = ${2*L.r}π, &nbsp;x = 90`},
+ sim:{s:'“꼭짓점 맞추기”와 “펼쳐서 겹치기”를 눌러 세 원뿔을 비교해 보세요. 무엇이 같고 무엇이 다른가요?',
+  q:'세 층(아래층, 가운데층, 꼭대기층)의 닮음비와 옆넓이의 비는 얼마일까요?',
+  h:'모선끼리 비교하면 닮음비를 알 수 있어요. 넓이의 비는 닮음비의 제곱의 비와 같아요.',
+  a:'닮음비 3 : 2 : 1<br>옆넓이의 비 9 : 4 : 1'},
+ rib:{s:'<span class="rib">리본</span>은 A에서 옆면을 한 바퀴 감아 B까지 가요. 길을 휘어 보고, 펼쳤을 때 가장 짧은 길이 어떤 모양인지 찾아보세요.',
+  q:`${L.n} 리본 AB의 길이를 x cm라고 하면 어떤 식을 세울 수 있을까요?`,
+  h:'펼친 그림에서 삼각형 OAB는 어떤 삼각형인가요? 빗변은 어느 변인가요?',
+  a:`x² = ${L.l}² + ${L.b}² = ${L.x*L.x} = ${L.x}²<br>x = ${L.x}, 리본의 길이는 ${L.x} cm`}}[tab];
+ $('say').innerHTML=D.s;$('q').textContent=D.q;$('hint').textContent='';$('ans').textContent='';$('bh').hidden=$('ba').hidden=false;
+ $('bh').onclick=()=>{$('hint').textContent=D.h;$('bh').hidden=true};$('ba').onclick=()=>{$('ans').innerHTML=D.a;$('ba').hidden=true}}
+function ui(){for(const[id,v]of[['tabs',tab],['lays',lay],['sims',sim]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));
+ $('layBox').hidden=$('openBox').hidden=tab==='sim';$('simBox').hidden=tab!=='sim';$('bendBox').hidden=tab!=='rib';$('roll').hidden=tab!=='net';text();build()}
+const pick=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){cancelAnimationFrame(raf);fn(b.dataset.k)}};
+const reset=()=>{roll=-1;bend=0;$('bend').value=0;yaw=pitch=0;zoom=1};
+pick('tabs',k=>{tab=k;sim='side';nest=0;reset();setT(0);ui()});
+pick('lays',k=>{lay=k;reset();ui()});
+pick('sims',k=>{sim=k;ui();const n0=nest,t0=t,n1=k==='side'?0:1,t1=k==='flat'?1:0;
+ // 펼칠 때는 먼저 겹친 다음 펼치고, 되돌릴 때는 먼저 접는다
+ go(1700,u=>{const a=Math.min(1,u*2),b=Math.max(0,u*2-1);if(t1>=t0){nest=n0+(n1-n0)*a;t=t0+(t1-t0)*ease(b)}else{t=t0+(t1-t0)*ease(a);nest=n0+(n1-n0)*b}})});
+$('open').oninput=e=>{cancelAnimationFrame(raf);roll=-1;setT(e.target.value/100);build()};
+const open_=(to,end)=>{roll=-1;const a=t;go(1700,u=>setT(a+(to-a)*ease(u)),end)};
+$('play').onclick=()=>open_(t>.5?0:1);
+$('roll').onclick=()=>{const r=()=>go(3600,u=>{roll=u});if(t<1)open_(1,r);else r()};
+$('bend').oninput=e=>{let v=e.target.value/100;if(Math.abs(v)<.05)v=0;bend=v;build()};
+const ptr=new Map();let gap=0;const cv=$('cv'),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);gap=0};
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===1){yaw-=dx*.009;pitch=lim(pitch+dy*.009,-1.4,1.2)}else{const[a,b]=[...ptr.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom=lim(zoom*gap/g,.45,1.8);gap=g}draw()};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);gap=0};
+cv.onwheel=e=>{e.preventDefault();zoom=lim(zoom*Math.exp(e.deltaY*.001),.45,1.8);draw()};
+const ro=new ResizeObserver(draw);ro.observe(cv);
+ui();
+}}
+</script></body></html>
